@@ -1,6 +1,20 @@
 """Deliberate schematic fallback, never presented as approved species artwork."""
 
-from PIL import ImageDraw
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageOps
+
+HOUSE_STUDY = Path(__file__).with_name("assets") / "house-study.png"
+
+
+def house_study(size: tuple[int, int] = (160, 81)) -> Image.Image | None:
+    """A provisional crop of the owner-supplied updated mock, never a photo upload."""
+    try:
+        with Image.open(HOUSE_STUDY) as source:
+            fitted = ImageOps.contain(source.convert("L"), size, Image.Resampling.LANCZOS)
+            return fitted.point(lambda p: 255 if p >= 185 else 0, mode="1")
+    except OSError:
+        return None
 
 
 def draw_placeholder(draw: ImageDraw.ImageDraw, origin: tuple[int, int]) -> None:

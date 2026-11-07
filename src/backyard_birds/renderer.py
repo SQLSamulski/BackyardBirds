@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from backyard_birds.artwork import draw_placeholder
+from backyard_birds.artwork import draw_placeholder, house_study
 from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.qr import make_qr
@@ -28,48 +28,64 @@ def render_backyard(day: BackyardDay) -> Image.Image:
              style: str = "sans") -> None:
         text_box(draw, value, box, size, style)
 
-    text("Brittany's Backyard Birds", (22, 12, 650, 52), 34, "serif")
-    text(f"SAMPLE DATA · {day.date.isoformat()} · {day.timezone}", (24, 53, 655, 74), 14)
-    draw.rectangle((674, 14, 776, 68), outline=0)
-    text("HOUSE ART", (684, 22, 770, 42), 14)
-    text("placeholder", (686, 44, 770, 64), 14)
-    draw.line((24, 80, 776, 80), fill=0, width=2)
-    text("THE BACKYARD  /  FEATURED SOUND", (24, 90, 490, 110), 14)
-    text(day.featured.common_name, (24, 113, 490, 153), 30, "serif")
-    text(day.featured.scientific_name, (24, 154, 490, 182), 22, "italic")
-    draw_placeholder(draw, (29, 177))
-    text("ART PLACEHOLDER", (28, 308, 223, 328), 14)
-    text(day.fact, (244, 190, 490, 324), 18)
-    draw.line((510, 94, 510, 316), fill=0)
-    text("Recently heard", (532, 88, 776, 120), 25, "serif")
+    text("Brittany's Backyard Birds", (18, 8, 426, 53), 38, "serif")
+    text("A living field guide to our home", (20, 55, 426, 79), 19, "italic")
+    text(f"SAMPLE · {day.date.isoformat()} · {day.timezone}", (20, 82, 426, 102), 14)
+    house = house_study()
+    if house is not None:
+        image.paste(house, (438, 2))
+        text("HOUSE STUDY", (450, 84, 614, 102), 14)
+    else:
+        draw.rectangle((438, 8, 606, 98), outline=0)
+        text("HOUSE ART", (458, 30, 600, 50), 14)
+        text("placeholder", (458, 55, 600, 75), 14)
+    for x, count, label in [(628, sum(day.hourly), "24h sounds"),
+                            (684, day.species, "species"), (740, len(day.rare), "rare here")]:
+        text(str(count), (x, 14, x + 48, 54), 32, "serif")
+        text(label, (x, 59, x + 48, 100), 14)
+    draw.line((18, 106, 784, 106), fill=0)
+
+    draw.rounded_rectangle((16, 114, 514, 316), radius=4, outline=0)
+    draw.line((222, 128, 222, 302), fill=0)
+    draw_placeholder(draw, (26, 153))
+    text("ART PLACEHOLDER", (28, 291, 214, 311), 14)
+    text("Featured sound", (238, 122, 502, 143), 16)
+    text(day.featured.common_name, (238, 147, 502, 185), 31, "serif")
+    text(day.featured.scientific_name, (238, 188, 502, 215), 22, "italic")
+    text(day.fact, (238, 222, 502, 310), 18)
+
+    draw.rounded_rectangle((530, 114, 784, 240), radius=4, outline=0)
+    text("Recently heard", (542, 120, 774, 150), 25, "serif")
+    draw.line((542, 149, 772, 149), fill=0)
     if not day.recent:
-        text("No recent detections", (532, 130, 776, 180), 18)
+        text("No recent detections", (542, 164, 772, 214), 18)
     for i, bird in enumerate(day.recent[:3]):
-        y = 126 + i * 40
-        text(bird.common_name, (532, y, 776, y + 24), 18)
-        text(bird.detail, (532, y + 23, 776, y + 42), 14)
-    draw.line((532, 250, 776, 250), fill=0)
-    text("Backyard rare find", (532, 255, 776, 283), 23, "serif")
+        y = 157 + i * 26
+        text(bird.common_name, (542, y, 704, y + 24), 17)
+        text(bird.detail, (712, y + 1, 774, y + 22), 14)
+
+    draw.rounded_rectangle((530, 252, 784, 316), radius=4, outline=0)
+    text("Rare in this yard", (542, 257, 704, 282), 21, "serif")
     if day.rare:
         bird = day.rare[0]
-        text(bird.common_name, (532, 283, 776, 307), 18)
-        text(f"{bird.detail} · Infrequent here", (532, 307, 776, 327), 14)
+        text(bird.detail, (712, 260, 774, 281), 14)
+        text(bird.common_name, (542, 286, 774, 310), 18)
     else:
-        text("No rare finds in sample", (532, 283, 776, 327), 18)
-    draw.line((24, 336, 602, 336), fill=0)
-    text("24-hour activity", (24, 343, 218, 373), 24, "serif")
-    text(f"{sum(day.hourly)} sound events · {day.species} species",
-         (240, 346, 602, 369), 17)
+        text("No rare finds in sample", (542, 286, 774, 310), 18)
+
+    draw.rounded_rectangle((16, 328, 616, 478), radius=4, outline=0)
+    text("24-hour activity", (28, 338, 234, 371), 25, "serif")
+    text("24 bins · fixture order", (266, 345, 604, 368), 16, "italic")
     for bar in activity_bars(day.hourly):
         if bar:
             draw.rectangle(bar, fill=0)
     draw.line((36, 429, 590, 429), fill=0)
-    text(f"24 hourly bins · fixture order · peak {max(day.hourly)}/hour",
-         (24, 435, 604, 455), 14)
-    text("Updated: sample date only · QR: example URL", (24, 459, 610, 479), 14)
-    qr = make_qr(day.qr_target, available=128)
-    image.paste(qr, (706 - qr.width // 2, 354))
-    text("Know More", (640, 328, 777, 355), 23, "serif")
+    text(f"Peak {max(day.hourly)} sound events/hour", (28, 436, 604, 456), 14)
+    text("Updated: sample date only · QR: example URL", (28, 459, 604, 477), 14)
+    draw.rounded_rectangle((632, 328, 784, 478), radius=4, outline=0)
+    text("Know More", (644, 331, 774, 355), 21, "serif")
+    qr = make_qr(day.qr_target, available=124)
+    image.paste(qr, (708 - qr.width // 2, 353))
     return image
 
 

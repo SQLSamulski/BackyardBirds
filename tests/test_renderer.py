@@ -81,8 +81,47 @@ def test_missing_art_and_empty_collections(monkeypatch):
     assert "ART PLACEHOLDER" in labels
     assert "No recent detections" in labels
     assert "No rare finds in sample" in labels
-    assert "HOUSE ART" in labels
+    assert "HOUSE STUDY" in labels
     assert image.convert("L").crop((29, 177, 225, 298)).getextrema() == (0, 255)
+
+
+def test_missing_house_study_uses_explicit_placeholder(monkeypatch):
+    import backyard_birds.artwork as artwork
+    import backyard_birds.renderer as renderer
+
+    monkeypatch.setattr(artwork, "HOUSE_STUDY", Path("missing-house-study.png"))
+    original = renderer.text_box
+    labels = []
+
+    def capture(draw, text, *args, **kwargs):
+        labels.append(text)
+        return original(draw, text, *args, **kwargs)
+
+    monkeypatch.setattr(renderer, "text_box", capture)
+    assert artwork.house_study() is None
+    assert render_backyard(load_fixture(FIXTURE)).size == (800, 480)
+    assert "HOUSE ART" in labels
+    assert "placeholder" in labels
+
+
+def test_sample_content_fits_in_full(monkeypatch):
+    import backyard_birds.renderer as renderer
+
+    original = renderer.text_box
+    displayed = {}
+
+    def capture(draw, text, *args, **kwargs):
+        result = original(draw, text, *args, **kwargs)
+        displayed[text] = result
+        return result
+
+    monkeypatch.setattr(renderer, "text_box", capture)
+    day = load_fixture(FIXTURE)
+    render_backyard(day)
+    assert day.fact in displayed
+    assert day.featured.common_name in displayed
+    assert day.featured.scientific_name in displayed
+    assert all("…" not in line for result in displayed.values() for line in result)
 
 
 def test_24_bin_chart_preserves_fixture_order_and_scale():
