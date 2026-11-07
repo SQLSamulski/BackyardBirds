@@ -77,6 +77,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
         return original(draw, text, *args, **kwargs)
 
     monkeypatch.setattr(renderer, "text_box", capture)
+    monkeypatch.setattr("backyard_birds.components.text_box", capture)
     image = render_backyard(day)
     assert "ART PLACEHOLDER" in labels
     assert "No recent detections" in labels
@@ -98,6 +99,7 @@ def test_missing_house_study_uses_explicit_placeholder(monkeypatch):
         return original(draw, text, *args, **kwargs)
 
     monkeypatch.setattr(renderer, "text_box", capture)
+    monkeypatch.setattr("backyard_birds.components.text_box", capture)
     assert artwork.house_study() is None
     assert render_backyard(load_fixture(FIXTURE)).size == (800, 480)
     assert "HOUSE ART" in labels
@@ -116,6 +118,7 @@ def test_sample_content_fits_in_full(monkeypatch):
         return result
 
     monkeypatch.setattr(renderer, "text_box", capture)
+    monkeypatch.setattr("backyard_birds.components.text_box", capture)
     day = load_fixture(FIXTURE)
     render_backyard(day)
     assert day.fact in displayed

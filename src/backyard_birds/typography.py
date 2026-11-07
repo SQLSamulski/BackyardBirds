@@ -10,7 +10,9 @@ FONTS = Path(__file__).with_name("fonts")
 def font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont:
     name = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
             "italic": "CrimsonText-Italic.ttf"}[style]
-    return ImageFont.truetype(str(FONTS / name), size)
+    # Pillow's default depends on optional Raqm availability. Keep this English
+    # field guide on the same layout engine as the approved Windows M1 preview.
+    return ImageFont.truetype(str(FONTS / name), size, layout_engine=ImageFont.Layout.BASIC)
 
 
 def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:

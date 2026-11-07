@@ -46,9 +46,11 @@ ruff check .
 pytest -q
 python -m backyard_birds
 python -m backyard_birds render --screen backyard --fixture fixtures/sample_day.json --output output/backyard.png
+python -m backyard_birds render --screen activity --fixture fixtures/sample_collection.json --output output/activity.png
+python -m backyard_birds render --screen field_guide --fixture fixtures/sample_collection.json --output output/field-guide.png
 ```
 
-**M1 implements the offline Backyard screen only.** The CLI reads synthetic fixtures and makes no network calls. See [M1 renderer notes](docs/M1_RENDERER.md) for the native preview, fixture semantics, artwork placeholders, and validation. Read [AGENTS.md](AGENTS.md) before working on later milestones. M2 requires owner approval of this screen.
+**M2 implements all three offline layouts.** The CLI reads synthetic fixtures and makes no network calls. See [M2 layouts and previews](docs/M2_LAYOUTS.md) for the Activity heatmap, Field Guide, fixture schema, and validation, and [M1 renderer notes](docs/M1_RENDERER.md) for the original Backyard screen. M1's original fixture remains supported. Read [AGENTS.md](AGENTS.md) before working on later milestones. Live BirdNET-Go integration begins in M3, after layout review.
 
 ## Security and operations
 
