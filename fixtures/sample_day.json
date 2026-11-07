@@ -1,0 +1,69 @@
+{
+  "fixture_only": true,
+  "date": "2026-11-07",
+  "timezone": "America/New_York",
+  "generated_for": "UI development only; not BirdNET-Go production detections",
+  "detections_24h": 131,
+  "species_24h": 10,
+  "featured": {
+    "common_name": "Northern Flicker",
+    "scientific_name": "Colaptes auratus",
+    "fact": "A woodpecker often seen feeding on ants on the ground. Its loud, repeated calls make it a distinctive backyard visitor.",
+    "status": "top_heard_today",
+    "confidence": 0.94,
+    "detection_id": "example-12345"
+  },
+  "recently_heard": [
+    {
+      "common_name": "Northern Flicker",
+      "scientific_name": "Colaptes auratus",
+      "local_time": "10:42 AM"
+    },
+    {
+      "common_name": "Carolina Wren",
+      "scientific_name": "Thryothorus ludovicianus",
+      "local_time": "10:26 AM"
+    },
+    {
+      "common_name": "American Crow",
+      "scientific_name": "Corvus brachyrhynchos",
+      "local_time": "10:07 AM"
+    }
+  ],
+  "rare_finds": [
+    {
+      "common_name": "Yellow-bellied Sapsucker",
+      "scientific_name": "Sphyrapicus varius",
+      "local_date": "Oct 20",
+      "reason": "Infrequently detected at this home"
+    }
+  ],
+  "hourly_detections": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    3,
+    6,
+    12,
+    19,
+    24,
+    17,
+    11,
+    8,
+    7,
+    5,
+    4,
+    3,
+    3,
+    2,
+    2,
+    1,
+    1,
+    1,
+    0
+  ],
+  "qr_target": "http://example.invalid/ui/detections/example-12345",
+  "qr_note": "EXAMPLE ONLY; replace with configured phone-reachable BirdNET-Go detection URL"
+}

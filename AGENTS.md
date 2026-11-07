@@ -1,0 +1,57 @@
+# Codex instructions — BackyardBirds
+
+You are implementing a reliable, maintainable Python application that produces a personal scientific bird field guide for a family. **Read this file first**, then the linked project docs.
+
+## Product invariants
+
+- TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks.
+- Three distinct layouts: Backyard, Activity, Field Guide. **Every** layout has a real, scannable, contextual Know More QR code.
+- Draw text, charts, QR codes, and layout **deterministically in Python**, not in an image model.
+- A species illustration is separate from the dashboard and keyed by **scientific name**.
+- Default to locally cached, approved illustrations; otherwise a licensed BirdNET-Go photograph (processed for 1-bit) or clearly labeled placeholder.
+- Store cached original and derivative images, generation metadata, approval status, and state on a persistent Unraid volume.
+- BirdNET-Go **read-only API** is the historical source of truth. Existing MQTT/HA discovery is optional for near-real-time event cues only.
+- A BirdNET detection is a model-classified **sound event**, not a distinct bird count or sighting.
+
+## Current infrastructure (do not modify)
+
+- BirdNET-Go: `http://192.168.1.249:8180`, version **20261031**, built 2026-10-31T07:34:52Z.
+- Existing MQTT broker: `192.168.1.197:1883`, base topic `birdnet`, Home Assistant discovery already enabled.
+- Keep all integrations optional/configurable. Never require connection to home LAN for offline tests.
+
+## Architecture conventions
+
+- Python 3.12+, type hints, small modules, straightforward functions, Pillow for raster graphics, qrcode for QR encoding, pytest for tests, Ruff for lint.
+- Separate data acquisition/normalization, classification/selection, illustration catalog, layout, delivery and persistence. Avoid an all-in-one script.
+- Time-aware `America/New_York` aggregation; the rolling 24h window must work across midnight and DST transitions.
+- Discovery eligibility needs configurable confidence and repeated confirmation, careful first-ever semantics, and deduplication.
+- Uncommon/rare is **relative to our backyard history** unless explicitly grounded in a separate ecological dataset; do not equate rare-at-home with conservation rarity.
+- Graceful degradation: stale timestamp, last-known-good image, fallback artwork, bounded retries, health status.
+- No unnecessary notifications, no automatic changes to BirdNET-Go, MQTT broker, Home Assistant or TRMNL account settings.
+
+## Safety, privacy, and costs
+
+- NEVER commit `.env`, API tokens, MQTT passwords, private webhook URLs, phone-specific personal URLs, raw recordings, or real production detection dumps.
+- Never upload user data or source photos to AI providers without an explicitly enabled generation job; validate licensing and retain attribution.
+- OpenRouter is a **one-time, opt-in asset generation pipeline**, not a dependency for display refresh. Set per-attempt and total cost/retry caps.
+- Never auto-publish generated scientific art before human review; image models can invent identifying plumage/anatomy.
+- Images in `assets/reference/` are conceptual mockups, not accepted factual data or functioning QR codes.
+
+## Git workflow
+
+- Do not push directly to `main` or auto-merge PRs during feature development.
+- One bounded task per `feat/... ` branch and one PR. Keep changes focused, explain tradeoffs and tests.
+- Use descriptive commits. Prefer squash merge after review, no force pushing or rebasing needed for this project.
+- If working in an environment without internet/LAN access, use fixtures/mocks. Don't work around this by exposing private services.
+
+## Mandatory completion checks for each task
+
+1. `ruff check .`
+2. `pytest -q`
+3. Screen output, when applicable: exact 800 × 480; PNG mode `1`; QR decoded by a real QR reader; visual preview at **native** size.
+4. Tests must cover at least normal, empty/error, and an edge case relevant to the change.
+5. PR summary with files changed, how to reproduce, screenshot/preview if visual, and remaining risks.
+
+## First assigned task
+
+Implement only [docs/CODEX_FIRST_TASK.md](docs/CODEX_FIRST_TASK.md) unless the user explicitly changes scope.

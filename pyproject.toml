@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brittany-backyard-birds"
+version = "0.1.0"
+description = "A BirdNET-Go to TRMNL scientific backyard bird field guide"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary — private family project" }
+dependencies = [
+    "Pillow>=11,<13",
+    "qrcode[pil]>=8,<9",
+    "httpx>=0.28,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

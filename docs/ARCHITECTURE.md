@@ -1,0 +1,47 @@
+# Architecture
+
+## Design intent
+
+A maintainable read-only companion to BirdNET-Go that renders attractive, scientifically responsible bird field-guide screens for the kitchen TRMNL. Reliability and observability beat clever integrations.
+
+## Modules planned
+
+- **Client:** read BirdNET-Go API with timeouts; normalize its current v2 responses and detect schema changes. Verify real endpoint paths against installed version 20261031 before implementing.
+- **Domain:** immutable detection records, timezone-aware aggregation, novelty/rarity rules, approval states, and stable species IDs.
+- **Artwork:** locally approved/attributed catalog; reference-photo fallback; background OpenRouter generation with explicit permission, quota, and approval.
+- **Renderer:** deterministic Pillow layouts, text, QR via `qrcode`; final monochrome PNG at 800x480.
+- **Publisher:** send cached images to TRMNL private plugin(s) after successful validation. Image/webhook behavior must be tested on actual hardware.
+- **State:** simple on-disk SQLite database plus asset files under `BACKYARD_BIRDS_DATA_DIR` (future milestone). Avoid changing BirdNET-Go's database.
+
+## Data flow
+
+1. Poll BirdNET-Go read-only API on a bounded interval.
+2. Normalize detections, distinct species, and previous detections.
+3. Calculate rolling 24h totals/heatmap in local time, preserving correct UTC instants across DST changes.
+4. Determine eligible first-ever/seasonal discoveries from confirmed history; do not auto-claim first-ever if historical data is unavailable.
+5. Select feature bird: confirmed discovery priority > rare/uncommon historical highlight > top recent species; avoid flapping between refreshes.
+6. Resolve artwork (approved scientific illustration > normalized photo > placeholder).
+7. Generate 3 screens to temporary files; validate dimensions/mode, encoded QR, byte size, and status; atomically replace last-known-good images.
+8. Publish only validated images; expose health/freshness for troubleshooting.
+
+## TRMNL strategy
+
+TRMNL OG = 800x480, black and white. We can use multiple private plugin screens in a playlist, **subject to actual account/firmware capabilities**. Avoid assuming one webhook rotates three independently unless verified. Keep a common QR component across all.
+
+Images must remain legible at native resolution. Target conservative PNG size pending physical testing; don't bake the detailed high-resolution mockups directly into the panel.
+
+## House illustration
+
+The final reusable house sketch should match the supplied user photo, not a generic cottage. It belongs in a small consistent header slot. Binary artwork will be added separately under `assets/house/`. Keep the house recognizable at 1-bit resolution.
+
+## Network and security
+
+- BirdNET-Go: private local endpoint; no external exposure required.
+- MQTT: existing integration untouched; optional notification of fresh sound events.
+- Phone QR: use a stable LAN-reachable BirdNET-Go URL. Validate that the exact detection route works on version 20261031.
+- TRMNL publishing may require outbound internet to the hosted TRMNL service.
+- No credential in code, fixtures, logs, PRs, or repository files.
+
+## Service lifecycle
+
+Future Unraid deployment: separate container, non-root if practical, read-only BirdNET API access, persistent appdata volume, health checks, restart policy, pinned image tags, rollback to last known good release.

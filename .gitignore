@@ -1,0 +1,39 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+local-setup.env
+*.secret
+*.key
+**/secrets/
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Editors/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Runtime/cache/user data (keep in persistent Unraid appdata)
+data/
+cache/
+output/
+runtime/
+state/
+generated/
+*.sqlite
+*.sqlite3
+*.db
+# Reference input recordings are not source artifacts
+*.wav
+*.mp3
+*.flac
