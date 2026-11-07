@@ -50,6 +50,8 @@ class BackyardDay:
     activity_qr: str | None = None
     catalog: tuple[CatalogEntry, ...] = ()
     guide_feature: str | None = None
+    sample_data: bool = True
+    stale: bool = False
 
 
 def valid_url(target: str) -> str:

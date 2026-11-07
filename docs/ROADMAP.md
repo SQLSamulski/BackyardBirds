@@ -16,7 +16,10 @@ Rule: each milestone should be a small reviewable PR; split further if necessary
 
 ### Current review state
 
-M1 is approved and merged. M2 adds the remaining offline layouts in a separate feature PR; [its three native-size previews](M2_LAYOUTS.md) await owner review and physical-display acceptance. BirdNET-Go acquisition and live link verification remain in M3. No M3 integration is included in M2.
+M1 and M2 are approved and merged. M3 adds the read-only adapter, normalization and local cache
+in a separate feature PR; [M3 acceptance evidence](M3_BIRDNET.md) includes the installed-version
+check, rolling totals, recent-event comparison and verified QR routes. Physical-display acceptance
+remains necessary. M4 selection/discovery logic has not started.
 
 ### First action
 
