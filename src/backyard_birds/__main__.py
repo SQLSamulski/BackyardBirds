@@ -1,15 +1,28 @@
-"""Scaffold sanity check. Milestone M1 will add the real CLI renderer."""
+"""Offline M1 command line entry point."""
 
-from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
+import argparse
+from pathlib import Path
+
+from backyard_birds.fixture import load_fixture
+from backyard_birds.renderer import save_png
 
 
 def main() -> None:
-    """Report scaffold status without needing any external services."""
-    width, height = SCREEN_SIZE
-    print(
-        f"BackyardBirds scaffold ready: {width}x{height} monochrome ({SCREEN_MODE}). "
-        "Next: implement docs/CODEX_FIRST_TASK.md"
-    )
+    parser = argparse.ArgumentParser(description="Brittany's Backyard Birds offline renderer")
+    commands = parser.add_subparsers(dest="command")
+    render = commands.add_parser("render", help="render a synthetic Backyard plate")
+    render.add_argument("--screen", choices=["backyard"], default="backyard")
+    render.add_argument("--fixture", type=Path, required=True)
+    render.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.command is None:
+        parser.print_help()
+        return
+    try:
+        save_png(load_fixture(args.fixture), args.output)
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f"Render failed: {exc}\n")
+    print(f"Rendered 800x480 mode-1 sample PNG: {args.output}")
 
 
 if __name__ == "__main__":

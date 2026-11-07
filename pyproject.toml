@@ -13,16 +13,21 @@ dependencies = [
     "Pillow>=11,<13",
     "qrcode[pil]>=8,<9",
     "httpx>=0.28,<1",
+    "tzdata>=2025.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8,<10",
     "ruff>=0.9,<1",
+    "zxing-cpp>=2.3,<4",
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+backyard_birds = ["fonts/*.ttf", "fonts/*.txt", "fonts/LICENSE_*", "assets/*.png", "assets/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
