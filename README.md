@@ -45,9 +45,10 @@ python -m pip install -e ".[dev]"
 ruff check .
 pytest -q
 python -m backyard_birds
+python -m backyard_birds render --screen backyard --fixture fixtures/sample_day.json --output output/backyard.png
 ```
 
-**This initial commit is a scaffold, not a complete dashboard.** First implementation task: [docs/CODEX_FIRST_TASK.md](docs/CODEX_FIRST_TASK.md). Read [AGENTS.md](AGENTS.md) before handing off work to Codex.
+**M1 implements the offline Backyard screen only.** The CLI reads synthetic fixtures and makes no network calls. See [M1 renderer notes](docs/M1_RENDERER.md) for the native preview, fixture semantics, artwork placeholders, and validation. Read [AGENTS.md](AGENTS.md) before working on later milestones. M2 requires owner approval of this screen.
 
 ## Security and operations
 
