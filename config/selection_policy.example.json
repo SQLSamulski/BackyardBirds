@@ -1,0 +1,12 @@
+{
+  "confidence": 0.85,
+  "confirmations": 3,
+  "separation_seconds": 60,
+  "confirmation_minutes": 30,
+  "discovery_hours": 24,
+  "hold_minutes": 60,
+  "rarity_days": 30,
+  "minimum_active_days": 14,
+  "uncommon_fraction": 0.10,
+  "maximum_gap_hours": 24
+}

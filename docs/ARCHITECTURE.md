@@ -28,6 +28,22 @@ catalog/discovery IDs or rarity classifications. M4 owns those decisions. Each P
 atomically after all three render successfully; a set-wide filesystem transaction and publishing
 are outside this milestone.
 
+## M4 selection boundary
+
+`selection.py` owns a pure history/state transition and a source-isolated SQLite store. The CLI
+now requests a complete bounded retained-history enumeration. Its first successful import seeds
+known species and stable catalog IDs; later new species can become confirmation candidates.
+Local owner approval is required for the temporary **New in this record** highlight. This does
+not establish lifetime first-ever presence. Full history remains read-only, with only aggregate
+catalog/continuity/selection state persisted in `selection.sqlite3` alongside the rolling cache.
+
+Priority is approved discovery > uncommon in the prior backyard record > confirmation-qualified
+most-heard species > explicitly model-classified fallback. Eligible current features have a
+bounded hold to prevent flapping. Stale data never advances history or announces a discovery.
+History failure can degrade to fresh rolling data with rarity unassessed. Missing/reused anchors,
+large observation gaps and changed policies disable novelty until a deliberate rebaseline that
+preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
+
 ## Data flow
 
 1. Poll BirdNET-Go read-only API on a bounded interval.

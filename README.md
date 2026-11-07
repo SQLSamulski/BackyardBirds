@@ -50,7 +50,10 @@ python -m backyard_birds render --screen activity --fixture fixtures/sample_coll
 python -m backyard_birds render --screen field_guide --fixture fixtures/sample_collection.json --output output/field-guide.png
 ```
 
-**M3 adds explicit read-only BirdNET-Go acquisition and a local SQLite cache.**
+**M4 adds history-based feature selection, uncommon-at-home classification, and reviewed discovery
+highlights to M3's read-only API and cache.** The first history import seeds a baseline without
+announcing existing species as new. New candidates need repeated high-confidence evidence and
+local approval; screens say **New in this record**, without claiming a lifetime backyard first.
 `render --fixture` remains entirely offline, as does `render --data-dir` from an existing cache.
 Only the `sync` command connects. It renders three local PNGs without publishing to TRMNL.
 
@@ -59,7 +62,9 @@ python -m backyard_birds sync --base-url http://192.168.1.249:8180 --data-dir da
 python -m backyard_birds render --base-url http://192.168.1.249:8180 --data-dir data --screen activity --output output/cached-activity.png
 ```
 
-See [M3 integration and validation](docs/M3_BIRDNET.md) for API/time semantics, configuration,
+See [M4 selection rules](docs/M4_SELECTION.md) for thresholds, approval, expiry, history continuity,
+and the persistent catalog. See [M3 integration and validation](docs/M3_BIRDNET.md) for API/time
+semantics, configuration,
 cache/failure behavior, and live acceptance results. See [M2 layouts](docs/M2_LAYOUTS.md) and
 [M1 renderer notes](docs/M1_RENDERER.md) for the original fixtures and previews. All existing
 fixture commands remain supported. Read [AGENTS.md](AGENTS.md) before later milestones.

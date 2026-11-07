@@ -32,7 +32,7 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     draw.line((222, 128, 222, 302), fill=0)
     draw_placeholder(draw, (26, 153))
     text("ART PLACEHOLDER", (28, 291, 214, 311), 14)
-    text("Featured sound", (238, 122, 502, 143), 16)
+    text(day.feature_context, (238, 122, 502, 143), 16)
     text(day.featured.common_name, (238, 147, 502, 185), 31, "serif")
     text(day.featured.scientific_name, (238, 188, 502, 215), 22, "italic")
     text(day.fact, (238, 222, 502, 310), 18)
@@ -43,7 +43,8 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     draw.line((542, 149, 772, 149), fill=0)
     if not day.recent:
         text("No recent detections", (542, 164, 772, 214), 18)
-    for i, bird in enumerate(day.recent[:3]):
+    limit = 2 if day.rarity_assessed and not day.sample_data else 3
+    for i, bird in enumerate(day.recent[:limit]):
         if day.sample_data:
             y = 157 + i * 26
             text(bird.common_name, (542, y, 704, y + 24), 17)
@@ -63,7 +64,13 @@ def render_backyard(day: BackyardDay) -> Image.Image:
         else:
             text("No rare finds in sample", (542, 286, 774, 310), 18)
     else:
-        text("Rarity not assessed", (542, 297, 774, 315), 14)
+        if day.rarity_assessed:
+            draw.line((542, 253, 772, 253), fill=0)
+            text("Uncommon here", (542, 256, 774, 276), 14)
+            text(day.rare[0].common_name if day.rare else "No uncommon finds",
+                 (542, 278, 774, 314), 18, "serif")
+        else:
+            text("Rarity not assessed", (542, 297, 774, 315), 14)
 
     draw.rounded_rectangle((16, 328, 616, 478), radius=4, outline=0)
     text("24-hour activity", (28, 338, 234, 371), 25, "serif")
@@ -73,7 +80,9 @@ def render_backyard(day: BackyardDay) -> Image.Image:
         if bar:
             draw.rectangle(bar, fill=0)
     draw.line((36, 429, 590, 429), fill=0)
-    text(f"Peak {max(day.hourly)} sound events/hour", (28, 436, 604, 456), 14)
+    caption = (day.history_status if day.selection_applied
+               else f"Peak {max(day.hourly)} sound events/hour")
+    text(caption, (28, 436, 604, 456), 14)
     status = "Updated: sample date only · QR: example URL"
     if day.as_of:
         local = day.as_of.astimezone(ZoneInfo(day.timezone))

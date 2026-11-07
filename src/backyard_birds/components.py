@@ -45,8 +45,9 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         text("placeholder", (458, 55, 600, 75), 14)
     for x, count, label in [(628, sum(day.hourly), "24h sounds"),
                             (684, day.species, "species"),
-                            (740, len(day.rare) if day.sample_data else "—",
-                             "rare here" if day.sample_data else "rarity")]:
+                            (740, len(day.rare) if day.sample_data or day.rarity_assessed else "—",
+                             "rare here" if day.sample_data or day.rarity_assessed
+                             else "rarity")]:
         text(str(count), (x, 14, x + 48, 54), 32, "serif")
         text(label, (x, 59, x + 48, 100), 14)
     draw.line((18, 106, 784, 106), fill=0)

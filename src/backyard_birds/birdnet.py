@@ -136,7 +136,14 @@ class BirdNETClient:
         with httpx.Client(trust_env=False, follow_redirects=False) as client:
             return self._fetch(client)
 
-    def _fetch(self, client: httpx.Client) -> Snapshot:
+    def fetch_history(self) -> Snapshot:
+        """Enumerate all retained records, with the same bounded/validated page contract."""
+        if self.client is not None:
+            return self._fetch(self.client, full_history=True)
+        with httpx.Client(trust_env=False, follow_redirects=False) as client:
+            return self._fetch(client, full_history=True)
+
+    def _fetch(self, client: httpx.Client, *, full_history: bool = False) -> Snapshot:
         deadline = time.monotonic() + 60
         health = self._get(client, "/api/v2/health", deadline)
         if (not isinstance(health, dict) or health.get("version") != "20261031"
@@ -147,6 +154,8 @@ class BirdNETClient:
         params = {"start_date": start.astimezone(self.zone).date().isoformat(),
                   "end_date": as_of.astimezone(self.zone).date().isoformat(),
                   "numResults": self.page_size, "sortBy": "date_asc"}
+        if full_history:
+            params = {"numResults": self.page_size, "sortBy": "date_asc"}
         detections, seen, expected = [], set(), None
         for page in range(self.max_pages):
             offset = page * self.page_size
@@ -170,7 +179,8 @@ class BirdNETClient:
                 if identifier in seen:
                     raise BirdNETError("Duplicate detection across BirdNET pages")
                 seen.add(identifier)
-                if record is not None and start <= record.timestamp < as_of:
+                if record is not None and record.timestamp < as_of and (
+                        full_history or record.timestamp >= start):
                     detections.append(record)
             if offset + len(rows) >= total:
                 break

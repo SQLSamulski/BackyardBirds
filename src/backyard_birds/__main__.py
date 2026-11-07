@@ -1,8 +1,10 @@
 """Explicit sync or offline rendering; importing the package never connects."""
 
 import argparse
+import json
 import os
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -12,6 +14,7 @@ from backyard_birds.config import SCREEN_NAMES
 from backyard_birds.fixture import load_fixture
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
+from backyard_birds.selection import SelectionPolicy, SelectionStore
 from backyard_birds.sync import is_stale, sync
 
 
@@ -31,7 +34,19 @@ def main() -> None:
     acquire.add_argument("--public-url", default=os.getenv("BIRDNET_PUBLIC_LAN_URL"))
     acquire.add_argument("--timeout", type=float,
                          default=os.getenv("BIRDNET_TIMEOUT_SECONDS", "10"))
-    for command in (render, acquire):
+    acquire.add_argument("--page-size", type=int, default=1000,
+                         help="1–1000 records/page; at most 100 pages")
+    acquire.add_argument("--selection-policy", type=Path,
+                         help="JSON object overriding conservative selection defaults")
+    acquire.add_argument("--reset-selection-baseline", action="store_true",
+                         help="seed a fresh baseline while preserving known-species IDs")
+    approve = commands.add_parser("approve-discovery", help="approve a confirmed local candidate")
+    approve.add_argument("scientific_name")
+    status = commands.add_parser("selection-status", help="inspect local discovery candidates")
+    for command in (approve, status):
+        command.add_argument("--data-dir", type=Path,
+                             default=Path(os.getenv("BACKYARD_BIRDS_DATA_DIR", "./data")))
+    for command in (render, acquire, approve, status):
         command.add_argument("--base-url", default=os.getenv("BIRDNET_BASE_URL"))
         command.add_argument("--timezone", default=os.getenv("TIMEZONE", "America/New_York"))
     args = parser.parse_args()
@@ -39,12 +54,28 @@ def main() -> None:
         parser.print_help()
         return
     try:
-        if args.command == "sync":
+        if args.command in {"approve-discovery", "selection-status"}:
+            if not args.base_url:
+                raise ValueError("A BirdNET source origin is required")
+            store = SelectionStore(args.data_dir)
+            if args.command == "approve-discovery":
+                store.approve(args.base_url, args.scientific_name)
+                print("Local discovery approved; run sync to refresh the screens.")
+            else:
+                state = store.load(args.base_url)
+                print(json.dumps({"as_of": state["as_of"], "continuous": state["continuous"],
+                                  "candidates": state["candidates"]} if state else
+                                 {"state": "No historical baseline"}, indent=2))
+        elif args.command == "sync":
             if not args.base_url:
                 raise ValueError("sync requires --base-url or BIRDNET_BASE_URL")
+            settings = (json.loads(args.selection_policy.read_text(encoding="utf-8"))
+                        if args.selection_policy else {})
+            policy = SelectionPolicy(**settings)
             fresh = sync(BirdNETClient(args.base_url, args.public_url, timezone=args.timezone,
-                                      timeout=args.timeout),
-                         SnapshotCache(args.data_dir), args.output_dir)
+                                      timeout=args.timeout, page_size=args.page_size),
+                         SnapshotCache(args.data_dir), args.output_dir, policy=policy,
+                         reset_baseline=args.reset_selection_baseline)
             print(f"Rendered three 800x480 mode-1 PNGs ({'fresh' if fresh else 'STALE CACHE'})")
         else:
             if args.fixture:
@@ -55,12 +86,16 @@ def main() -> None:
                 snapshot = SnapshotCache(args.data_dir).load(args.base_url)
                 if snapshot is None:
                     raise ValueError("No cached snapshot for this source; run sync first")
-                day = to_day(snapshot, args.timezone, stale=is_stale(snapshot))
+                selection = SelectionStore(args.data_dir).load(args.base_url)
+                day = to_day(snapshot, args.timezone, stale=is_stale(snapshot), selection=selection,
+                             clock=datetime.now(UTC))
             save_png(day, args.output, args.screen)
             print(f"Rendered 800x480 mode-1 PNG: {args.output}")
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ZoneInfoNotFoundError) as exc:
         if args.command == "render" and args.fixture:
             parser.exit(2, f"Render failed: {exc}\n")
+        if args.command == "approve-discovery":
+            parser.exit(2, f"Discovery approval failed: {exc}\n")
         # Do not echo upstream bodies, URLs containing credentials, or local private records.
         parser.exit(2, "Bird guide failed: check configuration, source availability, "
                     "or local cache.\n")

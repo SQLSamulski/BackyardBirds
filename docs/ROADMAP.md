@@ -16,10 +16,10 @@ Rule: each milestone should be a small reviewable PR; split further if necessary
 
 ### Current review state
 
-M1 and M2 are approved and merged. M3 adds the read-only adapter, normalization and local cache
-in a separate feature PR; [M3 acceptance evidence](M3_BIRDNET.md) includes the installed-version
-check, rolling totals, recent-event comparison and verified QR routes. Physical-display acceptance
-remains necessary. M4 selection/discovery logic has not started.
+M1 through M3 are merged. M4 adds selection and retained history in a separate feature PR against
+main; [M4 selection rules and validation](M4_SELECTION.md) cover confidence, confirmation, local
+approval, rarity, continuity, expiry and DST. The feature PR is not auto-merged. Physical-display
+acceptance remains necessary. M5 artwork work has not started.
 
 ### First action
 
