@@ -60,6 +60,8 @@ Times are normalized to UTC for fixture validation and column order, then conver
 
 The house is the existing provisional study; bird artwork remains the explicitly labeled generic schematic. No species engraving is taken from the mockups or automatically approved. Decorative thumbnail birds and the full illustration catalog remain in M5. Font assets are bundled and licensed as in M1.
 
+The shared font loader explicitly chooses Pillow's BASIC layout engine, matching the approved Windows M1 rendering. Pillow otherwise chooses Raqm when available, which changed glyph spacing on Linux CI and failed the strict M1 pixel regression. The comparison remains exact; the renderer now chooses the same engine on both platforms. This English-language project does not depend on complex-script shaping. See [Pillow's layout-engine documentation](https://pillow.readthedocs.io/en/stable/reference/ImageFont.html).
+
 ## QR and validation
 
 Each screen encodes a different, contextual fixture URL: Backyard's Northern Flicker detection, Activity's example activity page, and Field Guide's featured Sapsucker detection. None is claimed as a verified BirdNET-Go route. These `example.invalid` destinations deliberately do not resolve.
@@ -77,4 +79,4 @@ Local validation: `ruff check .` passes and `pytest -q` passes **57 tests**. All
 
 ## Files in the M2 change
 
-`src/backyard_birds/{activity,field_guide,components,fixture,renderer,__main__}.py`, `fixtures/sample_collection.json`, `tests/test_collection.py`, updates to `tests/test_renderer.py`, this document, `README.md`, `docs/ROADMAP.md`, and `docs/previews/{m2-backyard,activity,field-guide}.png`. No new runtime dependencies or deployment settings are introduced.
+`src/backyard_birds/{activity,field_guide,components,fixture,renderer,typography,__main__}.py`, `fixtures/sample_collection.json`, `tests/test_collection.py`, updates to `tests/test_renderer.py`, this document, `README.md`, `docs/ROADMAP.md`, and `docs/previews/{m2-backyard,activity,field-guide}.png`. No new runtime dependencies or deployment settings are introduced.
