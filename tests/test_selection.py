@@ -94,8 +94,11 @@ def test_confirmed_candidate_requires_approval_and_highlight_expires():
         event(15, T0+timedelta(hours=22), NEW),))
     refreshed = evaluate(later, selected, POLICY, ZONE)
     assert refreshed["candidates"][NEW]["confirmed_at"] == state["candidates"][NEW]["confirmed_at"]
+    before_expiry = evaluate(replace(later, as_of=T0+timedelta(hours=24, minutes=2, seconds=59)),
+                             refreshed, POLICY, ZONE)
+    assert before_expiry["decision"]["reason"] == "New in this record"
     expired = evaluate(replace(later, as_of=T0+timedelta(hours=24, minutes=3)),
-                       refreshed, POLICY, ZONE)
+                       before_expiry, POLICY, ZONE)
     assert not expired["candidates"][NEW]["eligible"]
     assert expired["decision"]["reason"] != "New in this record"
     # A cached render crossing the expiry cannot extend a discovery highlight.

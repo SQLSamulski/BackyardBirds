@@ -121,11 +121,13 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
                 candidate["approved"] = False
                 candidate["confirmed_at"] = None
                 candidate["first_id"] = first.id
-            proved = confirmation(recent_groups[name], policy)
+            # Retained evidence can age out of the activity window before the fixed
+            # confirmation-based expiry. Recheck history so aging is not a retraction.
+            proved = confirmation(rows, policy)
             if proved is not None and candidate["confirmed_at"] is None:
                 candidate["confirmed_at"] = proved.isoformat()
             candidate["eligible"] = bool(
-                continuous and proved and candidate["confirmed_at"]
+                continuous and recent_groups[name] and proved and candidate["confirmed_at"]
                 and first.timestamp >= utc_instant(baseline)
                 and now < utc_instant(candidate["confirmed_at"])
                 + timedelta(hours=policy.discovery_hours))
