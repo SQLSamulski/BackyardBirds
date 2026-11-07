@@ -19,7 +19,8 @@ def ranked_species(day: BackyardDay, limit: int = 6) -> tuple[ActivitySpecies, .
 def hour_labels(day: BackyardDay) -> tuple[str, ...]:
     if day.bin_starts:
         zone = ZoneInfo(day.timezone)
-        return tuple(t.astimezone(zone).strftime("%H") for t in day.bin_starts)
+        pattern = "%H" if day.sample_data else "%H:%M"
+        return tuple(t.astimezone(zone).strftime(pattern) for t in day.bin_starts)
     return tuple(str(i + 1) for i in range(24))
 
 
@@ -63,13 +64,15 @@ def render_activity(day: BackyardDay) -> Image.Image:
     text("Species", (28, 191, 180, 213), 16)
     text("N", (196, 191, 221, 213), 16)
     draw.line((187, 215, 187, 421), fill=0)
-    ticks = (0, 4, 8, 12, 16, 20, 23)
+    ticks = (0, 4, 8, 12, 16, 20, 23) if day.sample_data else (0, 4, 8, 12, 16, 20)
     labels = hour_labels(day)
     for i in ticks:
-        text(labels[i], (224 + i * 15, 191, 250 + i * 15, 213), 14)
+        width = 26 if day.sample_data else 47
+        text(labels[i], (224 + i * 15, 191, 224 + i * 15 + width, 213), 14)
     rows = ranked_species(day)
     if not rows:
-        message = ("No sound events in sample" if not sum(day.hourly)
+        message = (("No sound events in sample" if day.sample_data else "No sound events in 24h")
+                   if not sum(day.hourly)
                    else "Per-species activity not supplied")
         text(message, (28, 256, 604, 302), 22, "serif")
     for row_index, row in enumerate(rows):
@@ -91,9 +94,10 @@ def render_activity(day: BackyardDay) -> Image.Image:
     text("Recently heard", (644, 123, 774, 151), 22, "serif")
     if not day.recent:
         text("No recent detections", (644, 167, 774, 228), 17)
-    for i, bird in enumerate(day.recent[:3]):
-        y = 164 + i * 48
-        text(bird.common_name, (644, y, 774, y + 23), 16)
-        text(bird.detail, (644, y + 24, 774, y + 44), 14)
+    for i, bird in enumerate(day.recent[:3] if day.sample_data else day.recent[:2]):
+        y = 164 + i * (48 if day.sample_data else 72)
+        text(bird.common_name, (644, y, 774, y + (23 if day.sample_data else 39)), 16)
+        text(bird.detail, (644, y + (24 if day.sample_data else 40),
+                           774, y + (44 if day.sample_data else 72)), 14)
     draw_know_more(image, day.activity_qr)
     return image

@@ -37,24 +37,33 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     text(day.featured.scientific_name, (238, 188, 502, 215), 22, "italic")
     text(day.fact, (238, 222, 502, 310), 18)
 
-    draw.rounded_rectangle((530, 114, 784, 240), radius=4, outline=0)
+    draw.rounded_rectangle((530, 114, 784, 240 if day.sample_data else 316),
+                           radius=4, outline=0)
     text("Recently heard", (542, 120, 774, 150), 25, "serif")
     draw.line((542, 149, 772, 149), fill=0)
     if not day.recent:
         text("No recent detections", (542, 164, 772, 214), 18)
     for i, bird in enumerate(day.recent[:3]):
-        y = 157 + i * 26
-        text(bird.common_name, (542, y, 704, y + 24), 17)
-        text(bird.detail, (712, y + 1, 774, y + 22), 14)
+        if day.sample_data:
+            y = 157 + i * 26
+            text(bird.common_name, (542, y, 704, y + 24), 17)
+            text(bird.detail, (712, y + 1, 774, y + 22), 14)
+        else:
+            y = 153 + i * 48
+            text(bird.common_name, (542, y, 774, y + 25), 19, "serif")
+            text(bird.detail, (542, y + 26, 774, y + 44), 14)
 
-    draw.rounded_rectangle((530, 252, 784, 316), radius=4, outline=0)
-    text("Rare in this yard", (542, 257, 704, 282), 21, "serif")
-    if day.rare:
-        bird = day.rare[0]
-        text(bird.detail, (712, 260, 774, 281), 14)
-        text(bird.common_name, (542, 286, 774, 310), 18)
+    if day.sample_data:
+        draw.rounded_rectangle((530, 252, 784, 316), radius=4, outline=0)
+        text("Rare in this yard", (542, 257, 704, 282), 21, "serif")
+        if day.rare:
+            bird = day.rare[0]
+            text(bird.detail, (712, 260, 774, 281), 14)
+            text(bird.common_name, (542, 286, 774, 310), 18)
+        else:
+            text("No rare finds in sample", (542, 286, 774, 310), 18)
     else:
-        text("No rare finds in sample", (542, 286, 774, 310), 18)
+        text("Rarity not assessed", (542, 297, 774, 315), 14)
 
     draw.rounded_rectangle((16, 328, 616, 478), radius=4, outline=0)
     text("24-hour activity", (28, 338, 234, 371), 25, "serif")
@@ -69,6 +78,9 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     if day.as_of:
         local = day.as_of.astimezone(ZoneInfo(day.timezone))
         status = f"Updated {local:%H:%M %Z} · synthetic data · QR example"
+        if not day.sample_data:
+            state = "STALE CACHE" if day.stale else "BirdNET-Go"
+            status = f"{state} · as of {local:%m-%d %H:%M %Z} · sound events"
     text(status, (28, 459, 604, 477), 14)
     draw_know_more(image, day.qr_target)
     return image

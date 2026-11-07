@@ -11,7 +11,22 @@ A maintainable read-only companion to BirdNET-Go that renders attractive, scient
 - **Artwork:** locally approved/attributed catalog; reference-photo fallback; background OpenRouter generation with explicit permission, quota, and approval.
 - **Renderer:** deterministic Pillow layouts, text, QR via `qrcode`; final monochrome PNG at 800x480.
 - **Publisher:** send cached images to TRMNL private plugin(s) after successful validation. Image/webhook behavior must be tested on actual hardware.
-- **State:** simple on-disk SQLite database plus asset files under `BACKYARD_BIRDS_DATA_DIR` (future milestone). Avoid changing BirdNET-Go's database.
+- **State:** local SQLite snapshots under `BACKYARD_BIRDS_DATA_DIR` (M3); asset persistence follows
+  in the illustration milestone. Never opens BirdNET-Go's database.
+
+## M3 implementation boundary
+
+`birdnet.py` handles the verified v20261031 HTTP contract and minimal normalized records;
+`cache.py` commits complete per-source snapshots to local SQLite; `live.py` builds rolling
+display data; `sync.py` stages all three local PNGs and exposes freshness in `status.json`.
+The CLI makes acquisition explicit. Fixture and cache rendering never contact the LAN.
+See [M3 details](M3_BIRDNET.md) for verified endpoints, time semantics and acceptance evidence.
+
+M3 is an on-demand command, not a polling service. Species are ranked by sound-event count
+with scientific-name ties. Its Field Guide is explicitly a 24-hour list, without persistent
+catalog/discovery IDs or rarity classifications. M4 owns those decisions. Each PNG is replaced
+atomically after all three render successfully; a set-wide filesystem transaction and publishing
+are outside this milestone.
 
 ## Data flow
 

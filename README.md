@@ -50,7 +50,19 @@ python -m backyard_birds render --screen activity --fixture fixtures/sample_coll
 python -m backyard_birds render --screen field_guide --fixture fixtures/sample_collection.json --output output/field-guide.png
 ```
 
-**M2 implements all three offline layouts.** The CLI reads synthetic fixtures and makes no network calls. See [M2 layouts and previews](docs/M2_LAYOUTS.md) for the Activity heatmap, Field Guide, fixture schema, and validation, and [M1 renderer notes](docs/M1_RENDERER.md) for the original Backyard screen. M1's original fixture remains supported. Read [AGENTS.md](AGENTS.md) before working on later milestones. Live BirdNET-Go integration begins in M3, after layout review.
+**M3 adds explicit read-only BirdNET-Go acquisition and a local SQLite cache.**
+`render --fixture` remains entirely offline, as does `render --data-dir` from an existing cache.
+Only the `sync` command connects. It renders three local PNGs without publishing to TRMNL.
+
+```bash
+python -m backyard_birds sync --base-url http://192.168.1.249:8180 --data-dir data --output-dir output/live
+python -m backyard_birds render --base-url http://192.168.1.249:8180 --data-dir data --screen activity --output output/cached-activity.png
+```
+
+See [M3 integration and validation](docs/M3_BIRDNET.md) for API/time semantics, configuration,
+cache/failure behavior, and live acceptance results. See [M2 layouts](docs/M2_LAYOUTS.md) and
+[M1 renderer notes](docs/M1_RENDERER.md) for the original fixtures and previews. All existing
+fixture commands remain supported. Read [AGENTS.md](AGENTS.md) before later milestones.
 
 ## Security and operations
 
@@ -58,7 +70,7 @@ python -m backyard_birds render --screen field_guide --fixture fixtures/sample_c
 - Runtime secrets and state live in Unraid appdata (outside the container image and repo).
 - BirdNET-Go and Home Assistant must not be reconfigured by this project.
 - Default to simulated data until the offline renderer and tests are accepted.
-- `.env.example` is a template; use an ignored `.env` locally.
+- `.env.example` is a template. Export variables in your shell; the CLI does not load `.env` files.
 - All display images are produced programmatically (not by asking an image model to generate dashboard text or QR codes).
 - The TRMNL e-ink is the presentation surface; the BirdNET-Go web UI remains the interactive drill-down destination.
 

@@ -33,14 +33,17 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
     text(bird.scientific_name, (236, 214, 480, 241), 21, "italic")
     text(fact, (236, 246, 480, 337), 18)
     if entry:
-        text(f"Since {entry.recorded_since.isoformat()}", (28, 329, 214, 347), 14)
+        label = "Since" if day.sample_data else "In window"
+        text(f"{label} {entry.recorded_since.isoformat()}", (28, 329, 214, 347), 14)
         text(f"Last {entry.last_recorded.isoformat()}", (28, 346, 214, 364), 14)
-        text(f"{entry.events} history sound events", (236, 340, 480, 358), 14)
+        label = "history" if day.sample_data else "24h"
+        text(f"{entry.events} {label} sound events", (236, 340, 480, 358), 14)
     else:
         text("No catalog dates available", (28, 335, 214, 358), 14)
 
     draw.rounded_rectangle((508, 114, 784, 316), radius=4, outline=0)
-    text("Backyard Catalog", (520, 122, 728, 154), 25, "serif")
+    text("Backyard Catalog" if day.sample_data else "24h Species",
+         (520, 122, 728, 154), 25, "serif")
     text(f"{min(4, len(day.catalog))}/{len(day.catalog)}", (737, 129, 774, 150), 14)
     if not day.catalog:
         text("No catalog history supplied", (520, 174, 772, 232), 19)
@@ -52,7 +55,9 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
         text(record.bird.scientific_name, (558, y + 20, 774, y + 38), 14, "italic")
 
     draw.rounded_rectangle((16, 372, 616, 478), radius=4, outline=0)
-    text("Recorded since · sample history", (28, 380, 604, 410), 23, "serif")
+    history_title = ("Recorded since · sample history" if day.sample_data
+                     else "Heard in last 24h · window dates")
+    text(history_title, (28, 380, 604, 410), 23, "serif")
     recent = sorted(day.catalog, key=lambda e: (e.recorded_since, e.bird.scientific_name),
                     reverse=True)[:3]
     if not recent:

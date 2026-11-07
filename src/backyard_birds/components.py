@@ -31,6 +31,9 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     else:
         local = day.as_of.astimezone(ZoneInfo(day.timezone))
         status = f"SAMPLE · {local:%Y-%m-%d %H:%M %Z} · QR example"
+        if not day.sample_data:
+            label = "STALE CACHE" if day.stale else "BIRDNET"
+            status = f"{label} · {local:%Y-%m-%d %H:%M %Z}"
     text(status, (20, 82, 426, 102), 14)
     house = house_study()
     if house is not None:
@@ -41,7 +44,9 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         text("HOUSE ART", (458, 30, 600, 50), 14)
         text("placeholder", (458, 55, 600, 75), 14)
     for x, count, label in [(628, sum(day.hourly), "24h sounds"),
-                            (684, day.species, "species"), (740, len(day.rare), "rare here")]:
+                            (684, day.species, "species"),
+                            (740, len(day.rare) if day.sample_data else "—",
+                             "rare here" if day.sample_data else "rarity")]:
         text(str(count), (x, 14, x + 48, 54), 32, "serif")
         text(label, (x, 59, x + 48, 100), 14)
     draw.line((18, 106, 784, 106), fill=0)
