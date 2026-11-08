@@ -47,9 +47,10 @@ def test_header_content_fits_and_keeps_observation_semantics(monkeypatch, case):
     draw_header(image, day)
     assert "Our Backyard Birds" in labels
     assert "A living field guide to the birds around our home." in labels
-    assert "Sun, Nov 8, 2026" in labels  # UTC next day; station still Sunday evening.
     status = "Last available · STALE" if day.stale else "Updated"
-    assert f"{status} · 9:07 PM EST" in labels
+    stamp = f"{status} · Nov 8, 2026 · 9:07 PM EST"
+    assert stamp in labels  # UTC next day; station still Sunday evening.
+    assert labels[stamp][2] <= 388  # Date stays with update, away from statistics.
     assert str(sum(day.hourly)) in labels
     assert "unknown" in labels if case == "unknown" else "here" in labels
     # Shared header cannot paint over any screen's content, which starts at y=114.

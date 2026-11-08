@@ -37,15 +37,14 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     text("A living field guide to the birds around our home.",
          (20, 61, 388, 83), 19, "italic")
     if day.as_of is None:
-        local_date = day.date
-        status = f"SAMPLE · {day.timezone}"
+        status = f"SAMPLE · {field_date(day.date)} · {day.timezone}"
     else:
         local = day.as_of.astimezone(ZoneInfo(day.timezone))
-        local_date = local.date()
-        status = f"SAMPLE · {clock_time(local)} {local:%Z}"
+        stamp = f"{field_date(local.date())} · {clock_time(local)} {local:%Z}"
+        status = f"SAMPLE · {stamp}"
         if not day.sample_data:
             label = "Last available · STALE" if day.stale else "Updated"
-            status = f"{label} · {clock_time(local)} {local:%Z}"
+            status = f"{label} · {stamp}"
     text(status, (20, 86, 388, 104), 14)
     house = house_study((192, 81))
     if house is not None:
@@ -60,12 +59,11 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
                               (664, day.species, ("species", "24h")),
                               (728, len(day.rare) if assessed else "—",
                                ("rare", "here") if assessed else ("rarity", "unknown"))]:
-        centered(str(count), x, x + 56, 10, 56, 42, "bold")
+        centered(str(count), x, x + 56, 12, 62, 46, "bold")
         for i, label in enumerate(labels):
-            centered(label, x, x + 56, 55 + i * 17, 75 + i * 17, 16, "serif")
+            centered(label, x, x + 56, 62 + i * 20, 85 + i * 20, 18, "serif")
     for x in (660, 724):
-        draw.line((x, 15, x, 79), fill=0)
-    centered(f"{local_date:%a}, {field_date(local_date)}", 600, 784, 86, 104, 16, "serif")
+        draw.line((x, 15, x, 100), fill=0)
     draw.line((18, 106, 784, 106), fill=0)
 
 

@@ -7,14 +7,14 @@ visual direction. This first implementation pass changes only the shared top rai
 
 The 800×108 header uses bundled OFL Crimson Text Bold for the title and summary figures,
 the full italic subtitle, a centered provisional house study, thin statistic dividers,
-and a calendar date beneath the figures. AM/PM update time and timezone remain beneath
+using the full header height. Calendar date, AM/PM update time and timezone sit together beneath
 the subtitle. Sample data and stale cached observations remain explicitly labeled.
 Counts retain their meanings: rolling 24-hour sound events and species, and rare-at-home
 species when assessed (otherwise a dash and “rarity unknown”).
 
 The existing house study remains labeled and is not final personalized artwork. At 800×480
 the full subtitle fits at 17px rather than the mock's larger apparent size. The observation
-time remains visible in addition to the calendar date. Main panels, bird artwork, charts,
+time remains visible alongside the calendar date. Main panels, bird artwork, charts,
 and QR placement are unchanged. Generated dashboard art is not used as screen pixels.
 
 Reproduce with `python -m backyard_birds render --fixture fixtures/sample_day.json

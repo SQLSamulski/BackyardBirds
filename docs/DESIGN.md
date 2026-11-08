@@ -35,8 +35,9 @@ as first-ever after database resets or stale imports.
 ## Common elements
 
 - Personal header `Our Backyard Birds`, bold Crimson Text title, full italic subtitle,
-  house study, three separated summary columns and right-aligned calendar date.
-  Keep the AM/PM update time and timezone below the subtitle; explicitly mark stale/sample data.
+  house study and three separated summary columns using the full header height.
+  Keep the calendar date, AM/PM update time and timezone together below the subtitle;
+  explicitly mark stale/sample data.
   Summary species count covers the rolling 24 hours, not the calendar day.
 - QR always labeled `Know more`. M6 adds the owner's destination split: Backyard opens a
   species-specific learn-and-listen page; Activity and Field Guide open contextual BirdNET-Go
