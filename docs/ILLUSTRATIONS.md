@@ -1,5 +1,39 @@
 # OpenRouter scientific illustration engine — M5
 
+## Owner's text-only trial — November 8, 2026
+
+The owner requested bypassing the BirdNET-Go reference photograph and testing direct generation
+from the scientific name using their prompt. This explicitly changes the earlier photo-first
+generation direction below. Text-only jobs set `input_mode` to `text`; existing jobs without
+this field retain their reference-image behavior. Use
+`config/illustration_text_job.example.json` with the existing `illustrate generate` command.
+
+The text-only prompt is:
+
+> Create a lineart black and white image of Zonotrichia albicollis in the style of a field
+> guide engraving optimized for an e-ink display optimized for a 386 x 340. The engraving
+> instructions: black ink, white background, readable contours, controlled feather hatching,
+> and no labels.
+
+Only the scientific name is substituted for another species. No reference image is read,
+downloaded or transmitted; the payload omits `input_references`. Metadata identifies a text
+prompt source and hashes that prompt. It does not invent a photo source, attribution or license.
+Original output and native-size derivatives are cached by scientific name. Reference-specific
+correction notes/hashes are rejected in this mode. Model input/output capabilities, zero-reference
+endpoint support, resolution/aspect ratio and flat pricing are checked before reserving budget.
+The existing shared total/per-attempt ledger and no-automatic-paid-retry behavior still apply.
+
+The real test used `bytedance-seed/seedream-4.5`, 2K, 1:1 and reported $0.04. The returned image
+was a close-up head/upper-body portrait; the exact prompt does not specify whole-bird framing.
+Its explicit page preview was fitted into 386×340 and rendered as an 800×480 mode-1 PNG with a
+decoded contextual QR. It was not described as reference-matched or scientifically approved.
+
+This change supplies the direct generation path and reviewable test. Normal render/sync still
+does not make model calls; automatically ensuring missing art before a refresh is a separate
+integration step. The existing candidate/approval catalog remains intact while the owner
+evaluates this test's visual style. No BirdNET photo is required for text-only candidate review
+or subsequent approved-art rendering.
+
 ## Pipeline
 
 1. New scientific name detected; check local approved catalog.
