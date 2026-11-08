@@ -292,7 +292,7 @@ def test_live_labels_do_not_claim_history_or_rare_species(monkeypatch):
     for render in (activity.render_activity, guide.render_field_guide, renderer.render_backyard):
         render(day)
     assert any(label.startswith("Last available") for label in labels)
-    assert any("Past 24 hours" in label for label in labels) and "Rarity not assessed" in labels
+    assert any("Past 24 hours" in label for label in labels) and "rarity" in labels
     assert not any("SAMPLE" in label or "sample" in label or "history" in label
                    or label.startswith("Since ") for label in labels)
 
@@ -313,7 +313,8 @@ def test_live_text_including_reviewed_fact_fits_native_regions(monkeypatch):
     labels = collect_text(monkeypatch)
     for render in SCREENS.values():
         render(day)
-    assert "nasal call" in day.fact
+    assert day.featured.common_name == "Red-bellied Woodpecker"
+    assert "tongue" in day.fact
     assert all("…" not in line for result in labels.values() for line in result)
 
 

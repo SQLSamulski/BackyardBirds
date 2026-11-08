@@ -54,9 +54,10 @@ class BackyardDay:
     stale: bool = False
     selection_applied: bool = False
     rarity_assessed: bool = False
-    feature_context: str = "Bird of the day"
+    feature_context: str = "Latest bird heard"
     catalog_history: bool = False
     history_status: str = ""
+    artwork_dir: Path | None = None
 
 
 def valid_url(target: str) -> str:

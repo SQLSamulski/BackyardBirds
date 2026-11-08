@@ -45,12 +45,15 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
                         field_stamp(r.timestamp.astimezone(zone)))
                    for r in sorted(snapshot.detections,
                                    key=lambda r: (r.timestamp, r.id), reverse=True)[:3])
+    latest_entry = next((e for e in catalog
+                         if recent and e.bird.scientific_name == recent[0].scientific_name), None)
     day = BackyardDay(
         date=snapshot.as_of.astimezone(zone).date(), timezone=timezone,
-        featured=catalog[0].bird if catalog else Bird("No sound events", ""),
-        fact=catalog[0].fact if catalog else "No detections in this complete 24-hour window.",
+        featured=latest_entry.bird if latest_entry else Bird("No sound events", ""),
+        fact=(latest_entry.fact if latest_entry else
+              "No detections in this complete 24-hour window."),
         recent=recent, rare=(), hourly=tuple(hourly), species=len(groups),
-        qr_target=catalog[0].qr_target if catalog else f"{snapshot.public_url}/ui/dashboard",
+        qr_target=latest_entry.qr_target if latest_entry else f"{snapshot.public_url}/ui/dashboard",
         as_of=snapshot.as_of, bin_starts=bins, activity_species=tuple(rows),
         activity_qr=f"{snapshot.public_url}/ui/analytics/activity", catalog=tuple(catalog),
         sample_data=False, stale=stale)
@@ -67,19 +70,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         f"{snapshot.public_url}/ui/detections/{e['latest_id']}")
         for e in decision["catalog"])
     featured = next((e for e in history_catalog
-                     if e.bird.scientific_name == decision["featured"]), None)
-    context = "Earlier field notes" if stale else decision["reason"]
-    if featured and context == "New in this record":
-        candidate = selection["candidates"][featured.bird.scientific_name]
-        if (not candidate["eligible"] or not candidate["approved"]
-                or not selection["continuous"]):
-            raise ValueError("Unapproved discovery in cached selection")
-        expires = utc_instant(candidate["confirmed_at"]) + timedelta(
-            hours=selection["policy"]["discovery_hours"])
-        if (clock or snapshot.as_of) >= expires:
-            context = "Featured sound"
-    context = {"Featured sound": "Bird of the day",
-               "New in this record": "New to our records"}.get(context, context)
+                     if e.bird.scientific_name == day.featured.scientific_name), None)
     uncommon = tuple(Bird(e.bird.common_name, e.bird.scientific_name, "Uncommon here")
                      for e in history_catalog if e.bird.scientific_name in decision["uncommon"])
     history_status = (f"Uncommon here · previous {decision['rarity_days']} days"
@@ -93,6 +84,6 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
                    qr_target=featured.qr_target if featured else day.qr_target,
                    guide_feature=featured.bird.scientific_name if featured else None,
                    catalog=history_catalog, catalog_history=True, selection_applied=True,
-                   feature_context=context, rare=uncommon if not stale else (),
+                   feature_context="Latest bird heard", rare=uncommon if not stale else (),
                    rarity_assessed=decision["rarity_assessed"] and not stale,
                    history_status=history_status)

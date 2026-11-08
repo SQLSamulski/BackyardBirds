@@ -50,7 +50,9 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
 2. Normalize detections, distinct species, and previous detections.
 3. Calculate rolling 24h totals/heatmap in local time, preserving correct UTC instants across DST changes.
 4. Determine eligible first-ever/seasonal discoveries from confirmed history; do not auto-claim first-ever if historical data is unavailable.
-5. Select feature bird: confirmed discovery priority > rare/uncommon historical highlight > top recent species; avoid flapping between refreshes.
+5. Backyard displays the latest non-false-positive event (UTC timestamp, then event ID). M4's
+   history/rarity/discovery evaluation remains available separately; the owner's M5 request
+   supersedes its earlier use as the portrait selector.
 6. Resolve artwork (approved scientific illustration > normalized photo > placeholder).
 7. Generate 3 screens to temporary files; validate dimensions/mode, encoded QR, byte size, and status; atomically replace last-known-good images.
 8. Publish only validated images; expose health/freshness for troubleshooting.
@@ -69,7 +71,9 @@ The final reusable house sketch should match the supplied user photo, not a gene
 
 - BirdNET-Go: private local endpoint; no external exposure required.
 - MQTT: existing integration untouched; optional notification of fresh sound events.
-- Phone QR: use a stable LAN-reachable BirdNET-Go URL. Validate that the exact detection route works on version 20261031.
+- Phone QR: M6 routes Backyard to a species-specific learn/listen page; Activity and Field Guide
+  retain contextual, LAN-reachable BirdNET-Go links. Validate the exact species, playable audio,
+  destination and fallback on a phone. No audio is sent to the illustration provider.
 - TRMNL publishing may require outbound internet to the hosted TRMNL service.
 - No credential in code, fixtures, logs, PRs, or repository files.
 

@@ -280,7 +280,8 @@ def test_selection_native_previews_fit_and_all_qrs_decode(mode, monkeypatch, tmp
     assert all("…" not in line for lines in labels.values() for line in lines)
     assert "first-ever" not in " ".join(labels)
     if mode == "stale":
-        assert "New in this record" not in labels and "Earlier field notes" in labels
+        assert "New in this record" not in labels
+        assert any(label.startswith("Last available") for label in labels)
         assert not day.rarity_assessed and not day.rare
     render_snapshot(snapshot, tmp_path, selection=state, stale=mode == "stale")
     for path in tmp_path.glob("*.png"):
@@ -432,3 +433,28 @@ def test_confirmation_accepts_exact_threshold_and_time_window_boundary():
     assert confirmation(rows, POLICY) == rows[-1].timestamp
     rows[-1] = replace(rows[-1], timestamp=rows[-1].timestamp+timedelta(microseconds=1))
     assert confirmation(rows, POLICY) is None
+
+
+def test_latest_detection_overrides_the_feature_suggestion_without_changing_totals():
+    full = rare_history()
+    state = evaluate(full, None, POLICY, ZONE)
+    assert state["decision"]["featured"] == NEW
+    day = to_day(window(full), selection=state)
+    assert day.featured.scientific_name == OLD
+    assert day.qr_target.endswith("/ui/detections/120")
+    assert day.feature_context == "Latest bird heard"
+    assert sum(day.hourly) == 6
+    assert NEW in {b.scientific_name for b in day.rare}
+
+
+def test_latest_detection_uses_timestamp_then_event_id_not_species_frequency():
+    from test_birdnet import api, row
+
+    client, _ = api([row(1, commonName="American Crow", scientificName=OLD),
+                     row(2),
+                     row(3, "2026-11-07T13:00:00-05:00", commonName="American Crow",
+                         scientificName=OLD)])
+    day = to_day(client.fetch())
+    assert day.featured.scientific_name == NEW
+    assert day.qr_target.endswith("/ui/detections/2")
+    assert day.recent[0].scientific_name == NEW

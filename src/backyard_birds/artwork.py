@@ -1,10 +1,34 @@
 """Deliberate schematic fallback, never presented as approved species artwork."""
 
+import hashlib
+import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
 HOUSE_STUDY = Path(__file__).with_name("assets") / "house-study.png"
+
+
+def bundled_illustration(scientific_name: str) -> tuple[Image.Image, str] | None:
+    """Only the owner's approved native display assets ship with the application."""
+    from backyard_birds.illustrations import HERO_ART_SIZE, species_key
+
+    try:
+        key = species_key(scientific_name)
+        root = Path(__file__).with_name("assets") / "illustrations"
+        metadata = json.loads((root / f"{key}.json").read_text(encoding="utf-8"))
+        value = (root / f"{key}.png").read_bytes()
+        if (metadata["species_key"] != key or metadata["status"] != "approved"
+                or not all(metadata["review"][flag] for flag in
+                           ("field_marks", "license_checked", "native_preview"))
+                or hashlib.sha256(value).hexdigest() != metadata["display_sha256"]):
+            return None
+        with Image.open(root / f"{key}.png") as image:
+            if image.mode == "1" and image.size == HERO_ART_SIZE:
+                return image.copy(), "Reviewed illustration"
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return None
 
 
 def house_study(size: tuple[int, int] = (160, 81)) -> Image.Image | None:
