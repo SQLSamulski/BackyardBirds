@@ -17,7 +17,7 @@ def font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont:
 
 
 def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
-    """Wrap by measured pixels, including unbroken names."""
+    """Wrap only at whitespace; keep hyphenated names and individual words intact."""
     result: list[str] = []
     line = ""
     for word in text.split():
@@ -26,12 +26,7 @@ def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
             continue
         if line:
             result.append(line)
-        line = ""
-        for char in word:
-            if line and face.getlength(line + char) > width:
-                result.append(line)
-                line = ""
-            line += char
+        line = word
     if line:
         result.append(line)
     return result
@@ -48,7 +43,7 @@ def text_box(
         wrapped = lines(text, face, right - x)
         step = px + 3
         capacity = (bottom - y) // step
-        if len(wrapped) <= capacity:
+        if len(wrapped) <= capacity and all(face.getlength(line) <= right - x for line in wrapped):
             break
     if capacity < 1:
         raise ValueError("text box has no room at minimum font size")
@@ -58,6 +53,13 @@ def text_box(
         while last and face.getlength(last + "…") > right - x:
             last = last[:-1]
         wrapped[-1] = last + "…"
+    # A pathological token may still be too wide at the readable floor. Truncate
+    # visibly instead of inventing a word break or painting over another panel.
+    for i, line in enumerate(wrapped):
+        if face.getlength(line) > right - x:
+            while line and face.getlength(line + "…") > right - x:
+                line = line[:-1]
+            wrapped[i] = line + "…"
     for i, line in enumerate(wrapped):
         draw.text((x, y + i * step), line, font=face, fill=0, anchor="lt")
     return tuple(wrapped)

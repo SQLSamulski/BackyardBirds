@@ -15,6 +15,13 @@ The text-only prompt is:
 > instructions: black ink, white background, readable contours, controlled feather hatching,
 > and no labels.
 
+The owner subsequently required whole-animal framing. Prompt version
+`owner-text-386x340-v2-full-body` appends explicit full-body side/three-quarter composition,
+head/bill/feet/tail visibility, white margins, and prohibitions on close-ups, busts or cropped
+body parts. Reference-mode prompts receive the same framing requirement and now target the
+actual 386×340 slot. The renderer fits images proportionally without cropping. Model compliance
+still needs visual inspection; a prompt requirement alone cannot prove anatomical completeness.
+
 Only the scientific name is substituted for another species. No reference image is read,
 downloaded or transmitted; the payload omits `input_references`. Metadata identifies a text
 prompt source and hashes that prompt. It does not invent a photo source, attribution or license.

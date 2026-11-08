@@ -21,23 +21,30 @@ class StudioError(ValueError):
     """Controlled diagnostic with no request headers or upstream response body."""
 
 
-PROMPT_VERSION = "ornithological-plate-v1"
+PROMPT_VERSION = "ornithological-plate-v2-full-body"
+FULL_BODY = (
+    " Show one whole bird in a full-body side or three-quarter view perched on a minimal branch. "
+    "The entire animal must be visible: head, bill tip, body, both legs and feet, and every "
+    "tail feather through its tip. Leave a clear white margin around the whole bird. "
+    "No close-up portrait, headshot, bust, cropped body, cropped feet or cropped tail. "
+    "Fit the whole animal inside the 386 x 340 composition; do not zoom in to fill it."
+)
 STYLE_PROMPT = (
     "Illustrate the bird in the reference photograph as a faithful scientific natural-history "
     "plate of {scientific_name}. Preserve the reference bird's sex, geographic form, silhouette, "
     "bill, head pattern, breast markings, wing and tail pattern, proportions and anatomy. "
     "Do not add field marks from another sex or geographic form. Traditional black ink engraving, "
-    "restrained cross-hatching, bold readable contours at a final size of 186 by 137 pixels. "
+    "restrained cross-hatching, bold readable contours at a final size of 386 by 340 pixels. "
     "One whole bird, completely visible, in a natural side or three-quarter pose on a minimal "
     "branch. Pure white background. No labels, text, borders, logos or watermarks. "
     "No extra toes, wings, legs or tail feathers. Do not create a dashboard."
-)
+) + FULL_BODY
 TEXT_PROMPT = (
     "Create a lineart black and white image of {scientific_name} in the style of a field "
     "guide engraving optimized for an e-ink display optimized for a 386 x 340. "
     "The engraving instructions: black ink, white background, readable contours, "
     "controlled feather hatching, and no labels."
-)
+) + FULL_BODY
 
 
 def money(value: object) -> int:
@@ -251,7 +258,8 @@ class OpenRouterStudio:
             raise ValueError("Reported cost exceeded the cap; stop and inspect provider billing")
         generation = {"model": model, "provider": endpoint["provider_tag"],
                       "prompt": prompt,
-                      "prompt_version": "owner-text-386x340-v1" if text_only else PROMPT_VERSION,
+                      "prompt_version": ("owner-text-386x340-v2-full-body"
+                                         if text_only else PROMPT_VERSION),
                       "input_mode": "text" if text_only else "reference",
                       "quoted_usd": str(Decimal(quote) / 1_000_000), "reported_usd": actual,
                       "budget_id": job["budget_id"],

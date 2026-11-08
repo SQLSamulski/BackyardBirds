@@ -177,6 +177,8 @@ def test_generation_is_explicit_cached_pending_and_has_no_secret_metadata(tmp_pa
     assert submitted["provider"] == {"only": ["test"], "allow_fallbacks": False}
     assert submitted["input_references"][0]["image_url"]["url"].startswith("data:image/png;base64,")
     assert "No labels" in submitted["prompt"] and NAME in submitted["prompt"]
+    assert "entire animal must be visible" in submitted["prompt"]
+    assert "No close-up portrait" in submitted["prompt"]
 
 
 def test_text_only_generation_uses_owner_prompt_without_a_photo(tmp_path):
@@ -188,7 +190,10 @@ def test_text_only_generation_uses_owner_prompt_without_a_photo(tmp_path):
     submitted = json.loads(requests[-1].content)
     assert "input_references" not in submitted
     assert "386 x 340" in submitted["prompt"] and NAME in submitted["prompt"]
-    assert submitted["prompt"].endswith("controlled feather hatching, and no labels.")
+    assert "controlled feather hatching, and no labels." in submitted["prompt"]
+    assert "entire animal must be visible" in submitted["prompt"]
+    assert "No close-up portrait" in submitted["prompt"]
+    assert "clear white margin" in submitted["prompt"]
     assert not (store.directory(NAME) / "reference.json").exists()
     path, metadata = store.candidate(NAME, identifier)
     assert metadata["source"]["kind"] == "text_prompt"

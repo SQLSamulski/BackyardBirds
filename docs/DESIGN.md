@@ -12,6 +12,11 @@ A personal scientific natural-history field guide on a white page: black ink eng
 - Final output in Pillow PNG **mode 1** (not grayscale that only looks monochrome).
 - White background and black marks. Fine dithering limited to photos/engraving texture; avoid noisy text/charts/QR.
 - Readable from a kitchen countertop: prioritize ~16-22px primary copy, >=12-14px constrained secondary copy. Validate on hardware.
+- Never wrap inside a word or a hyphenated species name. Reduce the font size to fit whole
+  words before wrapping at spaces. Only pathological text beyond the readable floor is
+  visibly ellipsized; do not spill over another panel or invent word breaks.
+- Bird illustrations must show the entire animal, including bill, feet and tail tips, with
+  a clear white margin. Fit proportionally without cropping; avoid headshot/bust compositions.
 - Real contextual QR code, ideally >=110x110px plus sufficient white quiet zone; scanning is part of acceptance.
 - Illustrations generally dominate, but not at the expense of the QR or labels.
 
