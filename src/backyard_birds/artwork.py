@@ -7,6 +7,18 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 HOUSE_STUDY = Path(__file__).with_name("assets") / "house-study.png"
+HOUSE_ILLUSTRATION = Path(__file__).with_name("assets") / "property-engraving.png"
+
+
+def house_illustration(size: tuple[int, int] = (208, 104)) -> Image.Image | None:
+    """Owner-accepted property engraving, derived from its full-resolution master."""
+    try:
+        with Image.open(HOUSE_ILLUSTRATION) as source:
+            fitted = ImageOps.contain(source.convert("L"), size, Image.Resampling.LANCZOS)
+            # Preserve fine architectural contours at native size without noisy dithering.
+            return fitted.point(lambda p: 255 if p >= 230 else 0, mode="1")
+    except OSError:
+        return None
 
 
 def bundled_illustration(scientific_name: str) -> tuple[Image.Image, str] | None:

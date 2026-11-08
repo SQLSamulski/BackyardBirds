@@ -50,8 +50,33 @@ def test_header_content_fits_and_keeps_observation_semantics(monkeypatch, case):
     status = "Last available · STALE" if day.stale else "Updated"
     stamp = f"{status} · Nov 8, 2026 · 9:07 PM EST"
     assert stamp in labels  # UTC next day; station still Sunday evening.
-    assert labels[stamp][2] <= 388  # Date stays with update, away from statistics.
+    assert labels[stamp][2] <= 378  # Date stays with update, away from statistics.
     assert str(sum(day.hourly)) in labels
     assert "unknown" in labels if case == "unknown" else "here" in labels
     # Shared header cannot paint over any screen's content, which starts at y=114.
     assert image.convert("L").crop((0, 107, 800, 480)).getextrema() == (255, 255)
+
+
+@pytest.mark.parametrize("broken", ["missing", "corrupt"])
+def test_property_art_falls_back_to_labeled_study(monkeypatch, tmp_path, broken):
+    from test_collection import collect_text
+
+    import backyard_birds.artwork as artwork
+
+    path = tmp_path / "property.png"
+    if broken == "corrupt":
+        path.write_bytes(b"invalid image")
+    monkeypatch.setattr(artwork, "HOUSE_ILLUSTRATION", path)
+    labels = collect_text(monkeypatch)
+    day = load_fixture(Path(__file__).parents[1] / "fixtures/sample_day.json")
+    image = Image.new("1", (800, 480), 1)
+    draw_header(image, day)
+    assert "HOUSE STUDY" in labels
+
+
+def test_property_art_uses_full_resolution_master_at_enlarged_native_size():
+    from backyard_birds.artwork import house_illustration
+
+    image = house_illustration()
+    assert image is not None and image.mode == "1" and image.size == (208, 104)
+    assert image.getextrema() == (0, 255)

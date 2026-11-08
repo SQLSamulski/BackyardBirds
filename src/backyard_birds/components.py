@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw
 
-from backyard_birds.artwork import house_study
+from backyard_birds.artwork import house_illustration, house_study
 from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.presentation import clock_time, field_date
@@ -33,9 +33,9 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         width = min(right - left, font(size, style).getlength(value))
         text(value, (left + int((right - left - width) / 2), top, right, bottom), size, style)
 
-    text("Our Backyard Birds", (18, 8, 388, 57), 44, "bold")
+    text("Our Backyard Birds", (18, 8, 378, 57), 42, "bold")
     text("A living field guide to the birds around our home.",
-         (20, 61, 388, 83), 19, "italic")
+         (20, 61, 378, 83), 19, "italic")
     if day.as_of is None:
         status = f"SAMPLE · {field_date(day.date)} · {day.timezone}"
     else:
@@ -45,15 +45,19 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         if not day.sample_data:
             label = "Last available · STALE" if day.stale else "Updated"
             status = f"{label} · {stamp}"
-    text(status, (20, 86, 388, 104), 14)
-    house = house_study((192, 81))
+    text(status, (20, 86, 378, 104), 14)
+    house = house_illustration((208, 104))
     if house is not None:
-        image.paste(house, (394 + (192 - house.width) // 2, 2))
-        centered("HOUSE STUDY", 394, 586, 86, 104, 14, "sans")
+        image.paste(house, (382 + (208 - house.width) // 2, 1))
     else:
-        draw.rectangle((394, 8, 586, 81), outline=0)
-        centered("HOUSE ART", 394, 586, 24, 45, 14, "sans")
-        centered("placeholder", 394, 586, 51, 72, 14, "sans")
+        house = house_study((192, 81))
+        if house is not None:
+            image.paste(house, (390 + (192 - house.width) // 2, 2))
+            centered("HOUSE STUDY", 382, 590, 86, 104, 14, "sans")
+        else:
+            draw.rectangle((382, 8, 590, 81), outline=0)
+            centered("HOUSE ART", 382, 590, 24, 45, 14, "sans")
+            centered("placeholder", 382, 590, 51, 72, 14, "sans")
     assessed = day.sample_data or day.rarity_assessed
     for x, count, labels in [(600, sum(day.hourly), ("24h", "sounds")),
                               (664, day.species, ("species", "24h")),
