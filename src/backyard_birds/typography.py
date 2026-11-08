@@ -9,6 +9,7 @@ FONTS = Path(__file__).with_name("fonts")
 
 def font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont:
     name = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
+            "bold": "CrimsonText-Bold.ttf",
             "italic": "CrimsonText-Italic.ttf"}[style]
     # Pillow's default depends on optional Raqm availability. Keep this English
     # field guide on the same layout engine as the approved Windows M1 preview.

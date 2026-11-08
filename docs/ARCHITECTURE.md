@@ -65,7 +65,11 @@ Images must remain legible at native resolution. Target conservative PNG size pe
 
 ## House illustration
 
-The final reusable house sketch should match the supplied user photo, not a generic cottage. It belongs in a small consistent header slot. Binary artwork will be added separately under `assets/house/`. Keep the house recognizable at 1-bit resolution.
+The reusable house sketch matches the supplied owner photo. After review of window placement
+and uniform sizing, the owner accepted `assets/property-engraving.png`. Its full-resolution
+master produces a 208×104 mode-1 derivative for the shared header. Missing/unreadable art falls
+back to the labeled provisional study, then the house placeholder. Rendering stays offline;
+no generation job runs on refresh. The source photograph is not packaged or committed.
 
 ## Network and security
 

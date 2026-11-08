@@ -34,7 +34,11 @@ as first-ever after database resets or stale imports.
 
 ## Common elements
 
-- Personal header `Brittany's Backyard Birds`, house sketch, update timestamp with timezone.
+- Personal header `Our Backyard Birds`, bold Crimson Text title, full italic subtitle,
+  accepted property engraving (208×104) and three separated summary columns using the full header height.
+  Keep the calendar date, AM/PM update time and timezone together below the subtitle;
+  explicitly mark stale/sample data.
+  Summary species count covers the rolling 24 hours, not the calendar day.
 - QR always labeled `Know more`. M6 adds the owner's destination split: Backyard opens a
   species-specific learn-and-listen page; Activity and Field Guide open contextual BirdNET-Go
   pages. Validate species/audio identity, unavailable-audio copy and phone playback.
@@ -42,7 +46,11 @@ as first-ever after database resets or stale imports.
 
 ## Source artwork
 
-Historical drafts/mocks are **aspirational visual references**, not pixel-accurate blueprints; manually reproduce content at native resolution. The actual house photo has been supplied in project conversation and the eventual approved line drawing should be committed under `assets/house/` when available.
+Historical drafts/mocks are **aspirational visual references**, not pixel-accurate blueprints;
+manually reproduce content at native resolution. The owner accepted the standalone property
+engraving from their supplied photo after window-count, placement and size corrections.
+It is packaged under `assets/property-engraving.png`; its provenance and fallback are documented
+in the assets README. Preserve the high-resolution master for native-size derivatives.
 
 ## Non-goals
 

@@ -83,7 +83,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     assert "Illustration pending" in labels
     assert "No recent detections" in labels
     assert "Latest bird heard" in labels
-    assert "HOUSE STUDY" in labels
+    assert "HOUSE STUDY" not in labels
     assert image.convert("L").crop((29, 177, 225, 298)).getextrema() == (0, 255)
 
 
@@ -92,6 +92,7 @@ def test_missing_house_study_uses_explicit_placeholder(monkeypatch):
     import backyard_birds.renderer as renderer
 
     monkeypatch.setattr(artwork, "HOUSE_STUDY", Path("missing-house-study.png"))
+    monkeypatch.setattr(artwork, "HOUSE_ILLUSTRATION", Path("missing-property-engraving.png"))
     original = renderer.text_box
     labels = []
 
