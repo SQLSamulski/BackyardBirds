@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 from backyard_birds.components import draw_know_more, new_plate
 from backyard_birds.fixture import ActivitySpecies, BackyardDay
-from backyard_birds.presentation import clock_time, field_stamp
+from backyard_birds.presentation import clock_time, field_stamp, recent_time
 from backyard_birds.typography import text_box
 
 
@@ -97,7 +97,7 @@ def render_activity(day: BackyardDay) -> Image.Image:
     for i, bird in enumerate(day.recent[:3] if day.sample_data else day.recent[:2]):
         y = 164 + i * (48 if day.sample_data else 72)
         text(bird.common_name, (644, y, 774, y + (23 if day.sample_data else 39)), 16)
-        text(bird.detail, (644, y + (24 if day.sample_data else 40),
+        text(recent_time(bird.detail), (644, y + (24 if day.sample_data else 40),
                            774, y + (44 if day.sample_data else 72)), 14)
     draw_know_more(image, day.activity_qr)
     return image

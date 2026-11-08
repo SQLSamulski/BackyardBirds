@@ -8,6 +8,7 @@ from backyard_birds.artwork import bundled_illustration, draw_placeholder
 from backyard_birds.components import draw_know_more, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, IllustrationCatalog
+from backyard_birds.presentation import recent_time
 from backyard_birds.typography import text_box
 
 
@@ -46,7 +47,7 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     for i, bird in enumerate(day.recent[:2]):
         y = 160 + i * 74
         text(bird.common_name, (644, y, 774, y + 40), 16)
-        text(bird.detail, (644, y + 41, 774, y + 75), 14)
+        text(recent_time(bird.detail), (644, y + 41, 774, y + 75), 14)
     draw_know_more(image, day.qr_target)
     return image
 

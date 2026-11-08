@@ -1,6 +1,15 @@
 """Reader-facing dates and twelve-hour times, independent of machine timestamps."""
 
+import re
 from datetime import date, datetime
+
+
+def recent_time(label: str) -> str:
+    """Compact an existing local observation label without guessing a new instant."""
+    match = re.search(r"\b(1[0-2]|[1-9]):([0-5]\d)\s+(AM|PM)\b", label, re.IGNORECASE)
+    if match is None:
+        return "Time unavailable"
+    return f"{match[1]}:{match[2]} {match[3].upper()}"
 
 
 def clock_time(value: datetime, *, minutes: bool = True) -> str:
