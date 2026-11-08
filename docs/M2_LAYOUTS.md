@@ -1,5 +1,9 @@
 # M2 — offline Activity and Field Guide
 
+The previews below now include the owner's later presentation revisions: AM/PM clocks and
+a distinct species-register Field Guide. See [the current reader-language and source notes](SPECIES_ACCOUNTS.md).
+The original M2 implementation descriptions below are historical; fixture contracts remain valid.
+
 M2 adds the two remaining layouts using Pillow, shared header/QR components and explicitly synthetic data. Every final image is an 800 × 480 mode-`1` PNG. No BirdNET-Go, MQTT, Home Assistant, OpenRouter, TRMNL or Unraid connection is made.
 
 ## Run and inspect
@@ -39,7 +43,9 @@ All dates, counts and catalog IDs are synthetic display inputs. `Recorded since`
 
 ## Fixture extension
 
-`fixtures/sample_day.json` remains the M1 input. Its Backyard output is checked pixel-for-pixel against the original approved preview. `fixtures/sample_collection.json` adds:
+`fixtures/sample_day.json` remains the M1 input. Its Backyard output is checked pixel-for-pixel
+against the current editorial preview, intentionally refreshed for the requested language changes.
+`fixtures/sample_collection.json` adds:
 
 | Field | Contract |
 | --- | --- |

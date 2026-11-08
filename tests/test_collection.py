@@ -95,7 +95,7 @@ def test_all_pngs_offline_deterministic_and_contextual(monkeypatch, tmp_path, sc
         assert crop.tobytes() == code.tobytes()
 
 
-def test_backyard_refactor_preserves_approved_m1_pixels():
+def test_backyard_matches_current_editorial_preview():
     day = load_fixture(ROOT / "fixtures/sample_day.json")
     with Image.open(ROOT / "docs/previews/backyard.png") as approved:
         assert renderer.render_backyard(day).tobytes() == approved.tobytes()
@@ -146,7 +146,7 @@ def test_empty_collections_render_without_fabricated_history(monkeypatch, tmp_pa
     if screen == "activity":
         assert "No sound events in sample" in labels
     if screen == "field_guide":
-        assert "No catalog history supplied" in labels
+        assert "No species records available yet" in labels
         assert not any(label.startswith("Since ") or "first-ever" in label for label in labels)
 
 
@@ -207,9 +207,9 @@ def test_fixture_hours_keep_utc_instants_across_dst(tmp_path, end):
     assert len(set(day.bin_starts)) == 24
     labels = activity.hour_labels(day)
     if end.month == 11:
-        assert labels.count("01") == 2
+        assert labels.count("1:00 AM") == 2
     else:
-        assert "02" not in labels
+        assert "2:00 AM" not in labels
     assert activity.render_activity(day).size == (800, 480)
 
 

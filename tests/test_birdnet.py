@@ -70,7 +70,7 @@ def test_pagination_exact_window_false_positives_and_whitelist():
     assert sum(day.hourly) == sum(sum(r.hourly) for r in day.activity_species) == 2
     assert day.species == 1 and not day.sample_data and not day.rare
     assert day.qr_target == ORIGIN + "/ui/detections/3"
-    assert day.recent[0].detail == "11-07 14:30 EST"
+    assert day.recent[0].detail == "Nov 7, 2:30 PM EST"
 
 
 @pytest.mark.parametrize("change", [
@@ -184,9 +184,9 @@ def test_utc_bins_preserve_dst_folds_and_gaps(end, timestamps, duplicate_hour):
     assert len(set(day.bin_starts)) == 24
     assert sum(day.hourly) == 2 and max(day.hourly) == 1
     labels = hour_labels(day)
-    assert labels.count("01:00") == (2 if duplicate_hour else 1)
+    assert labels.count("1:00 AM") == (2 if duplicate_hour else 1)
     if not duplicate_hour:
-        assert "02:00" not in labels
+        assert "2:00 AM" not in labels
 
 
 def test_minute_anchor_and_midnight_are_exact():
@@ -195,7 +195,7 @@ def test_minute_anchor_and_midnight_are_exact():
                      as_of="2026-11-07T10:37:42-05:00")[0].fetch())
     assert sum(day.hourly) == 2
     assert day.bin_starts[0] == utc_instant("2026-11-06T10:37:42-05:00")
-    assert hour_labels(day)[0] == "10:37"
+    assert hour_labels(day)[0] == "10:37 AM"
 
 
 @pytest.mark.parametrize("empty", [True, False])
@@ -291,8 +291,8 @@ def test_live_labels_do_not_claim_history_or_rare_species(monkeypatch):
     day = to_day(api()[0].fetch(), stale=True)
     for render in (activity.render_activity, guide.render_field_guide, renderer.render_backyard):
         render(day)
-    assert any(label.startswith("STALE CACHE") for label in labels)
-    assert "24h Species" in labels and "Rarity not assessed" in labels
+    assert any(label.startswith("Last available") for label in labels)
+    assert any("Past 24 hours" in label for label in labels) and "Rarity not assessed" in labels
     assert not any("SAMPLE" in label or "sample" in label or "history" in label
                    or label.startswith("Since ") for label in labels)
 

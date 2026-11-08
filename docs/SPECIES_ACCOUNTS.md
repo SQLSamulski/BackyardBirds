@@ -1,0 +1,42 @@
+# Species notes and reader-facing Field Guide
+
+The species register includes all species in the available BirdNET-Go record, including
+model-classified events that have not received human verification. It is not a rare-find list or
+a list of confirmed first-ever identifications. **First recorded** is the earliest available
+record for that species; **Last heard** is its latest record. Deleted/absent older records prevent
+a lifetime-first conclusion. The five most recent additions by earliest available date are shown.
+
+The wide register replaces the duplicate large bird portrait, and a compact **Species study**
+rotates daily among species with sourced notes, independently of the Backyard's bird when possible.
+Its QR opens that study bird's detection. The Backyard retains the large illustration and current
+activity; Activity retains the hourly chart. The register never infers rarity from its date order.
+
+Screen clocks use AM/PM, including hourly axes, range captions, recent detections and update labels.
+Timezone abbreviations preserve the distinction across daylight saving changes. Stored/API UTC
+instants are unchanged. Sparse axis ticks allow full minute and AM/PM labels at readable sizes.
+
+The old missing-account sentence referred to our incomplete local editorial catalog, not missing
+BirdNET-Go data. Nine species now have brief sourced notes (with both API names for Downy
+Woodpecker supported). Unknown species read: “Field notes for this species are being prepared.”
+No refresh-time AI text or new scientific claims are fabricated.
+
+The notes are original short paraphrases, checked against these primary accounts on November
+7–8, 2026; no photographs or recordings were copied:
+
+| Species | Sources |
+| --- | --- |
+| American Crow | [Cornell life history](https://www.allaboutbirds.org/guide/american_crow/lifehistory) — year-round family groups |
+| Fish Crow | [Cornell sounds](https://www.allaboutbirds.org/guide/Fish_Crow/sounds) — nasal, sometimes doubled calls |
+| Northern Flicker | [Cornell life history](https://www.allaboutbirds.org/guide/Northern_Flicker/lifehistory) — ants and ground foraging |
+| Carolina Wren | [Cornell identification](https://www.allaboutbirds.org/guide/Carolina_Wren/id) — often heard before seen |
+| Red-bellied Woodpecker | [Birds of North America account hosted by USDA](https://www.srs.fs.usda.gov/pubs/ja/ja_shackelford001.pdf) — tongue adapted to crevices |
+| Eastern Towhee | [Missouri Department of Conservation](https://mdc.mo.gov/discover-nature/field-guide/eastern-towhee) — backward, two-footed scratching |
+| Downy Woodpecker | [Cornell overview](https://www.allaboutbirds.org/guide/Downy_Woodpecker) — slender-branch/stem foraging |
+| White-throated Sparrow | [Cornell identification](https://www.allaboutbirds.org/guide/White-throated_Sparrow/id) — throat and facial markings |
+| Yellow-bellied Sapsucker | [Cornell identification](https://www.allaboutbirds.org/guide/yellow-bellied_sapsucker/id), [overview](https://www.allaboutbirds.org/guide/Yellow-bellied_Sapsucker) — sap wells and other animal visitors |
+
+The sample Backyard pixel reference is intentionally refreshed for the owner's requested language
+changes. Other published sample previews are regenerated to reflect the new layout and AM/PM
+times. Tests cover midnight/noon, all screen clocks, DST, empty registers, study QR context,
+bounded typography, full species names and deterministic output. Live-data screenshots remain
+private deliverables rather than committed production data.

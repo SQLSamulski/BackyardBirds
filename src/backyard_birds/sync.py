@@ -1,6 +1,7 @@
 """Explicit acquisition and local delivery; no scheduling or device publishing."""
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +11,7 @@ from backyard_birds.cache import SnapshotCache
 from backyard_birds.config import SCREEN_NAMES
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
+from backyard_birds.selection import SelectionPolicy, SelectionStore
 
 
 def is_stale(snapshot: Snapshot, now: datetime | None = None) -> bool:
@@ -18,8 +20,10 @@ def is_stale(snapshot: Snapshot, now: datetime | None = None) -> bool:
 
 
 def render_snapshot(snapshot: Snapshot, directory: Path, *,
-                    timezone: str = "America/New_York", stale: bool = False) -> None:
-    day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot))
+                    timezone: str = "America/New_York", stale: bool = False,
+                    selection: dict | None = None) -> None:
+    day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot), selection=selection,
+                 clock=datetime.now(UTC))
     directory.mkdir(parents=True, exist_ok=True)
     # Complete every plate before replacing any last-known-good image.
     with TemporaryDirectory(prefix=".birdnet-", dir=directory) as temporary:
@@ -30,22 +34,52 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "as_of": snapshot.as_of.isoformat(),
                   "fetched_at": snapshot.fetched_at.isoformat(),
                   "version": snapshot.version, "sound_events": sum(day.hourly),
-                  "species": day.species}
+                  "species": day.species,
+                  "selection": "cached" if day.stale and day.selection_applied else
+                  "available" if day.selection_applied else "unavailable",
+                  "history_continuous": selection["continuous"] if selection else None,
+                  "rarity_assessed": day.rarity_assessed}
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         for name in [*(f"{screen}.png" for screen in SCREEN_NAMES), "status.json"]:
             (stage / name).replace(directory / name)
 
 
-def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path) -> bool:
+def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
+         policy: SelectionPolicy | None = None, reset_baseline: bool = False) -> bool:
     """Return fresh=False after source failure; never substitute synthetic data."""
+    store = SelectionStore(cache.path.parent)
+    selection = None
     try:
-        snapshot = client.fetch()
+        if policy is not None:
+            try:
+                history = client.fetch_history()
+            except BirdNETError:
+                # A bounded history enumeration can fail while rolling data is still available.
+                snapshot = client.fetch()
+            else:
+                snapshot = replace(history, detections=tuple(
+                    r for r in history.detections
+                    if r.timestamp >= history.as_of - timedelta(hours=24)))
+                if not is_stale(snapshot):
+                    selection = store.advance(history, policy, client.zone.key,
+                                              reset_baseline=reset_baseline)
+        else:
+            snapshot = client.fetch()
     except BirdNETError:
         snapshot = cache.load(client.source)
         if snapshot is None:
             raise BirdNETError("BirdNET unavailable; no cache; existing images kept") from None
-        render_snapshot(snapshot, directory, timezone=client.zone.key, stale=True)
+        selection = store.load(client.source) if policy else None
+        render_snapshot(snapshot, directory, timezone=client.zone.key, stale=True,
+                        selection=selection)
         return False
+    if is_stale(snapshot):
+        newer = cache.load(client.source)
+        if newer and newer.as_of > snapshot.as_of:
+            selection = store.load(client.source) if policy else None
+            render_snapshot(newer, directory, timezone=client.zone.key, stale=True,
+                            selection=selection)
+            return False
     cache.save(snapshot)
-    render_snapshot(snapshot, directory, timezone=client.zone.key)
+    render_snapshot(snapshot, directory, timezone=client.zone.key, selection=selection)
     return not is_stale(snapshot)

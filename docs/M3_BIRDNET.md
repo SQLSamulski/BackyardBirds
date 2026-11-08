@@ -1,5 +1,9 @@
 # M3: Read-only BirdNET-Go
 
+Historical milestone notes: [M4](M4_SELECTION.md) extends `sync` with retained-history selection,
+stable catalog IDs and reviewed discovery highlights. The rolling snapshot contract below remains
+unchanged; M4 uses a larger configurable page size and keeps its selection state separately.
+
 M3 replaces synthetic numbers with a complete rolling 24-hour API snapshot, caches the minimal
 normalized data locally, and renders all three 800×480 mode-1 PNGs. Only an explicit `sync`
 connects. MQTT, Home Assistant, BirdNET settings, OpenRouter, Unraid deployment and TRMNL
