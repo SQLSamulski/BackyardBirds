@@ -79,7 +79,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     monkeypatch.setattr(renderer, "text_box", capture)
     monkeypatch.setattr("backyard_birds.components.text_box", capture)
     image = render_backyard(day)
-    assert "ART PLACEHOLDER" in labels
+    assert "Illustration pending" in labels
     assert "No recent detections" in labels
     assert "No rare finds in sample" in labels
     assert "HOUSE STUDY" in labels

@@ -272,12 +272,15 @@ def test_selection_native_previews_fit_and_all_qrs_decode(mode, monkeypatch, tmp
     for name, render in SCREENS.items():
         image = render(day)
         assert image.mode == "1" and image.size == (800, 480)
-        expected = day.activity_qr if name == "activity" else day.qr_target
+        from backyard_birds.field_guide import featured_entry
+        entry = featured_entry(day)
+        expected = (day.activity_qr if name == "activity" else
+                    entry.qr_target if name == "field_guide" and entry else day.qr_target)
         assert zxingcpp.read_barcode(image.convert("L")).text == expected
     assert all("…" not in line for lines in labels.values() for line in lines)
     assert "first-ever" not in " ".join(labels)
     if mode == "stale":
-        assert "New in this record" not in labels and "Cached feature" in labels
+        assert "New in this record" not in labels and "Earlier field notes" in labels
         assert not day.rarity_assessed and not day.rare
     render_snapshot(snapshot, tmp_path, selection=state, stale=mode == "stale")
     for path in tmp_path.glob("*.png"):

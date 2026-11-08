@@ -71,6 +71,11 @@ fixture commands remain supported. Read [AGENTS.md](AGENTS.md) before later mile
 
 ## Security and operations
 
+The Field Guide is a species register with **First recorded** and **Last heard** dates, plus an
+independent daily species study. It includes all available species records, not just rarities or
+confirmed first discoveries. All screen clocks use AM/PM. See [reader-language and species-note
+sources](docs/SPECIES_ACCOUNTS.md) for the current presentation and its scientific references.
+
 - The GitHub repository is private; **no credentials, authenticated URLs, secrets, recordings, or live data dumps belong in Git**.
 - Runtime secrets and state live in Unraid appdata (outside the container image and repo).
 - BirdNET-Go and Home Assistant must not be reconfigured by this project.

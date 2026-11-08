@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 from backyard_birds.components import draw_know_more, new_plate
 from backyard_birds.fixture import ActivitySpecies, BackyardDay
+from backyard_birds.presentation import clock_time, field_stamp
 from backyard_birds.typography import text_box
 
 
@@ -19,9 +20,8 @@ def ranked_species(day: BackyardDay, limit: int = 6) -> tuple[ActivitySpecies, .
 def hour_labels(day: BackyardDay) -> tuple[str, ...]:
     if day.bin_starts:
         zone = ZoneInfo(day.timezone)
-        pattern = "%H" if day.sample_data else "%H:%M"
-        return tuple(t.astimezone(zone).strftime(pattern) for t in day.bin_starts)
-    return tuple(str(i + 1) for i in range(24))
+        return tuple(clock_time(t.astimezone(zone)) for t in day.bin_starts)
+    return tuple("Earlier" if i == 0 else "Later" if i == 18 else "" for i in range(24))
 
 
 def draw_cell(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], count: int) -> None:
@@ -57,17 +57,17 @@ def render_activity(day: BackyardDay) -> Image.Image:
     if day.bin_starts and day.as_of:
         zone = ZoneInfo(day.timezone)
         start, end = day.bin_starts[0].astimezone(zone), day.as_of.astimezone(zone)
-        caption = f"{start:%m-%d %H:%M %Z} → {end:%m-%d %H:%M %Z} · UTC order"
+        caption = f"{field_stamp(start)} → {field_stamp(end)}"
     else:
-        caption = "24 supplied hourly bins · fixture order; clock times unavailable"
+        caption = "Sample hourly observations · clock times unavailable"
     text(caption, (28, 164, 604, 187), 14)
     text("Species", (28, 191, 180, 213), 16)
-    text("N", (196, 191, 221, 213), 16)
+    text("Sum", (189, 191, 222, 213), 14)
     draw.line((187, 215, 187, 421), fill=0)
-    ticks = (0, 4, 8, 12, 16, 20, 23) if day.sample_data else (0, 4, 8, 12, 16, 20)
+    ticks = (0, 6, 12, 18)
     labels = hour_labels(day)
     for i in ticks:
-        width = 26 if day.sample_data else 47
+        width = 79
         text(labels[i], (224 + i * 15, 191, 224 + i * 15 + width, 213), 14)
     rows = ranked_species(day)
     if not rows:
@@ -82,12 +82,12 @@ def render_activity(day: BackyardDay) -> Image.Image:
         for i, count in enumerate(row.hourly):
             draw_cell(draw, (224 + i * 15, y, 236 + i * 15, y + 26), count)
 
-    text("Events/bin", (28, 438, 114, 459), 14)
+    text("Sounds/hr", (28, 438, 114, 459), 14)
     for i, label in enumerate(("0", "1", "2", "3", "4+")):
         x = 120 + i * 59
         draw_cell(draw, (x, 436, x + 12, 458), i)
         text(label, (x + 18, 439, x + 52, 459), 14)
-    text(f"Top {len(rows)} of {day.species} · row N = 24h sound events",
+    text(f"Showing {len(rows)} of {day.species} species · sounds detected over 24 hours",
          (28, 460, 604, 477), 14)
 
     draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)

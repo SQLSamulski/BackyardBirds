@@ -54,7 +54,7 @@ class BackyardDay:
     stale: bool = False
     selection_applied: bool = False
     rarity_assessed: bool = False
-    feature_context: str = "Featured sound"
+    feature_context: str = "Bird of the day"
     catalog_history: bool = False
     history_status: str = ""
 

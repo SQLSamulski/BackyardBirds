@@ -5,16 +5,10 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from backyard_birds.accounts import MISSING_ACCOUNT, SPECIES_FACTS
 from backyard_birds.birdnet import Detection, Snapshot, utc_instant
 from backyard_birds.fixture import ActivitySpecies, BackyardDay, Bird, CatalogEntry
-
-# Short editorial paraphrase, checked against Cornell's Fish Crow sounds account:
-# https://www.allaboutbirds.org/guide/Fish_Crow/sounds (2026-11-07).
-# Unknown species remain explicit; no refresh-time AI or invented species accounts.
-SPECIES_FACTS = {
-    "Corvus ossifragus": "Listen for a short, nasal call, often given as two notes. "
-                         "Voice helps distinguish Fish Crows from American Crows.",
-}
+from backyard_birds.presentation import field_stamp
 
 
 def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
@@ -31,7 +25,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
     ordered = sorted(groups, key=lambda name: (-len(groups[name]), name))
     hourly = [0] * 24
     rows, catalog = [], []
-    missing_fact = "A reviewed species account has not been cached yet."
+    missing_fact = MISSING_ACCOUNT
     for rank, name in enumerate(ordered, 1):
         records = sorted(groups[name], key=lambda r: (r.timestamp, r.id))
         latest = records[-1]
@@ -48,7 +42,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
             SPECIES_FACTS.get(name, missing_fact), "24h window only",
             f"{snapshot.public_url}/ui/detections/{latest.id}"))
     recent = tuple(Bird(r.common_name, r.scientific_name,
-                        r.timestamp.astimezone(zone).strftime("%m-%d %H:%M %Z"))
+                        field_stamp(r.timestamp.astimezone(zone)))
                    for r in sorted(snapshot.detections,
                                    key=lambda r: (r.timestamp, r.id), reverse=True)[:3])
     day = BackyardDay(
@@ -69,12 +63,12 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         Bird(e["common_name"], e["scientific_name"]), e["catalog_id"],
         utc_instant(e["first"]).astimezone(zone).date(),
         utc_instant(e["last"]).astimezone(zone).date(), e["events"],
-        SPECIES_FACTS.get(e["scientific_name"], missing_fact), "Retained API history",
+        SPECIES_FACTS.get(e["scientific_name"], missing_fact), "Our backyard records",
         f"{snapshot.public_url}/ui/detections/{e['latest_id']}")
         for e in decision["catalog"])
     featured = next((e for e in history_catalog
                      if e.bird.scientific_name == decision["featured"]), None)
-    context = "Cached feature" if stale else decision["reason"]
+    context = "Earlier field notes" if stale else decision["reason"]
     if featured and context == "New in this record":
         candidate = selection["candidates"][featured.bird.scientific_name]
         if (not candidate["eligible"] or not candidate["approved"]
@@ -84,14 +78,16 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
             hours=selection["policy"]["discovery_hours"])
         if (clock or snapshot.as_of) >= expires:
             context = "Featured sound"
+    context = {"Featured sound": "Bird of the day",
+               "New in this record": "New to our records"}.get(context, context)
     uncommon = tuple(Bird(e.bird.common_name, e.bird.scientific_name, "Uncommon here")
                      for e in history_catalog if e.bird.scientific_name in decision["uncommon"])
-    history_status = (f"Uncommon: prior {decision['rarity_days']}d record"
-                      if decision["rarity_assessed"] else "History: building rarity baseline")
+    history_status = (f"Uncommon here · previous {decision['rarity_days']} days"
+                      if decision["rarity_assessed"] else "More listening needed to assess rarity")
     if not selection["continuous"]:
-        history_status = "History changed: baseline required"
+        history_status = "Earlier records need review"
     if stale:
-        history_status = "Cached history · rarity unassessed"
+        history_status = "Earlier field notes · rarity not assessed"
     return replace(day, featured=featured.bird if featured else day.featured,
                    fact=featured.fact if featured else day.fact,
                    qr_target=featured.qr_target if featured else day.qr_target,

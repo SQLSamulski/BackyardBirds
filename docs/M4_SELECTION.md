@@ -1,5 +1,9 @@
 # M4: History and selection
 
+The owner-requested presentation update uses **New to our records** for the discovery highlight,
+AM/PM screen clocks and a distinct species register. The internal selection rules below are
+unchanged; [reader language and sourced species notes](SPECIES_ACCOUNTS.md) explain the new page.
+
 M4 selects a stable featured species, assesses uncommon-at-home detections, and supports reviewed
 record discoveries. It does not change BirdNET-Go, MQTT, Home Assistant, artwork generation,
 TRMNL publishing or deployment. M5 has not started.

@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 from backyard_birds.artwork import house_study
 from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay
+from backyard_birds.presentation import field_stamp
 from backyard_birds.qr import make_qr
 from backyard_birds.typography import text_box
 
@@ -30,10 +31,10 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         status = f"SAMPLE · {day.date.isoformat()} · {day.timezone}"
     else:
         local = day.as_of.astimezone(ZoneInfo(day.timezone))
-        status = f"SAMPLE · {local:%Y-%m-%d %H:%M %Z} · QR example"
+        status = f"SAMPLE · {field_stamp(local)}"
         if not day.sample_data:
-            label = "STALE CACHE" if day.stale else "BIRDNET"
-            status = f"{label} · {local:%Y-%m-%d %H:%M %Z}"
+            label = "Last available" if day.stale else "Updated"
+            status = f"{label} · {field_stamp(local)}"
     text(status, (20, 82, 426, 102), 14)
     house = house_study()
     if house is not None:
