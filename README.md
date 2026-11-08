@@ -1,4 +1,4 @@
-# Brittany's Backyard Birds
+# Our Backyard Birds
 
 A private, family-focused digital field guide to the birds heard around our home. Built for **BirdNET-Go on Unraid**, the **TRMNL OG 7.5-inch 800 × 480 black-and-white e-ink display**, and a future **OpenRouter-assisted scientific illustration catalog**.
 

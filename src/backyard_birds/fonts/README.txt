@@ -1,6 +1,6 @@
 Bundled original fonts, distributed under the accompanying SIL OFL 1.1 licenses.
 
-CrimsonText-Regular.ttf and CrimsonText-Italic.ttf:
+CrimsonText-Regular.ttf, CrimsonText-Italic.ttf and CrimsonText-Bold.ttf:
 https://github.com/google/fonts/tree/main/ofl/crimsontext
 Copyright 2010 The Crimson Text Project Authors.
 License: OFL-CrimsonText.txt
