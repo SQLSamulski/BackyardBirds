@@ -8,11 +8,15 @@ This is a real software project with a simple development process: documentation
 
 Three rotating screens, each retaining a **Know More** QR code:
 
-1. **The Backyard:** featured bird, a concise fact, recently heard, rare finds, rolling 24-hour activity, and a personal line drawing of our home.
+1. **The Backyard:** the latest bird heard, a large species illustration, last-heard time,
+   concise field notes, recent detections, QR and a personal house study. Its former activity
+   chart was removed in M5 to make room for the bird.
 2. **Bird Activity:** per-species hourly heatmap and counts; no misleading midnight resets for a rolling 24-hour chart.
 3. **Field Guide / Rare Finds:** collection-style species catalog, discovery history, photographs or approved scientific illustrations, and uncommon backyard sightings.
 
-A confirmed first-ever species may temporarily take over the featured panel. This is an **acoustic observation log**, not a count of individual birds or confirmed physical visits.
+The Backyard portrait follows the latest recorded event. Discovery eligibility and local rarity
+remain separate history classifications; they do not replace the latest bird on this screen.
+This is an **acoustic observation log**, not a count of individual birds or confirmed physical visits.
 
 ## Architecture at a glance
 
@@ -70,6 +74,13 @@ cache/failure behavior, and live acceptance results. See [M2 layouts](docs/M2_LA
 fixture commands remain supported. Read [AGENTS.md](AGENTS.md) before later milestones.
 
 ## Security and operations
+
+**M5 illustration studio:** cache BirdNET-Go's existing image and attribution by scientific name,
+run an explicitly enabled, budgeted OpenRouter job, review the candidate, then reuse approved
+local artwork. [Illustration workflow and commands](docs/ILLUSTRATIONS.md) cover provenance,
+spend reservations, native previews and fallback behavior. Normal rendering never generates art.
+The roadmap now assigns Backyard's bird-specific learn/listen QR to M6; the other screens retain
+BirdNET-Go links.
 
 The Field Guide is a species register with **First recorded** and **Last heard** dates, plus an
 independent daily species study. It includes all available species records, not just rarities or

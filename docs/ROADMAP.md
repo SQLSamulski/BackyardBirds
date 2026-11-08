@@ -7,8 +7,8 @@
 | M2 Remaining layouts | Activity heatmap and Field Guide, shared header/QR components | All 3 previews, QR scan, no clipped text |
 | M3 Read-only BirdNET-Go | Version 20261031 API validation, adapter, normalization, cache | Compare 24h totals and recent detections against app |
 | M4 Selection engine | Recent/rare/first-ever, confidence thresholds, daylight saving handling | Edge-case tests for false discoveries and stale data |
-| M5 Illustration studio | OpenRouter opt-in generation, credit/licensing, manual review, catalog | One reviewed Northern Flicker illustration and fallback |
-| M6 TRMNL integration | Private plugin(s), image upload, scheduled screen changes | Real device updates successfully, scans work |
+| M5 Illustration studio | BirdNET-Go reference images → opt-in OpenRouter line art; licensing, manual review, catalog; larger latest-bird Backyard portrait | One owner-approved Northern Flicker illustration, fallback and latest-event identity |
+| M6 TRMNL + learn/listen QR | Private plugins, image upload, rotation; Backyard QR opens the displayed bird's learn/listen page; Activity and Field Guide QR open BirdNET-Go | Device updates; each QR opens its intended page; phone can play the displayed species' audio |
 | M7 Unraid deployment/hardening | Persistent volumes, health, logs, restart, backup, rollback | Reboot/failure tests |
 | M8 Christmas finish | 3D-printed enclosure, power, kitchen readability | Stable, delightful family-ready gift |
 
@@ -16,11 +16,26 @@ Rule: each milestone should be a small reviewable PR; split further if necessary
 
 ### Current review state
 
-M1 through M3 are merged. M4 adds selection and retained history in a separate feature PR against
-main; [M4 selection rules and validation](M4_SELECTION.md) cover confidence, confirmation, local
-approval, rarity, continuity, expiry and DST. The feature PR is not auto-merged. Physical-display
-acceptance remains necessary. M5 artwork work has not started.
+M1 through M4 are merged. M5 illustration studio and the expanded latest-bird Backyard are ready
+for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout, requesting
+only a smaller last-heard time, which was applied. Other generated candidates remain unapproved
+until separately reviewed. Physical-display acceptance remains necessary; M6 has not started.
 
-### First action
+### Screen-specific QR destinations (owner request)
 
-Implement only [CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md). Start offline, with Northern Flicker. Do not ask for or connect secrets yet.
+- **Backyard:** a mobile-friendly page about the bird currently displayed, with natural-history
+  information and playable species audio. A suitable authoritative species page may supply this;
+  a companion page can also link to that bird's backyard recording where available. Resolve by
+  scientific name and test that the audio belongs to the displayed bird. Do not upload home audio
+  to external providers. Include attribution/licensing and a useful unavailable-audio state.
+- **Activity:** BirdNET-Go's activity page.
+- **Field Guide:** BirdNET-Go details for the study bird, with the dashboard as an empty-state fallback.
+
+Implement and verify this split in M6 alongside the physical QR checks. The existing M4 routes
+remain in place during M5; artwork generation does not change QR destinations.
+
+### Current action
+
+Complete the bounded M5 implementation and the owner's Northern Flicker artwork review. Do not
+promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in
+[CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md) as historical setup guidance.

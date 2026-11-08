@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from backyard_birds.__main__ import main
 from backyard_birds.fixture import load_fixture
 from backyard_birds.qr import make_qr
-from backyard_birds.renderer import activity_bars, render_backyard, save_png
+from backyard_birds.renderer import render_backyard, save_png
 from backyard_birds.typography import font, lines, text_box
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "sample_day.json"
@@ -69,6 +69,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     day = replace(load_fixture(FIXTURE), recent=(), rare=(), hourly=(0,) * 24, species=0)
     labels = []
     import backyard_birds.renderer as renderer
+    monkeypatch.setattr(renderer, "bundled_illustration", lambda _: None)
 
     original = renderer.text_box
 
@@ -81,7 +82,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     image = render_backyard(day)
     assert "Illustration pending" in labels
     assert "No recent detections" in labels
-    assert "No rare finds in sample" in labels
+    assert "Latest bird heard" in labels
     assert "HOUSE STUDY" in labels
     assert image.convert("L").crop((29, 177, 225, 298)).getextrema() == (0, 255)
 
@@ -127,17 +128,14 @@ def test_sample_content_fits_in_full(monkeypatch):
     assert all("…" not in line for result in displayed.values() for line in result)
 
 
-def test_24_bin_chart_preserves_fixture_order_and_scale():
-    counts = load_fixture(FIXTURE).hourly
-    bars = activity_bars(counts)
-    assert len(bars) == 24
-    for i, (count, bar) in enumerate(zip(counts, bars, strict=True)):
-        if count == 0:
-            assert bar is None
-        else:
-            assert bar == (38 + i * 23, 428 - max(1, round(count / 24 * 48)),
-                           53 + i * 23, 428)
-    assert activity_bars((0,) * 24) == [None] * 24
+def test_backyard_is_a_latest_bird_portrait_without_an_activity_chart(monkeypatch):
+    from test_collection import collect_text
+
+    labels = collect_text(monkeypatch)
+    render_backyard(load_fixture(FIXTURE))
+    assert "Latest bird heard" in labels and "Field notes" in labels
+    assert "24-hour activity" not in labels and "Bird of the day" not in labels
+    assert "ART REVIEW" not in " ".join(labels)
 
 
 @pytest.mark.parametrize("text", [

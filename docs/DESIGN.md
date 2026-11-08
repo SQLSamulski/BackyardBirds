@@ -17,18 +17,27 @@ A personal scientific natural-history field guide on a white page: black ink eng
 
 ## Three screens
 
-**Backyard:** featured species engraving/photo, common/scientific names, 1-2 interesting scientifically sound sentences, recently heard, 24h trend, rare find, QR.
+**Backyard:** the latest bird heard, with a dominant engraving/photo, common/scientific names,
+last-heard time, concise field notes, recently heard and QR. The owner removed its activity chart
+in M5 to enlarge the art. The portrait uses the most recent non-false-positive event by UTC
+timestamp/event ID, not the most-heard species or historical feature suggestion.
 
 **Activity:** 24 hourly bins and top 6-8 species in a monochrome heatmap, accurate label/legend and timestamp, compact recent birds, QR.
 
-**Field Guide:** featured rarity or confirmed first discovery, small catalog context (seen/heard history), interesting fact and illustration, more discoveries, QR.
+**Field Guide:** a distinct species register with earliest available and latest record dates,
+plus an independent daily species study and contextual QR. Date ordering does not imply rarity
+or a lifetime first-ever discovery.
 
-A first-ever discovery is featured for a configured duration if confidence/confirmation thresholds are satisfied. Do not label a previously recorded bird as first-ever after database resets or stale imports.
+Discovery eligibility, approval and expiry remain tracked separately by the M4 history engine;
+they do not override the owner's latest-bird portrait. Do not label a previously recorded bird
+as first-ever after database resets or stale imports.
 
 ## Common elements
 
 - Personal header `Brittany's Backyard Birds`, house sketch, update timestamp with timezone.
-- QR always labeled `Know more`; opens relevant detection on home Wi-Fi.
+- QR always labeled `Know more`. M6 adds the owner's destination split: Backyard opens a
+  species-specific learn-and-listen page; Activity and Field Guide open contextual BirdNET-Go
+  pages. Validate species/audio identity, unavailable-audio copy and phone playback.
 - Clear `last updated` / `data unavailable` status and stale display indicator.
 
 ## Source artwork

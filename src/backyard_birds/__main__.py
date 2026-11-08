@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sqlite3
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfoNotFoundError
@@ -12,6 +13,9 @@ from backyard_birds.birdnet import BirdNETClient
 from backyard_birds.cache import SnapshotCache
 from backyard_birds.config import SCREEN_NAMES
 from backyard_birds.fixture import load_fixture
+from backyard_birds.illustration_cli import add_commands
+from backyard_birds.illustration_cli import run as run_illustration
+from backyard_birds.illustration_jobs import StudioError
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
@@ -21,12 +25,14 @@ from backyard_birds.sync import is_stale, sync
 def main() -> None:
     parser = argparse.ArgumentParser(description="Brittany's Backyard Birds renderer")
     commands = parser.add_subparsers(dest="command")
+    add_commands(commands)
     render = commands.add_parser("render", help="offline render from a fixture or local cache")
     render.add_argument("--screen", choices=SCREEN_NAMES, default="backyard")
     source = render.add_mutually_exclusive_group(required=True)
     source.add_argument("--fixture", type=Path)
     source.add_argument("--data-dir", type=Path, help="read an existing cache without networking")
     render.add_argument("--output", type=Path, required=True)
+    render.add_argument("--artwork-dir", type=Path, help="approved/reference illustration catalog")
     acquire = commands.add_parser("sync", help="read BirdNET-Go and render all three local PNGs")
     acquire.add_argument("--data-dir", type=Path,
                          default=Path(os.getenv("BACKYARD_BIRDS_DATA_DIR", "./data")))
@@ -54,7 +60,9 @@ def main() -> None:
         parser.print_help()
         return
     try:
-        if args.command in {"approve-discovery", "selection-status"}:
+        if args.command == "illustrate":
+            run_illustration(args)
+        elif args.command in {"approve-discovery", "selection-status"}:
             if not args.base_url:
                 raise ValueError("A BirdNET source origin is required")
             store = SelectionStore(args.data_dir)
@@ -89,13 +97,20 @@ def main() -> None:
                 selection = SelectionStore(args.data_dir).load(args.base_url)
                 day = to_day(snapshot, args.timezone, stale=is_stale(snapshot), selection=selection,
                              clock=datetime.now(UTC))
-            save_png(day, args.output, args.screen)
+            artwork_dir = args.artwork_dir or (
+                args.data_dir / "illustrations" if args.data_dir else None)
+            save_png(replace(day, artwork_dir=artwork_dir), args.output, args.screen)
             print(f"Rendered 800x480 mode-1 PNG: {args.output}")
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ZoneInfoNotFoundError) as exc:
         if args.command == "render" and args.fixture:
             parser.exit(2, f"Render failed: {exc}\n")
         if args.command == "approve-discovery":
             parser.exit(2, f"Discovery approval failed: {exc}\n")
+        if args.command == "illustrate":
+            if isinstance(exc, StudioError):
+                parser.exit(2, f"Illustration job stopped: {exc}\n")
+            parser.exit(2, "Illustration job failed: check local inputs, licensing, budget, "
+                        "provider configuration or review requirements.\n")
         # Do not echo upstream bodies, URLs containing credentials, or local private records.
         parser.exit(2, "Bird guide failed: check configuration, source availability, "
                     "or local cache.\n")

@@ -1,0 +1,10 @@
+{
+  "scientific_name": "Colaptes auratus",
+  "model": "bytedance-seed/seedream-4.5",
+  "resolution": "2K",
+  "aspect_ratio": "3:4",
+  "budget_id": "m5-northern-flicker",
+  "total_usd": "1.00",
+  "per_attempt_usd": "0.10",
+  "max_attempts": 3
+}

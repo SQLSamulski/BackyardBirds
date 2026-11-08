@@ -1,14 +1,27 @@
-# OpenRouter scientific illustration engine (future milestone)
+# OpenRouter scientific illustration engine — M5
 
 ## Pipeline
 
 1. New scientific name detected; check local approved catalog.
 2. If absent, immediately display a licensed original photo processed for monochrome (or placeholder). Never block dashboard refresh.
-3. If operator explicitly enables generation, fetch the source photo and license/author metadata; reject sources without suitable modification rights.
+3. Use the photo already associated with the BirdNET-Go scientific name. Retrieve its existing
+   image and attribution through the read-only `/api/v2/media/species-image?name=...` and
+   `/api/v2/media/species-image/info?name=...` endpoints. Preserve provider, author, license,
+   retrieval URL and image hash. An MQTT image URL may identify the same source, but MQTT is
+   optional event transport; scientific-name classification and historical selection still come
+   from BirdNET-Go. Never classify the bird a second time from the reference photograph.
+   Reject unknown modification rights. A separate public-domain photo is an explicit fallback,
+   not the normal acquisition path.
 4. Send **reference image + species name + versioned style prompt** to an image-capable OpenRouter model that supports reference-image input (verify API/model capabilities at implementation time).
 5. Save unmodified source, generated original, metadata, and a downscaled 1-bit TRMNL derivative on a persistent volume.
 6. Require human approval of key field marks/anatomy, source license, and visual match before promoting.
 7. Cache approved asset permanently and reuse across all screens. Regeneration is a new candidate; never overwrite approved art until accepted.
+
+The owner's product-chat reference confirms this source order: **BirdNET-Go image → OpenRouter
+line art → human review → reusable local asset**. No changes to MQTT/Home Assistant are needed.
+The first Flicker image was verified in the installed API: photographer Adam Jackson, provider
+`avicommons`, license `CC0 1.0 Universal`, with the CC0 license URL retained. No audio or house
+photograph is sent to the image provider.
 
 ## Style prompt v1 (for experimentation, not yet model-specific)
 
@@ -32,3 +45,110 @@ Key by normalized binomial (scientific name). Store source URL/provider, license
 - Explicit per-task budget and retry/timeout limits; no uncontrolled background spending.
 - No secret values in repo or image metadata.
 - No continuous image inference for e-ink updates.
+
+## M5 commands
+
+All artifacts live under `DATA_DIR/illustrations/<normalized_scientific_name>/`. Import the
+existing BirdNET-Go reference and its license/credit first:
+
+```bash
+python -m backyard_birds illustrate birdnet-reference --scientific-name "Colaptes auratus" --base-url http://192.168.1.249:8180 --data-dir data
+```
+
+This uses the exact `name` query parameter used by the installed UI. The photo proxy and info
+requests are read-only, bounded to 15 seconds each, and reject redirects, missing images,
+unrecognized rights and absent attribution. The source provider is preserved; an unknown license
+does not become permission merely because BirdNET-Go displays the image. Supported explicit
+modification licenses are Public Domain, CC0 1.0, CC BY 4.0 and CC BY-SA 4.0. Other licenses need
+an explicit adapter/review, rather than silently discarding their terms. A licensed local file can
+also be imported with `illustrate reference --image ... --source-url ... --license ... --credit ...
+--license-url ...`; this is a fallback/operator route.
+
+Copy/edit `config/illustration_job.example.json` and provide an API key through the environment or
+an ignored `.key` file. Never put a key in the job JSON or command arguments:
+
+```bash
+python -m backyard_birds illustrate generate --job config/illustration_job.example.json --data-dir data --enable-generation
+python -m backyard_birds illustrate status --scientific-name "Colaptes auratus" --data-dir data
+```
+
+`--api-key-file` reads a local credential file without printing it. `ILLUSTRATION_GENERATION_ENABLED`
+defaults false; the explicit flag opts into a job. Generation is not called by render, sync,
+classification or a failed artwork lookup.
+
+The adapter uses OpenRouter's current dedicated `/api/v1/images` API with `input_references`.
+Before each submission it reads live model/endpoint capabilities and prices, requires image input
+and output, validates reference count/resolution/aspect ratio, and pins a flat-priced provider with
+fallback routing disabled. Unknown token/megapixel/variant billing is rejected because M5 cannot
+establish a conservative bound for it. Reference transport contains only the licensed image and
+species/style prompt, never home audio, detection history, a house photo or source credentials.
+
+The verified initial model is `bytedance-seed/seedream-4.5`, with a flat quoted $0.04/image at the
+time of the trial. **Use 2K or 4K.** OpenRouter's discovery response advertised 1K, but the provider
+requires at least 2K; M5 rejects 1K before networking or reserving funds. Sources:
+[OpenRouter image API](https://openrouter.ai/docs/guides/overview/multimodal/image-generation),
+[live endpoint metadata](https://openrouter.ai/api/v1/images/models/bytedance-seed/seedream-4.5/endpoints),
+[provider image parameters](https://docs.byteplus.com/en/docs/modelark/image-generation-api).
+Capabilities and prices can change, so the adapter checks them rather than treating this trial
+price as a permanent guarantee.
+
+## Budget and failure behavior
+
+The owner approved **$1 overall and $0.10 per attempt** for the first trial. An SQLite ledger
+reserves the complete per-attempt cap *before* a paid POST. It enforces a shared overall cap
+across job IDs, plus each job's 1–3 attempt limit; caps cannot silently increase after a restart.
+An explicit correction can use a new job ID while sharing the same ledger and overall cap.
+`--budget-ledger` preserves the same spend accounting when references/catalog locations change.
+Ambiguous failures keep their reservation. There is no automatic paid retry or refund, and no
+provider fallback that could create unbounded duplicate charges. These are application-side
+reservations, not a replacement for provider-side key limits or a guarantee about external billing.
+
+The source and generated originals are preserved byte-for-byte, with SHA-256 hashes and cached
+186×137 mode-1 PNG derivatives. The expanded Backyard renders its **386×340** portrait directly
+from that full-resolution original, preserving detail instead of enlarging a tiny 1-bit thumbnail.
+Read-time integrity checks degrade from approved illustration to
+licensed reference photograph to labeled schematic. Missing/corrupt artwork never starts a new
+generation job. Generation accepts a single PNG/JPEG/WebP raster under the byte/pixel limits and
+caps API response size/time; SVG/animated payloads are rejected. Safe HTTP diagnostics omit
+credentials and image data. The renderer does not make HTTP calls.
+
+## Review and promotion
+
+```bash
+python -m backyard_birds illustrate preview --scientific-name "Colaptes auratus" --candidate CANDIDATE_ID --fixture fixtures/sample_day.json --data-dir data --output output/art-review.png
+python -m backyard_birds illustrate review --scientific-name "Colaptes auratus" --candidate CANDIDATE_ID --decision approve --reviewer "Owner" --notes "Field marks, source rights and native appearance checked" --confirm-field-marks --confirm-license --confirm-native-preview --data-dir data
+python -m backyard_birds render --fixture fixtures/sample_day.json --artwork-dir data/illustrations --output output/flicker.png
+```
+
+At the owner's request, the image preview has no embedded review tag. The command output and
+catalog status explicitly retain its unapproved state; preview never changes the approved pointer.
+Approval requires human review of identifying marks/anatomy, license and native appearance.
+Reject with `--decision reject` and explanatory notes. A new candidate cannot replace an existing
+approval until separately accepted. All reviews retain reviewer/notes/time. Reference-specific
+correction notes require the exact source hash, so a correction for one sex/pose cannot silently
+apply to a different reference. The initial candidate added a cheek mark absent from the source;
+the owner requested a revision. The revision removed the solid cheek mark, and the owner then
+requested a larger latest-bird layout. No unchecked candidate is described as scientifically approved.
+
+The current Backyard gives the bird the main panel's full height, moves the divider to the right,
+and places name/time/notes in the narrower column. Its activity chart is removed; Activity retains
+the 24-hour chart. Live portrait identity, facts, artwork and QR all follow the latest non-false-
+positive event by timestamp/ID, even if a different species is more common or an M4 feature suggestion.
+
+Cached live rendering finds art under the supplied data directory. The owner-approved Northern
+Flicker native plate and its provenance receipt also ship with the package for offline reuse.
+Fixture rendering can use `--artwork-dir` to test another runtime catalog; its current pixel
+reference intentionally includes the accepted larger layout and approved bundled Flicker.
+Full reference/generated originals remain in the persistent runtime catalog for new sizes and
+future review; the packaged display plate is not a substitute for backing up that catalog.
+The Backyard currently has the illustration slot; the register and chart keep their existing
+clear layouts and contextual QRs. Persist/back up the whole catalog and spend ledger for Unraid.
+
+## Boundaries
+
+Source metadata currently comes from BirdNET-Go's API, not a new MQTT subscription. MQTT/HA
+remains untouched. Missing-image wakeups/automatic scheduling are later deployment work;
+generation is always an explicit opt-in job. Generated candidates require owner approval, so M5's
+artwork acceptance gate is met by the owner's acceptance of the revised Flicker and enlarged
+layout, with only the last-heard time reduced from 17px to 15px. Physical device readability remains
+an M6 check. M6 also implements the requested Backyard learn/listen QR; other QRs remain BirdNET-Go.

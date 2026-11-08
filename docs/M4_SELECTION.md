@@ -1,5 +1,9 @@
 # M4: History and selection
 
+The owner's M5 update makes Backyard a large **Latest bird heard** portrait without its former
+activity chart. The history engine still evaluates the rules below, but its feature suggestion
+no longer overrides the latest event's bird, artwork, field notes or QR. See [M5](ILLUSTRATIONS.md).
+
 The owner-requested presentation update uses **New to our records** for the discovery highlight,
 AM/PM screen clocks and a distinct species register. The internal selection rules below are
 unchanged; [reader language and sourced species notes](SPECIES_ACCOUNTS.md) explain the new page.

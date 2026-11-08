@@ -1,0 +1,212 @@
+"""Local scientific-art catalog: immutable candidates, provenance and explicit promotion."""
+
+import hashlib
+import io
+import json
+import re
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from PIL import Image, ImageOps
+
+ART_SIZE = (186, 137)
+HERO_ART_SIZE = (386, 340)
+LICENSES = {"Public Domain", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
+MAX_IMAGE_BYTES = 12 * 1024 * 1024
+
+
+def digest(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def species_key(name: str) -> str:
+    parts = name.strip().split()
+    if len(parts) != 2 or not all(re.fullmatch(r"[A-Za-z][a-zA-Z-]*", p) for p in parts):
+        raise ValueError("Artwork requires a scientific binomial")
+    return "_".join(p.lower() for p in parts)
+
+
+def public_url(value: str) -> str:
+    url = urlsplit(value)
+    if (url.scheme != "https" or not url.hostname or url.username or url.password
+            or url.query or url.fragment):
+        raise ValueError("Provenance needs a public HTTPS URL without credentials or tokens")
+    return value
+
+
+def reference_url(value: str) -> str:
+    """The licensed source may be BirdNET-Go's local, unauthenticated image proxy."""
+    url = urlsplit(value)
+    if (url.scheme not in {"https", "http"} or not url.hostname or url.username or url.password
+            or url.fragment or set(parse_qs(url.query)) - {"name"}):
+        raise ValueError("Reference URL must be HTTP(S) without credentials or secret parameters")
+    return value
+
+
+def decode_image(value: bytes) -> Image.Image:
+    if len(value) > MAX_IMAGE_BYTES:
+        raise ValueError("Artwork exceeds the 12 MiB image limit")
+    with Image.open(io.BytesIO(value)) as image:
+        if (image.format not in {"PNG", "JPEG", "WEBP"} or getattr(image, "n_frames", 1) != 1
+                or image.width * image.height > 16_000_000):
+            raise ValueError("Artwork must be a single raster image under 16 megapixels")
+        image.load()
+        rgba = ImageOps.exif_transpose(image).convert("RGBA")
+    white = Image.new("RGBA", rgba.size, "white")
+    white.alpha_composite(rgba)
+    return white.convert("RGB")
+
+
+def derivative(value: bytes, *, photo: bool = False,
+               size: tuple[int, int] = ART_SIZE) -> Image.Image:
+    fitted = ImageOps.contain(decode_image(value), size, Image.Resampling.LANCZOS).convert("L")
+    fitted = ImageOps.autocontrast(fitted)
+    ink = (fitted.convert("1", dither=Image.Dither.FLOYDSTEINBERG) if photo else
+           fitted.point(lambda p: 255 if p >= 190 else 0, mode="1"))
+    plate = Image.new("1", size, 1)
+    plate.paste(ink, ((size[0]-ink.width)//2, (size[1]-ink.height)//2))
+    return plate
+
+
+def write_json(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+class IllustrationCatalog:
+    def __init__(self, root: Path):
+        self.root = root
+
+    def directory(self, scientific_name: str) -> Path:
+        return self.root / species_key(scientific_name)
+
+    def reference(self, scientific_name: str) -> dict:
+        directory = self.directory(scientific_name)
+        metadata = json.loads((directory / "reference.json").read_text(encoding="utf-8"))
+        original = (directory / "reference.original").read_bytes()
+        if (metadata["schema"] != 1 or metadata["species_key"] != species_key(scientific_name)
+                or metadata["license"] not in LICENSES or digest(original) != metadata["sha256"]):
+            raise ValueError("Reference provenance or original hash is invalid")
+        reference_url(metadata["source_url"])
+        public_url(metadata["license_url"])
+        return metadata
+
+    def import_reference(self, scientific_name: str, source: Path, *, source_url: str,
+                         license_id: str, credit: str, license_url: str,
+                         retrieval: dict | None = None) -> dict:
+        if license_id not in LICENSES or not credit.strip():
+            raise ValueError("A supported modification license and attribution are required")
+        reference_url(source_url)
+        public_url(license_url)
+        original = source.read_bytes()
+        plate = derivative(original, photo=True)
+        directory = self.directory(scientific_name)
+        if (directory / "reference.json").exists():
+            raise ValueError("Reference already exists; keep its original provenance immutable")
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "reference.original").write_bytes(original)
+        plate.save(directory / "reference-1bit.png", format="PNG")
+        metadata = {"schema": 1, "scientific_name": scientific_name,
+                    "species_key": species_key(scientific_name), "source_url": source_url,
+                    "license": license_id, "credit": credit, "license_url": license_url,
+                    "sha256": digest(original),
+                    "derivative_sha256": digest((directory / "reference-1bit.png").read_bytes()),
+                    "imported_at": datetime.now(UTC).isoformat()}
+        if retrieval:
+            metadata["retrieval"] = retrieval
+        write_json(directory / "reference.json", metadata)
+        return metadata
+
+    def add_candidate(self, scientific_name: str, value: bytes, *, generation: dict) -> str:
+        reference = self.reference(scientific_name)
+        plate = derivative(value)
+        identifier = uuid.uuid4().hex
+        directory = self.directory(scientific_name) / "candidates" / identifier
+        directory.mkdir(parents=True)
+        (directory / "generated.original").write_bytes(value)
+        plate.save(directory / "display-1bit.png", format="PNG")
+        metadata = {"schema": 1, "id": identifier, "species_key": species_key(scientific_name),
+                    "scientific_name": scientific_name, "status": "pending",
+                    "source": reference, "generation": generation,
+                    "original_sha256": digest(value),
+                    "derivative_sha256": digest((directory / "display-1bit.png").read_bytes()),
+                    "created_at": datetime.now(UTC).isoformat(), "review": None}
+        write_json(directory / "candidate.json", metadata)
+        return identifier
+
+    def candidate(self, scientific_name: str, identifier: str) -> tuple[Path, dict]:
+        if not re.fullmatch(r"[a-f0-9]{32}", identifier):
+            raise ValueError("Invalid artwork candidate ID")
+        directory = self.directory(scientific_name) / "candidates" / identifier
+        metadata = json.loads((directory / "candidate.json").read_text(encoding="utf-8"))
+        reference = self.reference(scientific_name)
+        if (metadata["schema"] != 1 or metadata["id"] != identifier
+                or metadata["species_key"] != species_key(scientific_name)
+                or metadata["source"]["sha256"] != reference["sha256"]
+                or metadata["original_sha256"] != digest(
+                    (directory / "generated.original").read_bytes())
+                or metadata["derivative_sha256"] != digest(
+                    (directory / "display-1bit.png").read_bytes())):
+            raise ValueError("Candidate provenance or file hash is invalid")
+        return directory, metadata
+
+    def review(self, scientific_name: str, identifier: str, *, approve: bool,
+               reviewer: str, notes: str, field_marks: bool, license_checked: bool,
+               native_preview: bool) -> None:
+        directory, metadata = self.candidate(scientific_name, identifier)
+        previous_review, previous_status = metadata["review"], metadata["status"]
+        if not reviewer.strip() or not notes.strip():
+            raise ValueError("Reviewer and review notes are required")
+        if approve and not (field_marks and license_checked and native_preview):
+            raise ValueError("Approval requires field-mark, license and native-preview review")
+        metadata["status"] = "approved" if approve else "rejected"
+        metadata["review"] = {"reviewer": reviewer, "notes": notes,
+                              "field_marks": field_marks, "license_checked": license_checked,
+                              "native_preview": native_preview,
+                              "reviewed_at": datetime.now(UTC).isoformat()}
+        history = metadata.setdefault("reviews", [])
+        if previous_review and not history:
+            history.append(previous_review | {"decision": previous_status})
+        history.append(metadata["review"] | {"decision": metadata["status"],
+                                              "native_size": list(HERO_ART_SIZE)})
+        write_json(directory / "candidate.json", metadata)
+        if approve:
+            write_json(self.directory(scientific_name) / "approved.json", {"id": identifier})
+
+    def resolve(self, scientific_name: str, *,
+                size: tuple[int, int] = ART_SIZE) -> tuple[Image.Image, str] | None:
+        """No network or writes. A broken approval degrades to a licensed reference or schematic."""
+        try:
+            directory = self.directory(scientific_name)
+        except ValueError:
+            return None
+        try:
+            pointer = json.loads((directory / "approved.json").read_text(encoding="utf-8"))
+            path, metadata = self.candidate(scientific_name, pointer["id"])
+            if metadata["status"] == "approved" and metadata["review"]:
+                with Image.open(path / "display-1bit.png") as image:
+                    if image.mode == "1" and image.size == ART_SIZE:
+                        if size != ART_SIZE:
+                            original = (path / "generated.original").read_bytes()
+                            return derivative(original, size=size), "Reviewed illustration"
+                        return image.copy(), "Reviewed illustration"
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        try:
+            metadata = self.reference(scientific_name)
+            value = (directory / "reference-1bit.png").read_bytes()
+            if digest(value) == metadata["derivative_sha256"]:
+                with Image.open(io.BytesIO(value)) as image:
+                    if image.mode == "1" and image.size == ART_SIZE:
+                        if size != ART_SIZE:
+                            original = (directory / "reference.original").read_bytes()
+                            return (derivative(original, photo=True, size=size),
+                                    "Reference photograph")
+                        return image.copy(), "Reference photograph"
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return None

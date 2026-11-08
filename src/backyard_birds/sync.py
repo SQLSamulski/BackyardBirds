@@ -21,9 +21,10 @@ def is_stale(snapshot: Snapshot, now: datetime | None = None) -> bool:
 
 def render_snapshot(snapshot: Snapshot, directory: Path, *,
                     timezone: str = "America/New_York", stale: bool = False,
-                    selection: dict | None = None) -> None:
+                    selection: dict | None = None, artwork_dir: Path | None = None) -> None:
     day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot), selection=selection,
                  clock=datetime.now(UTC))
+    day = replace(day, artwork_dir=artwork_dir)
     directory.mkdir(parents=True, exist_ok=True)
     # Complete every plate before replacing any last-known-good image.
     with TemporaryDirectory(prefix=".birdnet-", dir=directory) as temporary:
@@ -71,15 +72,16 @@ def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
             raise BirdNETError("BirdNET unavailable; no cache; existing images kept") from None
         selection = store.load(client.source) if policy else None
         render_snapshot(snapshot, directory, timezone=client.zone.key, stale=True,
-                        selection=selection)
+                        selection=selection, artwork_dir=cache.path.parent / "illustrations")
         return False
     if is_stale(snapshot):
         newer = cache.load(client.source)
         if newer and newer.as_of > snapshot.as_of:
             selection = store.load(client.source) if policy else None
             render_snapshot(newer, directory, timezone=client.zone.key, stale=True,
-                            selection=selection)
+                            selection=selection, artwork_dir=cache.path.parent / "illustrations")
             return False
     cache.save(snapshot)
-    render_snapshot(snapshot, directory, timezone=client.zone.key, selection=selection)
+    render_snapshot(snapshot, directory, timezone=client.zone.key, selection=selection,
+                    artwork_dir=cache.path.parent / "illustrations")
     return not is_stale(snapshot)

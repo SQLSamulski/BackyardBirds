@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "species_key": "colaptes_auratus",
+  "scientific_name": "Colaptes auratus",
+  "status": "approved",
+  "display_sha256": "0fc79a241025388a950bbb20b2ebeb0c7128fff1848dd34210b7bfdfccbddfd3",
+  "native_size": [
+    386,
+    340
+  ],
+  "reference": {
+    "system": "BirdNET-Go species-image API",
+    "provider": "avicommons",
+    "credit": "Adam Jackson",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "aaad32b4d761275ea58610b2ea4065522424e477972b5cc5fef4129c71228ebc"
+  },
+  "generated_original_sha256": "01d0da6634373577adc8d29a0174d9080ec32e2a14f2527540e85388d00791ef",
+  "generation": {
+    "model": "bytedance-seed/seedream-4.5",
+    "provider": "seed",
+    "prompt": "Illustrate the bird in the reference photograph as a faithful scientific natural-history plate of Colaptes auratus. Preserve the reference bird's sex, geographic form, silhouette, bill, head pattern, breast markings, wing and tail pattern, proportions and anatomy. Do not add field marks from another sex or geographic form. Traditional black ink engraving, restrained cross-hatching, bold readable contours at a final size of 186 by 137 pixels. One whole bird, completely visible, in a natural side or three-quarter pose on a minimal branch. Pure white background. No labels, text, borders, logos or watermarks. No extra toes, wings, legs or tail feathers. Do not create a dashboard. Reference-specific review corrections: Match this exact reference: the visible cheek is plain gray, with NO dark malar/moustache stripe or black cheek patch. Do not substitute a stereotyped male pattern. Keep the nape patch only at the back of the head. Use fine sparse cheek hatching, not a solid mask. Preserve the photographed pose and plumage. Entirely black ink on white, no red accents.",
+    "prompt_version": "ornithological-plate-v1",
+    "quoted_usd": "0.04",
+    "reported_usd": 0.04,
+    "budget_id": "m5-flicker-revision-1",
+    "source_sha256": "aaad32b4d761275ea58610b2ea4065522424e477972b5cc5fef4129c71228ebc",
+    "reference_notes": "Match this exact reference: the visible cheek is plain gray, with NO dark malar/moustache stripe or black cheek patch. Do not substitute a stereotyped male pattern. Keep the nape patch only at the back of the head. Use fine sparse cheek hatching, not a solid mask. Preserve the photographed pose and plumage. Entirely black ink on white, no red accents.",
+    "transport_sha256": "1580db7c17dd40cdb0417dc49a3901795a6b466c2709ebbf39062834bae33554",
+    "capabilities_checked_at": "2026-11-08T05:52:31.218250+00:00"
+  },
+  "review": {
+    "reviewer": "Owner chat approval",
+    "notes": "Owner accepted the revised plain-cheek Flicker and expanded latest-bird layout, requesting only a smaller Last heard time; renderer adjusted from 17px to 15px.",
+    "field_marks": true,
+    "license_checked": true,
+    "native_preview": true,
+    "reviewed_at": "2026-11-08T06:10:18.432433+00:00"
+  },
+  "reviews": [
+    {
+      "reviewer": "Owner chat review",
+      "notes": "Owner requested another change; specific direction is pending. Do not promote this candidate.",
+      "field_marks": false,
+      "license_checked": false,
+      "native_preview": false,
+      "reviewed_at": "2026-11-08T05:57:22.691008+00:00",
+      "decision": "rejected"
+    },
+    {
+      "reviewer": "Owner chat approval",
+      "notes": "Owner accepted the revised plain-cheek Flicker and expanded latest-bird layout, requesting only a smaller Last heard time; renderer adjusted from 17px to 15px.",
+      "field_marks": true,
+      "license_checked": true,
+      "native_preview": true,
+      "reviewed_at": "2026-11-08T06:10:18.432433+00:00",
+      "decision": "approved",
+      "native_size": [
+        386,
+        340
+      ]
+    }
+  ],
+  "original_storage": "Full reference/generated originals retained in persistent illustration catalog"
+}
