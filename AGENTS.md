@@ -56,6 +56,12 @@ You are implementing a reliable, maintainable Python application that produces a
 3. Screen output, when applicable: exact 800 × 480; PNG mode `1`; QR decoded by a real QR reader; visual preview at **native** size.
 4. Tests must cover at least normal, empty/error, and an edge case relevant to the change.
 5. PR summary with files changed, how to reproduce, screenshot/preview if visual, and remaining risks.
+6. Every PR handoff must show freshly rendered results for **all three screens** (Backyard,
+   Activity and Field Guide), even when the change focuses on one page. Include all three
+   previews in the PR description and the user-facing handoff. State whether the data is
+   live, cached/stale or synthetic. For artwork comparisons, identify the selected catalog
+   image and conversion profile; never silently substitute an older cached illustration
+   for a newer comparison candidate or imply that an unselected candidate is active.
 
 ## First assigned task
 
