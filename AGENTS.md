@@ -91,8 +91,12 @@ Do not silently revert to threshold or shrink the bird by fitting the full blank
 
 ## Live preview workflow (owner authorization, November 9)
 
-The owner raised the existing shared Sunburst studio cap to **$5**, with **$0.25 per attempt**,
-one attempt per missing-species/model/prompt signature and no paid retries. For live previews,
+The owner raised the existing shared Sunburst studio cap to **$30** on November 9 for the
+initial engraving and E1004 color library, retaining **$0.25 per attempt**, the existing ledger,
+one attempt per missing-species/model/prompt signature and no automatic paid retries. Color
+candidates remain separate and unapproved until human review; prewarming cannot activate them.
+The 51 source register labels include Siren and Common True Katydid, which are excluded from
+bird-art generation, leaving 49 bird labels and 98 profile-specific variants. For live previews,
 always ensure missing engravings before rendering: use `sync --generate-missing-art` with the
 locally enabled Sunburst job, API-key file and **the existing shared budget ledger**. A plain
 sync that silently shows text-only content for a missing species does not fulfill this request.

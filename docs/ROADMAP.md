@@ -38,6 +38,38 @@ masters; rotation itself does not generate new art. Skip identical refreshes for
 queue, and stop rotation on empty/stale data while retaining a truthfully dated last-good plate.
 M5.5 tests selection/cadence offline; actual portrait mapping, refresh timing and delivery are M6B.
 
+### Planned task: observation-triggered seasonal E1004 art (M7 runtime generation)
+
+The November 9 color library is the **autumn/fall candidate set**. Retain those originals and
+their separate review status. Do not pre-generate spring, summer and winter variants for the
+whole historical catalog. This task is planned, not an enabled seasonal-generation service.
+
+- When fresh, eligible rolling-24-hour detections include a bird without usable color art for
+  the current local season, queue one background generation job for that species and season.
+  A season change alone does not generate images for unobserved birds. Historical register
+  membership does not trigger a job.
+- Key persistent color variants by scientific name, local season, art-direction/prompt version
+  and generation model. Reuse a valid matching master on later observations and rotations;
+  keep the autumn set rather than replacing or deleting it. Do not generate on every refresh,
+  rotation or year change when a matching seasonal master is already available.
+- Keep scientifically accurate birds in original nineteenth-century hand-colored engraving
+  compositions. Match accompanying plants to spring bloom/new growth, summer foliage/flowers,
+  autumn foliage/fruit/seed structures, or winter evergreen/bare forms as appropriate to the
+  plant and coastal Virginia. Do not infer a bird's age, sex or plumage from the date alone.
+- Queue asynchronously while displays continue using eligible reviewed art or a truthfully
+  dated last-good plate. Missing seasonal art must not block dashboard delivery or silently
+  present an autumn composition as a newly generated winter plate. Review status remains
+  separate; this request does not auto-approve or activate color candidates.
+- Reuse the shared spend ledger, explicit remaining authorization, per-attempt cap, deduplication,
+  bounded concurrency and no automatic paid retries. Never spend beyond the authorized cap or
+  create a new ledger to bypass it. Retain generated results and provenance on persistent storage.
+
+Acceptance: local season boundaries and replay dates; observed versus unobserved species;
+repeated observations/rotation causing only one job; cache reuse across years; stale/empty data
+and budget/provider failures; seasonal botanical review at native six-color resolution; and
+unchanged OG/E1003 delivery. The M7 admin UI exposes pending jobs, season, review and budget
+status. This is E1004 color artwork; it does not add flora to Backyard / Latest Bird Heard.
+
 The supported layout matrix is now **3 OG dashboards + 3 E1003 dashboards + 1 E1004 art layout**,
 not three dashboard screens on every device. The art plate has no dashboard stats, activity
 chart, recently-heard panel or house/header rail. Dashboard QR requirements remain on OG/E1003;

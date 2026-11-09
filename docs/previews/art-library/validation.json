@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-11-09T21:41:00.830714+00:00",
+  "bird_labels": 49,
+  "variants": 98,
+  "reused": 7,
+  "new_attempts": 91,
+  "new_provider_reported_usd": 4.38484,
+  "shared_reserved_usd": 25.2,
+  "shared_cap_usd": 30.0,
+  "validated_originals": 98,
+  "offline_engraving_lookups_without_provider": 49,
+  "color_quality_flags": [],
+  "color_active": false,
+  "human_scientific_review_required": true,
+  "exclusions": {
+    "Pterophylla camellifolia": "Katydid, not a bird",
+    "Siren": "Non-bird sound label"
+  }
+}

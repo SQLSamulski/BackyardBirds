@@ -26,7 +26,8 @@ def generate_sunburst_trial(studio: OpenRouterStudio, job: dict, key: str) -> st
             or (portrait and job.get("portrait_generation_authorized") is not True)
             or job.get(authorization) is not True
             or money(job["per_attempt_usd"]) != 250_000 or job["max_attempts"] != 1
-            or job.get("pose", "perched") not in {"perched", "standing-waterbird"}
+            or job.get("pose", "perched") not in {
+                "perched", "standing-waterbird", "standing-ground-bird", "clinging-trunk"}
             or job.get("reference_notes") or job.get("reference_sha256")):
         raise ValueError("Premium trial requires explicit single-attempt text-only authorization")
     name = job["scientific_name"]
@@ -84,6 +85,19 @@ def _submit(studio, client, job, key):
     if job.get("pose") == "standing-waterbird":
         prompt = prompt.replace("perched on a minimal branch", "standing naturally on a small "
                                 "patch of dry shoreline, with both webbed feet fully visible")
+    elif job.get("pose") == "standing-ground-bird":
+        prompt = prompt.replace("perched on a minimal branch", "standing naturally on the ground "
+                                "in appropriate habitat, both anatomically correct feet visible")
+    elif job.get("pose") == "clinging-trunk":
+        prompt = prompt.replace("perched on a minimal branch", "clinging naturally with both "
+                                "feet to vertical rough bark, never perched on a horizontal twig")
+    if portrait and job.get("pose", "perched") != "perched":
+        prompt += {"standing-waterbird": " Pose: standing in suitable shoreline habitat, with "
+                   "both webbed feet visible. Do not perch on branches.",
+                   "standing-ground-bird": " Pose: standing naturally on the ground or shoreline "
+                   "with correct species-specific feet visible. Do not perch on branches.",
+                   "clinging-trunk": " Pose: clinging with both feet to vertical rough bark, "
+                   "never perching on a horizontal branch."}[job["pose"]]
     SpendLedger(studio.ledger_path).reserve(job["budget_id"], total_usd=job["total_usd"],
                                           attempt_usd=job["per_attempt_usd"], max_attempts=1)
     result = studio._json(client, "POST", "/images", key=key, payload={

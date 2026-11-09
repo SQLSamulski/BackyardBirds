@@ -2,6 +2,7 @@
 
 M6A OG delivery setup and dry-run publishing: [instructions](docs/M6A_DELIVERY.md).
 Hardware acceptance is pending assembly of the project's separate OG; the existing device is untouched.
+Offline art library planning/prewarming: [commands, budget and review boundaries](docs/ART_LIBRARY.md).
 E1003-only seasonal garden engravings: [plant choices, provenance and placement](docs/E1003_BOTANICALS.md).
 
 A private, family-focused digital field guide to the birds heard around our home. Built for **BirdNET-Go on Unraid**, the **TRMNL OG 7.5-inch 800 × 480 black-and-white e-ink display**, and a future **OpenRouter-assisted scientific illustration catalog**.

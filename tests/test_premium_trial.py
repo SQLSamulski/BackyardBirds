@@ -102,6 +102,19 @@ def test_waterbird_pose_keeps_full_body_and_avoids_perching(tmp_path):
     assert "every tail feather" in prompt
 
 
+@pytest.mark.parametrize("pose,phrase", [
+    ("standing-ground-bird", "both anatomically correct feet visible"),
+    ("clinging-trunk", "clinging naturally with both feet to vertical rough bark"),
+])
+def test_terrestrial_and_swift_poses_do_not_force_horizontal_perching(tmp_path, pose, phrase):
+    client, requests = provider()
+    OpenRouterStudio(IllustrationCatalog(tmp_path), client=client).generate(
+        settings() | {"pose": pose}, enabled=True, key="test")
+    prompt = json.loads(requests[-1].content)["prompt"]
+    assert phrase in prompt
+    assert "perched on a minimal branch" not in prompt
+
+
 def test_sunburst_cache_miss_can_generate_once_with_separate_authorization(tmp_path, monkeypatch):
     import backyard_birds.missing_art as missing
 

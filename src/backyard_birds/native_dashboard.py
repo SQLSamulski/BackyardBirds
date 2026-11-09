@@ -29,7 +29,7 @@ class NativePage:
         self.draw = ImageDraw.Draw(self.image)
 
     def text(self, value: str, box: tuple[int, int, int, int], size: int = 36,
-             style: str = "sans", minimum: int = 26) -> tuple[str, ...]:
+             style: str = "sans", minimum: int = 26, *, center: bool = False) -> tuple[str, ...]:
         files = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
                  "bold": "CrimsonText-Bold.ttf", "italic": "CrimsonText-Italic.ttf"}
         x, y, right, bottom = box
@@ -50,7 +50,8 @@ class NativePage:
                 while line and face.getlength(line + "…") > right-x:
                     line = line[:-1]
                 wrapped[index] = line + "…"
-            self.draw.text((x, y + index*step), wrapped[index], font=face,
+            left = round((x+right-face.getlength(wrapped[index]))/2) if center else x
+            self.draw.text((left, y + index*step), wrapped[index], font=face,
                            fill="black", anchor="lt")
         return tuple(wrapped)
 
@@ -180,16 +181,30 @@ def activity(page: NativePage, day: BackyardDay) -> None:
         (670+i*43, 38, str(h if h <= 12 else h-12)) for i, h in enumerate(range(6, 20))
     ] + [(1282, 90, "Night")]
     labels = date_band_labels(day)
+    band_face = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 26,
+                                   layout_engine=ImageFont.Layout.BASIC)
+    start = 0
+    while start < len(columns):
+        stop = start + 1
+        while stop < len(columns) and labels[stop] == labels[start]:
+            stop += 1
+        left = columns[start][0]
+        right = columns[stop-1][0] + columns[stop-1][1]
+        label = labels[start]
+        if label == "Yesterday" and band_face.getlength(label) > right-left:
+            label = "Yest."
+        width = band_face.getlength(label)
+        page.text(label, (round(left+(right-left-width)/2), 514, right, 548), 26)
+        for x in range(left, right+1, 6):
+            page.draw.rectangle((x, 550, min(x+1, right), 551), fill="black")
+        start = stop
     for index, (x, width, label) in enumerate(columns):
-        context = {"Today": "T", "Yesterday": "Y", "Sample": "S"}.get(labels[index], "*")
-        page.text(context, (x+width//2-10, 514, x+width, 554), 26)
         hour = 0 if index == 0 else 20 if index == 15 else index+5
         page.hour_icon(x+width//2, 564, hour)
         page.text(label, (x+width//2-10 if width < 40 else x, 590, x+width, 630),
                   28, minimum=20)
-    page.text("T = Today · Y = Yesterday · * spans dates", (580, 1208, 1380, 1254), 28)
     page.text("Species", (80, 574, 440, 620), 28)
-    page.text("Sum", (476, 574, 552, 620), 28)
+    page.text("Sum", (464, 574, 550, 620), 28, center=True)
     page.rule((456, 510, 456, 1190))
     page.rule((558, 510, 558, 1190))
     rows = clock_rows(day)
@@ -199,7 +214,7 @@ def activity(page: NativePage, day: BackyardDay) -> None:
     for i, row in enumerate(rows):
         y = 650+i*86
         page.text(row.bird.common_name, (80, y+8, 440, y+76), 28)
-        page.text(str(sum(row.hourly)), (476, y+8, 548, y+64), 28)
+        page.text(str(sum(row.hourly)), (464, y+8, 550, y+64), 28, center=True)
         for (x, width, _), count in zip(columns, observation_counts(row), strict=True):
             shade = (255, 204, 136, 68, 0)[min(count, 4)]
             page.draw.rectangle((x, y, x+width, y+62), fill=(shade,)*3,

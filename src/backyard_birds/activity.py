@@ -134,7 +134,7 @@ def draw_hour_icon(draw: ImageDraw.ImageDraw, center: int, top: int, hour: int) 
 
 
 def draw_cell(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], count: int) -> None:
-    """Absolute event-count levels: blank, one dot, two dots, stripes, solid."""
+    """Absolute event-count levels: blank, one/two/three dots, solid."""
     x, y, right, bottom = box
     draw.rectangle(box, fill=1, outline=0)
     middle = (x + right) // 2
@@ -145,8 +145,8 @@ def draw_cell(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], count: 
         for cy in (y + 7, bottom - 7):
             draw.rectangle((middle - 1, cy - 1, middle + 1, cy + 1), fill=0)
     elif count == 3:
-        for stripe in range(x + 3, right - 1, 4):
-            draw.line((stripe, y + 3, stripe, bottom - 3), fill=0)
+        for cy in (y + 6, (y + bottom) // 2, bottom - 6):
+            draw.rectangle((middle - 1, cy - 1, middle + 1, cy + 1), fill=0)
     elif count >= 4:
         draw.rectangle((x + 2, y + 2, right - 2, bottom - 2), fill=0)
 
