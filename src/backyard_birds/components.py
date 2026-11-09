@@ -108,9 +108,7 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
 def draw_know_more(image: Image.Image, target: str, *, title: str = "Detection Details",
                    frame: bool = True) -> None:
     """Shared QR geometry; labels/frame adapt without touching the code or quiet zone."""
-    # Longer authoritative sound URLs need level L to retain >=3px modules in this panel.
-    # Keep the full four-module quiet zone, and level M for existing detection/dashboard URLs.
-    qr = make_qr(target, available=124, correction="L" if title == "Learn & Listen" else "M")
+    qr = make_qr(target, available=124)
     draw = ImageDraw.Draw(image)
     if frame:
         draw.rounded_rectangle((632, 320, 784, 478), radius=4, outline=0)

@@ -5,9 +5,8 @@ from PIL import Image
 from qrcode.exceptions import DataOverflowError
 
 
-def make_qr(target: str, available: int = 140, *, correction: str = "M") -> Image.Image:
-    levels = {"M": qrcode.constants.ERROR_CORRECT_M, "L": qrcode.constants.ERROR_CORRECT_L}
-    code = qrcode.QRCode(error_correction=levels[correction], border=4)
+def make_qr(target: str, available: int = 140) -> Image.Image:
+    code = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4)
     code.add_data(target)
     try:
         code.make(fit=True)

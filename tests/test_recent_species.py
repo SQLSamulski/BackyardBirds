@@ -31,7 +31,7 @@ def test_full_event_history_is_searched_beyond_five_repeated_detections():
     assert recent[0].detail == "Nov 8, 5:15 PM EST"
     assert day.featured.common_name == "White-throated Sparrow"
     assert day.recent[0].detail == "Nov 8, 5:22 PM EST"
-    assert day.qr_target == "https://www.allaboutbirds.org/guide/White-throated_Sparrow/sounds"
+    assert day.qr_target == origin + "/ui/detections/1"
     assert sum(day.hourly) == 11
 
 

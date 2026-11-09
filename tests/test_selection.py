@@ -482,7 +482,7 @@ def test_latest_detection_overrides_the_feature_suggestion_without_changing_tota
     assert state["decision"]["featured"] == NEW
     day = to_day(window(full), selection=state)
     assert day.featured.scientific_name == OLD
-    assert day.qr_target == "https://www.allaboutbirds.org/guide/American_Crow/sounds"
+    assert day.qr_target.endswith("/ui/detections/120")
     assert day.feature_context == "Latest bird heard"
     assert sum(day.hourly) == 6
     assert NEW in {b.scientific_name for b in day.rare}
@@ -497,5 +497,5 @@ def test_latest_detection_uses_timestamp_then_event_id_not_species_frequency():
                          scientificName=OLD)])
     day = to_day(client.fetch())
     assert day.featured.scientific_name == NEW
-    assert day.qr_target == "https://www.allaboutbirds.org/guide/Northern_Flicker/sounds"
+    assert day.qr_target.endswith("/ui/detections/2")
     assert day.recent[0].scientific_name == NEW

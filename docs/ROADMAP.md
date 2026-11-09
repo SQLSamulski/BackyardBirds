@@ -9,7 +9,7 @@
 | M4 Selection engine | Recent/rare/first-ever, confidence thresholds, daylight saving handling | Edge-case tests for false discoveries and stale data |
 | M5 Illustration studio | BirdNET-Go reference images → opt-in OpenRouter line art; licensing, manual review, catalog; larger latest-bird Backyard portrait | One owner-approved Northern Flicker illustration, fallback and latest-event identity |
 | M5.5 Dashboard profiles + portrait bird art | Preserve default OG 800x480 1-bit dashboard; add E1003 1872x1404 16-gray versions of the same three dashboard screens; E1004 becomes a separate 1200x1600 portrait, six-color natural-history art plate with bottom bird information | Three dashboard layouts on OG and E1003, plus the E1004 art plate; native format/palette, dashboard QR, scientific review, rare-priority rolling-24h unique-species queue and simulated 15/20-minute rotation; no device required |
-| M6A TRMNL OG + learn/listen QR (Christmas minimum) | Verify OG publishing, private-plugin/playlist behavior and refresh; Backyard QR learns/listens to featured bird, other QR targets stay contextual | Working OG hardware, species/audio correct, phone QR opens, last-good fallback; independent of Seeed availability |
+| M6A TRMNL OG + learn/listen QR (Christmas minimum) | Verify OG publishing, private-plugin/playlist behavior and refresh; Backyard Learn & Listen QR opens the latest displayed detection, other QR targets stay contextual | Working OG hardware, species/audio correct, phone QR opens, last-good fallback; independent of Seeed availability |
 | M6B Seeed transport adapters (optional hardware) | E1003 high-resolution dashboard delivery and E1004 portrait art delivery; verify orientation, six-color fidelity, independent refresh and failure isolation | On-device dashboard QR/readability and art/caption accuracy; E1004 15/20-minute rotation and busy-refresh checks; missing Seeed hardware does not delay OG |
 | M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health; separate dashboard playlists and rare-priority portrait art rotation | Configure one, two or all three displays, including E1004 rolling-24h species queue and 15/20-minute cadence; fault-isolated publish/last-good/backup and reboot/security/rollback tests |
 | M8 Christmas finish | Print/mount enclosure or fridge bracket only for devices available; power, kitchen and office readability | Stable, delightful family-ready gift even when only the spare OG is available |
@@ -65,16 +65,15 @@ M6A software implementation has started; physical-display acceptance remains nec
 
 These destinations apply to the OG/E1003 dashboards, not the E1004 art plate.
 
-- **Backyard:** a mobile-friendly page about the bird currently displayed, with natural-history
-  information and playable species audio. A suitable authoritative species page may supply this;
-  a companion page can also link to that bird's backyard recording where available. Resolve by
-  scientific name and test that the audio belongs to the displayed bird. Do not upload home audio
-  to external providers. Include attribution/licensing and a useful unavailable-audio state.
+- **Backyard (owner revision, November 9):** retain the **Learn & Listen** label, but open
+  BirdNET-Go's latest detection for the bird displayed, including its backyard recording where
+  available. Use the latest event ID, including when the displayed observation spans several
+  detections. Empty data falls back to BirdNET's dashboard. Do not upload home audio externally.
 - **Activity:** BirdNET-Go's main `/ui/dashboard` page with its activity chart.
 - **Field Guide:** BirdNET-Go details for the study bird, with the dashboard as an empty-state fallback.
 
-M6A implements curated Backyard learn/listen links by scientific name, with exact BirdNET
-detection fallback for unmapped species; Activity and Field Guide retain their contextual routes.
+M6A retains the latest Backyard detection destination and Learn & Listen label;
+Activity and Field Guide retain their contextual routes.
 Verify phone playback/scanning alongside TRMNL physical checks, then verify other devices in M6B.
 
 ### Current action

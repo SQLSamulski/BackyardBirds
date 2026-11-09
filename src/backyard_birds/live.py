@@ -8,7 +8,6 @@ from zoneinfo import ZoneInfo
 from backyard_birds.accounts import MISSING_ACCOUNT, SPECIES_FACTS
 from backyard_birds.birdnet import Detection, Snapshot, utc_instant
 from backyard_birds.fixture import ActivitySpecies, BackyardDay, Bird, CatalogEntry
-from backyard_birds.learning import learn_target
 from backyard_birds.presentation import field_stamp
 
 
@@ -58,8 +57,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         fact=(latest_entry.fact if latest_entry else
               "No detections in this complete 24-hour window."),
         recent=recent, rare=(), hourly=tuple(hourly), species=len(groups),
-        qr_target=learn_target(latest_entry.bird.scientific_name, latest_entry.qr_target)
-        if latest_entry else f"{snapshot.public_url}/ui/dashboard",
+        qr_target=latest_entry.qr_target if latest_entry else f"{snapshot.public_url}/ui/dashboard",
         as_of=snapshot.as_of, bin_starts=bins, activity_species=tuple(rows),
         activity_qr=f"{snapshot.public_url}/ui/dashboard", catalog=tuple(catalog),
         clock_activity_species=tuple(clock_rows),
@@ -100,8 +98,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         + timedelta(hours=selection["policy"]["discovery_hours"]))
     return replace(day, featured=featured.bird if featured else day.featured,
                    fact=featured.fact if featured else day.fact,
-                   qr_target=learn_target(featured.bird.scientific_name, featured.qr_target)
-                   if featured else day.qr_target,
+                   qr_target=featured.qr_target if featured else day.qr_target,
                    guide_feature=featured.bird.scientific_name if featured else None,
                    catalog=history_catalog, catalog_history=True, selection_applied=True,
                    feature_context="Latest bird heard", rare=rare if not stale else (),

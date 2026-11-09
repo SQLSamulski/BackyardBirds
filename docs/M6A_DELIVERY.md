@@ -72,31 +72,19 @@ previously. The device retains its last image when no replacement is uploaded.
 
 ## QR destinations and audio rights
 
-Live OG **and E1003** Backyard resolves the latest bird's **scientific name** to a curated
-Cornell Lab All About Birds Sounds page, labeled **Learn & Listen**. These pages supply
-species information and attributed Macaulay Library recordings. They are reference species
-audio, not our backyard recordings. Rights and recorder credits remain on Cornell's page;
-we do not download, embed, cache or redistribute recordings. No home audio goes to an AI
-or cloud provider.
+OG **and E1003** Backyard keeps the **Learn & Listen** label and opens the latest BirdNET-Go
+detection for the bird displayed, per the owner's November 9 revision. When the latest bird
+has a grouped span, use that span's latest event ID, not its first event or a species-reference
+page. Playback is the backyard recording supplied by BirdNET-Go where available; we do not
+download, redistribute or upload home audio to AI/cloud providers. Verify unavailable-clip
+behavior in BirdNET-Go on a phone; this renderer does not promise that every event has audio.
 
-Mappings cover the current editorial species in `accounts.py`, with both BirdNET names for
-Downy Woodpecker. Examples: [White-throated Sparrow](https://www.allaboutbirds.org/guide/White-throated_Sparrow/sounds),
-[American Crow](https://www.allaboutbirds.org/guide/American_Crow/sounds),
-[Carolina Wren](https://www.allaboutbirds.org/guide/Carolina_Wren/sounds), and
-[Green-winged Teal](https://www.allaboutbirds.org/guide/Green-winged_Teal/sounds).
-Unknown names retain their exact BirdNET detection and **Detection Details** label, without
-promising reference audio or substituting another species. Empty data uses BirdNET's dashboard.
-Extend mappings only after checking species identity. Explicit fixture URLs stay unchanged.
+Activity retains BirdNET `/ui/dashboard`; Field Guide retains the selected study detection.
+Empty data falls back to the dashboard. All three destinations require home LAN/Wi-Fi, and
+explicit fixture URLs remain unchanged. Offline tests decode the latest event and empty-state
+targets on both dashboard profiles. Physical scanning and phone playback remain unverified.
 
-Activity retains BirdNET `/ui/dashboard`; Field Guide retains the selected study detection,
-with dashboard fallback when empty. Those destinations require home LAN/Wi-Fi. Cornell's
-player requires internet; species information remains on its page if audio is unavailable.
-Offline tests verify every curated link fits/decodes, not external playback availability.
-Automated browsing of some Cornell pages returned HTTP 403; phone playback is still unverified.
-
-The small OG panel uses correction L for longer Cornell URLs to preserve three-pixel modules
-and the full four-module quiet zone. Existing dashboard/detection and E1003 codes retain M.
-Validate this error-correction compromise by scanning the physical panel.
+All QR codes use correction M, at least three pixels/module and a full four-module quiet zone.
 
 ## Physical acceptance still required
 

@@ -95,8 +95,8 @@ fixture commands remain supported. Read [AGENTS.md](AGENTS.md) before later mile
 run an explicitly enabled, budgeted OpenRouter job, review the candidate, then reuse approved
 local artwork. [Illustration workflow and commands](docs/ILLUSTRATIONS.md) cover provenance,
 spend reservations, native previews and fallback behavior. Normal rendering never generates art.
-M6A routes live Backyard's curated species to Cornell learn/listen pages by scientific name;
-unmapped species and the other two screens retain contextual BirdNET-Go links.
+Backyard's **Learn & Listen** QR opens the latest displayed bird's latest BirdNET-Go detection.
+Activity opens BirdNET's dashboard; Field Guide opens its selected study bird's detection.
 
 The owner's direct-generation workflow can ensure missing artwork before a fresh live render:
 add `--generate-missing-art --illustration-job config/illustration_text_job.example.json` to

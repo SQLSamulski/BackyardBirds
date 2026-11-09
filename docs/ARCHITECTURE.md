@@ -104,7 +104,7 @@ no generation job runs on refresh. The source photograph is not packaged or comm
 
 - BirdNET-Go: private local endpoint; no external exposure required.
 - MQTT: existing integration untouched; optional notification of fresh sound events.
-- Phone QR: M6 routes Backyard to a species-specific learn/listen page; Activity and Field Guide
+- Phone QR: Backyard's Learn & Listen opens the displayed bird's latest BirdNET detection; Activity and Field Guide
   retain contextual, LAN-reachable BirdNET-Go links. Validate the exact species, playable audio,
   destination and fallback on a phone. No audio is sent to the illustration provider.
 - TRMNL publishing may require outbound internet to the hosted TRMNL service.
