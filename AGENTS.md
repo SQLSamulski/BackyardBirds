@@ -4,7 +4,8 @@ You are implementing a reliable, maintainable Python application that produces a
 
 ## Product invariants
 
-- TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks.
+- TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks. **This legacy output must remain backward-compatible and independently deployable without Seeed hardware.**
+- Owner-approved next milestone M5.5: add separate **E1003 1872 × 1404, 16-level grayscale** and **E1004 1600 × 1200, six-color** render profiles, using full-resolution masters and maintaining real, readable contextual QR codes. M6A must ship OG first; M6B adds optional device adapters; M7 requires one local Docker admin UI and independently configurable displays. See `docs/MULTI_DISPLAY.md`.
 - Three distinct layouts: Backyard, Activity, Field Guide. **Every** layout has a real, scannable, contextual Know More QR code.
 - Draw text, charts, QR codes, and layout **deterministically in Python**, not in an image model.
 - A species illustration is separate from the dashboard and keyed by **scientific name**.
@@ -48,7 +49,7 @@ You are implementing a reliable, maintainable Python application that produces a
 
 1. `ruff check .`
 2. `pytest -q`
-3. Screen output, when applicable: exact 800 × 480; PNG mode `1`; QR decoded by a real QR reader; visual preview at **native** size.
+3. Screen output: existing OG output exactly 800 × 480 mode `1`; for M5.5+ also verify each named profile's exact resolution and allowed palette, and full-image QR decoding by a real QR reader; visual preview at **native** size for every supported display.
 4. Tests must cover at least normal, empty/error, and an edge case relevant to the change.
 5. PR summary with files changed, how to reproduce, screenshot/preview if visual, and remaining risks.
 
