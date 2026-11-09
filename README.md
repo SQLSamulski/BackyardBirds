@@ -84,6 +84,25 @@ spend reservations, native previews and fallback behavior. Normal rendering neve
 The roadmap now assigns Backyard's bird-specific learn/listen QR to M6; the other screens retain
 BirdNET-Go links.
 
+The owner's direct-generation workflow can ensure missing artwork before a fresh live render:
+add `--generate-missing-art --illustration-job config/illustration_text_job.example.json` to
+`sync`, with a locally configured key and an explicit shared budget ledger where applicable.
+It uses the latest scientific name without a photo, caches the engraving, and reuses it without
+further calls. Generated display is distinct from human approval. Missing/failed artwork uses a
+readable text layout, never a pending label or generic substitute bird. See the illustration
+workflow for caps, provenance and commands. Offline rendering never spends money.
+
+The selected model is now GPT Image 2.6 Sunburst. The accepted White-throated Sparrow ships
+with its full original and native derivative, so it no longer depends on a trial cache. The
+text-job example selects Sunburst but leaves new-generation authorization disabled; additional
+paid jobs require an approved allocation in the existing shared ledger. PR handoffs freshly
+fetch BirdNET data and render all three pages rather than reuse stale review images.
+
+Illustration conversion defaults to `--ink-style floyd-steinberg` for finer grayscale detail;
+`--ink-style threshold` remains available for comparison. Both render from full originals when present;
+text and QR pixels remain crisp. See [ink and model quality](docs/INK_AND_MODEL_QUALITY.md) for
+native comparisons and the separately authorized, one-attempt Sunburst experiment.
+
 The Field Guide is a species register with **First recorded** and **Last heard** dates, plus an
 independent daily species study. It includes all available species records, not just rarities or
 confirmed first discoveries. All screen clocks use AM/PM. See [reader-language and species-note

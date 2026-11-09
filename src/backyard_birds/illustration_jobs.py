@@ -21,17 +21,40 @@ class StudioError(ValueError):
     """Controlled diagnostic with no request headers or upstream response body."""
 
 
-PROMPT_VERSION = "ornithological-plate-v1"
+PROMPT_VERSION = "ornithological-plate-v3-feather-full-body"
+TEXT_PROMPT_VERSION = "owner-text-386x340-v3-feather-full-body"
+FINE_DETAIL = (
+    " Use fine directional feather-barb lines, separated hatching and restrained stippling "
+    "for soft form shadows. Preserve small white gaps between feather groups and clear species "
+    "field marks. Avoid large featureless black masses except naturally black markings. "
+    "Make the bird large within the composition with modest white margins, keeping its complete "
+    "silhouette visible. Preserve subtle grayscale antialiasing in the master; do not apply "
+    "digital dithering, a halftone screen or paper texture. "
+    "Native conversion is handled separately."
+)
+FULL_BODY = (
+    " Show one whole bird in a full-body side or three-quarter view perched on a minimal branch. "
+    "The entire animal must be visible: head, bill tip, body, both legs and feet, and every "
+    "tail feather through its tip. Leave a clear white margin around the whole bird. "
+    "No close-up portrait, headshot, bust, cropped body, cropped feet or cropped tail. "
+    "Fit the whole animal inside the 386 x 340 composition; do not zoom in to fill it."
+)
 STYLE_PROMPT = (
     "Illustrate the bird in the reference photograph as a faithful scientific natural-history "
     "plate of {scientific_name}. Preserve the reference bird's sex, geographic form, silhouette, "
     "bill, head pattern, breast markings, wing and tail pattern, proportions and anatomy. "
     "Do not add field marks from another sex or geographic form. Traditional black ink engraving, "
-    "restrained cross-hatching, bold readable contours at a final size of 186 by 137 pixels. "
+    "restrained cross-hatching, bold readable contours at a final size of 386 by 340 pixels. "
     "One whole bird, completely visible, in a natural side or three-quarter pose on a minimal "
     "branch. Pure white background. No labels, text, borders, logos or watermarks. "
     "No extra toes, wings, legs or tail feathers. Do not create a dashboard."
-)
+) + FULL_BODY + FINE_DETAIL
+TEXT_PROMPT = (
+    "Create a lineart black and white image of {scientific_name} in the style of a field "
+    "guide engraving optimized for an e-ink display optimized for a 386 x 340. "
+    "The engraving instructions: black ink, white background, readable contours, "
+    "controlled feather hatching, and no labels."
+) + FULL_BODY + FINE_DETAIL
 
 
 def money(value: object) -> int:
@@ -145,34 +168,49 @@ class OpenRouterStudio:
         species_key(name)
         if not re.fullmatch(r"[a-z0-9.-]+/[a-z0-9._-]+", model):
             raise ValueError("Invalid model identifier")
+        if job.get("pricing_mode") in {"token_trial", "token_budget"}:
+            from backyard_birds.premium_trial import generate_sunburst_trial
+
+            return generate_sunburst_trial(self, job, credential)
         if model == "bytedance-seed/seedream-4.5" and job["resolution"] not in {"2K", "4K"}:
             # OpenRouter currently advertises 1K, but the provider's documented minimum is 2K.
             raise ValueError("Seedream 4.5 requires 2K or 4K; reject unsupported 1K before billing")
-        reference = self.catalog.reference(name)
-        if job.get("reference_sha256") and job["reference_sha256"] != reference["sha256"]:
-            raise ValueError("The job's field-mark notes belong to a different reference image")
-        original = (self.catalog.directory(name) / "reference.original").read_bytes()
-        decode_image(original)
+        mode = job.get("input_mode", "reference")
+        if mode not in {"reference", "text"}:
+            raise ValueError("Input mode must be reference or text")
+        reference, original = None, None
+        if mode == "text":
+            if job.get("reference_notes") or job.get("reference_sha256"):
+                raise ValueError("Text-only generation cannot claim a reference image")
+        else:
+            reference = self.catalog.reference(name)
+            if job.get("reference_sha256") and job["reference_sha256"] != reference["sha256"]:
+                raise ValueError("The job's field-mark notes belong to a different reference image")
+            original = (self.catalog.directory(name) / "reference.original").read_bytes()
+            decode_image(original)
         if self.client is not None:
             return self._generate(self.client, job, credential, reference, original)
         with httpx.Client(trust_env=False, follow_redirects=False) as client:
             return self._generate(client, job, credential, reference, original)
 
     def _generate(self, client: httpx.Client, job: dict, key: str,
-                  reference: dict, original: bytes) -> str:
+                  reference: dict | None, original: bytes | None) -> str:
         name, model = job["scientific_name"], job["model"]
+        text_only = job.get("input_mode") == "text"
+        input_modality = "text" if text_only else "image"
         models = self._json(client, "GET", "/images/models", key=key)
         record = next((r for r in models["data"] if r["id"] == model), None)
-        if (record is None or "image" not in record["architecture"]["input_modalities"]
+        if (record is None
+                or input_modality not in record["architecture"]["input_modalities"]
                 or "image" not in record["architecture"]["output_modalities"]):
-            raise ValueError("Model must support reference-image input and image output")
+            raise ValueError("Model must support the requested input mode and image output")
         endpoints = self._json(client, "GET", f"/images/models/{model}/endpoints", key=key)
         eligible = []
         for endpoint in endpoints["endpoints"]:
             caps = endpoint.get("supported_parameters", {})
             if (not endpoint.get("provider_tag")
-                    or caps.get("input_references", {}).get("max", 0) < 1
-                    or caps.get("input_references", {}).get("min", 0) > 1
+                    or (not text_only and caps.get("input_references", {}).get("max", 0) < 1)
+                    or caps.get("input_references", {}).get("min", 0) > (0 if text_only else 1)
                     or caps.get("n", {}).get("min", 1) > 1
                     or caps.get("n", {}).get("max", 1) < 1
                     or job["resolution"] not in caps.get("resolution", {}).get("values", [])
@@ -189,14 +227,16 @@ class OpenRouterStudio:
                         or price.get("billable") not in {"output_image", "input_image",
                                                          "input_reference"}):
                     break
-                quote += money(price["cost_usd"])
+                cost = money(price["cost_usd"])
+                if not text_only or price["billable"] == "output_image":
+                    quote += cost
             else:
                 if quote > 0 and quote <= money(job["per_attempt_usd"]):
                     eligible.append((quote, endpoint))
         if not eligible:
-            raise ValueError("No reference-capable endpoint has a flat price within the cap")
+            raise ValueError("No compatible endpoint has a flat price within the cap")
         quote, endpoint = min(eligible, key=lambda pair: (pair[0], pair[1]["provider_tag"]))
-        prompt = STYLE_PROMPT.format(scientific_name=name)
+        prompt = (TEXT_PROMPT if text_only else STYLE_PROMPT).format(scientific_name=name)
         reference_notes = job.get("reference_notes", "")
         if not isinstance(reference_notes, str) or len(reference_notes) > 1000:
             raise ValueError("Reference-specific review notes must be text under 1,000 characters")
@@ -205,13 +245,17 @@ class OpenRouterStudio:
                 raise ValueError("Reference-specific notes require the matching source-image hash")
             prompt += " Reference-specific review corrections: " + reference_notes
         # Convert to PNG only for transport; the unmodified licensed original remains on disk.
-        buffer = io.BytesIO()
-        decode_image(original).save(buffer, format="PNG")
-        data_url = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
         payload = {"model": model, "prompt": prompt, "n": 1, "resolution": job["resolution"],
                    "aspect_ratio": job["aspect_ratio"],
-                   "input_references": [{"type": "image_url", "image_url": {"url": data_url}}],
                    "provider": {"only": [endpoint["provider_tag"]], "allow_fallbacks": False}}
+        transport_hash = None
+        if not text_only:
+            buffer = io.BytesIO()
+            decode_image(original).save(buffer, format="PNG")
+            transport_hash = digest(buffer.getvalue())
+            encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+            data_url = "data:image/png;base64," + encoded
+            payload["input_references"] = [{"type": "image_url", "image_url": {"url": data_url}}]
         SpendLedger(self.ledger_path).reserve(
             job["budget_id"], total_usd=job["total_usd"], attempt_usd=job["per_attempt_usd"],
             max_attempts=job["max_attempts"])
@@ -227,10 +271,13 @@ class OpenRouterStudio:
         if actual is not None and money(actual) > money(job["per_attempt_usd"]):
             raise ValueError("Reported cost exceeded the cap; stop and inspect provider billing")
         generation = {"model": model, "provider": endpoint["provider_tag"],
-                      "prompt": prompt, "prompt_version": PROMPT_VERSION,
+                      "prompt": prompt,
+                      "prompt_version": TEXT_PROMPT_VERSION if text_only else PROMPT_VERSION,
+                      "input_mode": "text" if text_only else "reference",
                       "quoted_usd": str(Decimal(quote) / 1_000_000), "reported_usd": actual,
-                      "budget_id": job["budget_id"], "source_sha256": reference["sha256"],
+                      "budget_id": job["budget_id"],
+                      "source_sha256": reference["sha256"] if reference else None,
                       "reference_notes": reference_notes,
-                      "transport_sha256": digest(buffer.getvalue()),
+                      "transport_sha256": transport_hash,
                       "capabilities_checked_at": datetime.now(UTC).isoformat()}
         return self.catalog.add_candidate(name, value, generation=generation)

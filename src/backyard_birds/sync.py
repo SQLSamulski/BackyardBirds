@@ -1,6 +1,8 @@
 """Explicit acquisition and local delivery; no scheduling or device publishing."""
 
 import json
+import sqlite3
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -8,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from backyard_birds.birdnet import BirdNETClient, BirdNETError, Snapshot
 from backyard_birds.cache import SnapshotCache
-from backyard_birds.config import SCREEN_NAMES
+from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
@@ -21,10 +23,19 @@ def is_stale(snapshot: Snapshot, now: datetime | None = None) -> bool:
 
 def render_snapshot(snapshot: Snapshot, directory: Path, *,
                     timezone: str = "America/New_York", stale: bool = False,
-                    selection: dict | None = None, artwork_dir: Path | None = None) -> None:
+                    selection: dict | None = None, artwork_dir: Path | None = None,
+                    prepare_artwork: Callable[[str], str] | None = None,
+                    ink_style: str = DEFAULT_INK_STYLE) -> None:
     day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot), selection=selection,
                  clock=datetime.now(UTC))
-    day = replace(day, artwork_dir=artwork_dir)
+    day = replace(day, artwork_dir=artwork_dir, artwork_ink_style=ink_style)
+    artwork_state = "local"
+    if prepare_artwork is not None and not day.stale and day.featured.scientific_name:
+        try:
+            artwork_state = prepare_artwork(day.featured.scientific_name)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            # A bounded failed generation must not block fresh observations or trigger a retry.
+            artwork_state = "unavailable"
     directory.mkdir(parents=True, exist_ok=True)
     # Complete every plate before replacing any last-known-good image.
     with TemporaryDirectory(prefix=".birdnet-", dir=directory) as temporary:
@@ -39,14 +50,17 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "selection": "cached" if day.stale and day.selection_applied else
                   "available" if day.selection_applied else "unavailable",
                   "history_continuous": selection["continuous"] if selection else None,
-                  "rarity_assessed": day.rarity_assessed}
+                  "rarity_assessed": day.rarity_assessed, "artwork": artwork_state,
+                  "ink_style": ink_style}
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         for name in [*(f"{screen}.png" for screen in SCREEN_NAMES), "status.json"]:
             (stage / name).replace(directory / name)
 
 
 def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
-         policy: SelectionPolicy | None = None, reset_baseline: bool = False) -> bool:
+         policy: SelectionPolicy | None = None, reset_baseline: bool = False,
+         prepare_artwork: Callable[[str], str] | None = None,
+         ink_style: str = DEFAULT_INK_STYLE) -> bool:
     """Return fresh=False after source failure; never substitute synthetic data."""
     store = SelectionStore(cache.path.parent)
     selection = None
@@ -72,16 +86,19 @@ def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
             raise BirdNETError("BirdNET unavailable; no cache; existing images kept") from None
         selection = store.load(client.source) if policy else None
         render_snapshot(snapshot, directory, timezone=client.zone.key, stale=True,
-                        selection=selection, artwork_dir=cache.path.parent / "illustrations")
+                        selection=selection, artwork_dir=cache.path.parent / "illustrations",
+                        ink_style=ink_style)
         return False
     if is_stale(snapshot):
         newer = cache.load(client.source)
         if newer and newer.as_of > snapshot.as_of:
             selection = store.load(client.source) if policy else None
             render_snapshot(newer, directory, timezone=client.zone.key, stale=True,
-                            selection=selection, artwork_dir=cache.path.parent / "illustrations")
+                            selection=selection, artwork_dir=cache.path.parent / "illustrations",
+                            ink_style=ink_style)
             return False
     cache.save(snapshot)
     render_snapshot(snapshot, directory, timezone=client.zone.key, selection=selection,
-                    artwork_dir=cache.path.parent / "illustrations")
+                    artwork_dir=cache.path.parent / "illustrations",
+                    prepare_artwork=prepare_artwork, ink_style=ink_style)
     return not is_stale(snapshot)

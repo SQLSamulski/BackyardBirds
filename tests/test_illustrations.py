@@ -177,6 +177,51 @@ def test_generation_is_explicit_cached_pending_and_has_no_secret_metadata(tmp_pa
     assert submitted["provider"] == {"only": ["test"], "allow_fallbacks": False}
     assert submitted["input_references"][0]["image_url"]["url"].startswith("data:image/png;base64,")
     assert "No labels" in submitted["prompt"] and NAME in submitted["prompt"]
+    assert "entire animal must be visible" in submitted["prompt"]
+    assert "No close-up portrait" in submitted["prompt"]
+
+
+def test_text_only_generation_uses_owner_prompt_without_a_photo(tmp_path):
+    store = IllustrationCatalog(tmp_path / "illustrations")
+    client, requests = provider(reference=False)
+    settings = job() | {"input_mode": "text"}
+    identifier = OpenRouterStudio(store, client=client).generate(
+        settings, enabled=True, key="test-secret")
+    submitted = json.loads(requests[-1].content)
+    assert "input_references" not in submitted
+    assert "386 x 340" in submitted["prompt"] and NAME in submitted["prompt"]
+    assert "controlled feather hatching, and no labels." in submitted["prompt"]
+    assert "entire animal must be visible" in submitted["prompt"]
+    assert "No close-up portrait" in submitted["prompt"]
+    assert "clear white margin" in submitted["prompt"]
+    assert not (store.directory(NAME) / "reference.json").exists()
+    path, metadata = store.candidate(NAME, identifier)
+    assert metadata["source"]["kind"] == "text_prompt"
+    assert metadata["generation"]["source_sha256"] is None
+    assert metadata["generation"]["transport_sha256"] is None
+    assert metadata["status"] == "pending" and store.resolve(NAME) is None
+    assert "test-secret" not in json.dumps(metadata)
+    store.review(NAME, identifier, approve=True, reviewer="Test owner", notes="Synthetic only",
+                 field_marks=True, license_checked=True, native_preview=True)
+    assert store.resolve(NAME, size=(386, 340))[0].size == (386, 340)
+    # A modified prompt cannot silently inherit the recorded provenance hash.
+    metadata = json.loads((path / "candidate.json").read_text())
+    metadata["generation"]["prompt"] = "changed prompt"
+    (path / "candidate.json").write_text(json.dumps(metadata))
+    assert store.resolve(NAME) is None
+
+
+@pytest.mark.parametrize("override", [
+    {"input_mode": "unknown"},
+    {"input_mode": "text", "reference_notes": "photo correction"},
+    {"input_mode": "text", "reference_sha256": "fabricated"},
+])
+def test_bad_text_mode_inputs_fail_without_network_or_spend(tmp_path, override):
+    client, requests = provider()
+    with pytest.raises(ValueError):
+        OpenRouterStudio(IllustrationCatalog(tmp_path), client=client).generate(
+            job() | override, enabled=True, key="test")
+    assert requests == [] and not (tmp_path / "spend.sqlite3").exists()
 
 
 @pytest.mark.parametrize("price,reference", [(0.11, True), (0.04, False)])

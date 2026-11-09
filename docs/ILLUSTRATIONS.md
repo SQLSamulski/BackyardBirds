@@ -1,9 +1,82 @@
 # OpenRouter scientific illustration engine — M5
 
-## Pipeline
+## Current model and accepted artwork
+
+The owner selected **GPT Image 2.6 Sunburst** after comparing native threshold and diffusion
+renders. The accepted White-throated Sparrow is bundled with its full original and provenance
+and selected in the live catalog; its two older Seedream candidates were removed locally.
+The text-job example now uses Sunburst's `token_budget` mode, with a separate generation
+authorization flag disabled until a new budget is approved. Cached art requires neither a key
+nor a paid request. See [quality and budget details](INK_AND_MODEL_QUALITY.md). The historical
+Seedream/reference experiments below describe how the pipeline evolved, not today's model choice.
+
+## Owner's text-only trial — November 8, 2026
+
+The owner requested bypassing the BirdNET-Go reference photograph and testing direct generation
+from the scientific name using their prompt. This explicitly changes the earlier photo-first
+generation direction below. Text-only jobs set `input_mode` to `text`; existing jobs without
+this field retain their reference-image behavior. Use
+`config/illustration_text_job.example.json` with the existing `illustrate generate` command.
+
+The text-only prompt is:
+
+> Create a lineart black and white image of Zonotrichia albicollis in the style of a field
+> guide engraving optimized for an e-ink display optimized for a 386 x 340. The engraving
+> instructions: black ink, white background, readable contours, controlled feather hatching,
+> and no labels.
+
+The owner subsequently required whole-animal framing. Prompt version
+`owner-text-386x340-v2-full-body` appends explicit full-body side/three-quarter composition,
+head/bill/feet/tail visibility, white margins, and prohibitions on close-ups, busts or cropped
+body parts. Reference-mode prompts receive the same framing requirement and now target the
+actual 386×340 slot. The renderer fits images proportionally without cropping. Model compliance
+still needs visual inspection; a prompt requirement alone cannot prove anatomical completeness.
+
+Only the scientific name is substituted for another species. No reference image is read,
+downloaded or transmitted; the payload omits `input_references`. Metadata identifies a text
+prompt source and hashes that prompt. It does not invent a photo source, attribution or license.
+Original output and native-size derivatives are cached by scientific name. Reference-specific
+correction notes/hashes are rejected in this mode. Model input/output capabilities, zero-reference
+endpoint support, resolution/aspect ratio and flat pricing are checked before reserving budget.
+The existing shared total/per-attempt ledger and no-automatic-paid-retry behavior still apply.
+
+The real test used `bytedance-seed/seedream-4.5`, 2K, 1:1 and reported $0.04. The returned image
+was a close-up head/upper-body portrait; the exact prompt does not specify whole-bird framing.
+Its explicit page preview was fitted into 386×340 and rendered as an 800×480 mode-1 PNG with a
+decoded contextual QR. It was not described as reference-matched or scientifically approved.
+
+The owner then requested wiring missing-art generation into the actual live refresh. Use:
+
+```bash
+python -m backyard_birds sync --base-url http://birdnet-host:8180 --data-dir data --output-dir output/live --generate-missing-art --illustration-job config/illustration_text_job.example.json
+```
+
+Provide the API key through the environment or `--api-key-file`; use `--budget-ledger` when
+continuing an existing shared budget. The template supplies model, size/quality and
+budget caps. For Sunburst, explicitly authorize generation only after budget approval.
+The actual latest bird's scientific name replaces its example species. The sync
+uses a stable per-species/model/style budget ID and one paid attempt; repeated refreshes cannot
+turn a failed attempt into automatic paid retries. A new style/model creates another job within
+the same shared overall cap. No reference photo is retrieved or transmitted.
+
+The opt-in refresh checks approved/bundled or generated cached artwork first. On a miss it runs
+the bounded full-body text job before rendering, stores the original/derivatives and marks a
+separate `generated.json` display pointer. The next refresh reuses that pointer without model
+calls or charges. Rendering from the saved cache is completely offline.
+
+Immediate generated display is explicitly owner-authorized, not human scientific approval.
+Candidate status/review history and `approved.json` remain separate; automatic display never
+creates an approval receipt. Rejecting a candidate disables its generated display. On failure,
+missing credentials or exhausted budget, fresh counts still render with a deliberate text-only
+main panel if no other usable artwork exists. There is no pending message or generic substitute
+bird. `status.json` exposes artwork preparation as cached/generated/unavailable/local. Stale,
+empty or failed-source snapshots never start generation. Ordinary sync without the opt-in flag
+and all offline render commands make no model calls.
+
+## Historical reference-photo pipeline
 
 1. New scientific name detected; check local approved catalog.
-2. If absent, immediately display a licensed original photo processed for monochrome (or placeholder). Never block dashboard refresh.
+2. If absent, display a cached licensed photo processed for monochrome or use the text-only panel.
 3. Use the photo already associated with the BirdNET-Go scientific name. Retrieve its existing
    image and attribution through the read-only `/api/v2/media/species-image?name=...` and
    `/api/v2/media/species-image/info?name=...` endpoints. Preserve provider, author, license,
@@ -14,7 +87,8 @@
    not the normal acquisition path.
 4. Send **reference image + species name + versioned style prompt** to an image-capable OpenRouter model that supports reference-image input (verify API/model capabilities at implementation time).
 5. Save unmodified source, generated original, metadata, and a downscaled 1-bit TRMNL derivative on a persistent volume.
-6. Require human approval of key field marks/anatomy, source license, and visual match before promoting.
+6. For the historical reference workflow, require human approval before promoting to approved art.
+   The explicit text-only immediate-display workflow above keeps generated status separate.
 7. Cache approved asset permanently and reuse across all screens. Regeneration is a new candidate; never overwrite approved art until accepted.
 
 The owner's product-chat reference confirms this source order: **BirdNET-Go image → OpenRouter
@@ -73,12 +147,14 @@ python -m backyard_birds illustrate status --scientific-name "Colaptes auratus" 
 ```
 
 `--api-key-file` reads a local credential file without printing it. `ILLUSTRATION_GENERATION_ENABLED`
-defaults false; the explicit flag opts into a job. Generation is not called by render, sync,
-classification or a failed artwork lookup.
+defaults false for standalone jobs; an explicit flag opts into a job. Offline render and ordinary
+sync do not generate. Only the separate `sync --generate-missing-art` opt-in enables the
+cache-miss preparation step described above.
 
-The adapter uses OpenRouter's current dedicated `/api/v1/images` API with `input_references`.
-Before each submission it reads live model/endpoint capabilities and prices, requires image input
-and output, validates reference count/resolution/aspect ratio, and pins a flat-priced provider with
+The adapter uses OpenRouter's dedicated `/api/v1/images` API, with `input_references` only for
+reference mode. Before each submission it reads live model/endpoint capabilities and prices,
+requires the selected input modality and image output, validates resolution/aspect ratio, and
+pins a flat-priced provider with
 fallback routing disabled. Unknown token/megapixel/variant billing is rejected because M5 cannot
 establish a conservative bound for it. Reference transport contains only the licensed image and
 species/style prompt, never home audio, detection history, a house photo or source credentials.
@@ -106,9 +182,10 @@ reservations, not a replacement for provider-side key limits or a guarantee abou
 The source and generated originals are preserved byte-for-byte, with SHA-256 hashes and cached
 186×137 mode-1 PNG derivatives. The expanded Backyard renders its **386×340** portrait directly
 from that full-resolution original, preserving detail instead of enlarging a tiny 1-bit thumbnail.
-Read-time integrity checks degrade from approved illustration to
-licensed reference photograph to labeled schematic. Missing/corrupt artwork never starts a new
-generation job. Generation accepts a single PNG/JPEG/WebP raster under the byte/pixel limits and
+Read-time integrity checks try approved/bundled or owner-enabled generated illustration, then
+a licensed reference photograph. Missing/corrupt art uses the text-only panel. Offline lookup
+never starts a generation job; the explicit live preparation step is separate. Reference mode
+accepts a single PNG/JPEG/WebP raster under the byte/pixel limits and
 caps API response size/time; SVG/animated payloads are rejected. Safe HTTP diagnostics omit
 credentials and image data. The renderer does not make HTTP calls.
 
@@ -148,7 +225,8 @@ clear layouts and contextual QRs. Persist/back up the whole catalog and spend le
 
 Source metadata currently comes from BirdNET-Go's API, not a new MQTT subscription. MQTT/HA
 remains untouched. Missing-image wakeups/automatic scheduling are later deployment work;
-generation is always an explicit opt-in job. Generated candidates require owner approval, so M5's
+generation is always explicitly enabled. Human approval and immediate generated display are
+separate metadata states; the owner's opt-in permits the latter. M5's reviewed-art
 artwork acceptance gate is met by the owner's acceptance of the revised Flicker and enlarged
 layout, with only the last-heard time reduced from 17px to 15px. Physical device readability remains
 an M6 check. M6 also implements the requested Backyard learn/listen QR; other QRs remain BirdNET-Go.

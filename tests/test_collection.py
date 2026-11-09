@@ -90,7 +90,7 @@ def test_all_pngs_offline_deterministic_and_contextual(monkeypatch, tmp_path, sc
         assert decoded is not None and decoded.text == target
         # The final dashboard preserves all four sides of the QR's quiet zone.
         code = components.make_qr(target, 124)
-        left, top = 708 - code.width // 2, 353
+        left, top = 708 - code.width // 2, components.QR_TOP
         crop = image.crop((left, top, left + code.width, top + code.height))
         assert crop.tobytes() == code.tobytes()
 
@@ -106,7 +106,9 @@ def test_sample_text_fits_and_stays_inside_declared_regions(monkeypatch, screen)
     labels = collect_text(monkeypatch)
     SCREENS[screen](load_fixture(FIXTURE))
     assert all("…" not in line for lines in labels.values() for line in lines)
-    assert "Know More" in labels and "HOUSE STUDY" not in labels
+    qr_label = {"backyard": "Detection Details", "activity": "Go to Dashboard",
+                "field_guide": "Learn More"}[screen]
+    assert qr_label in labels and "HOUSE STUDY" not in labels
     assert any(text.startswith("SAMPLE") for text in labels)
 
 

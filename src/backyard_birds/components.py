@@ -6,10 +6,43 @@ from PIL import Image, ImageDraw
 
 from backyard_birds.artwork import house_illustration, house_study
 from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
-from backyard_birds.fixture import BackyardDay
+from backyard_birds.fixture import BackyardDay, Bird
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.qr import make_qr
-from backyard_birds.typography import font, text_box
+from backyard_birds.recent import MAX_RECENT_SPECIES, observation_label
+from backyard_birds.typography import font, lines, text_box
+
+QR_TOP = 354
+
+
+def light_divider(draw: ImageDraw.ImageDraw, left: int, right: int, y: int) -> None:
+    """Sparse one-pixel ink rule: visually light while staying genuinely 1-bit."""
+    for x in range(left, right + 1, 3):
+        draw.point((x, y), fill=0)
+
+
+def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
+                      empty: str = "No recent detections") -> None:
+    """Up to five complete 12px name/time groups, packed by actual wrapped height."""
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
+    text_box(draw, "Recently heard", (644, 124, 774, 151), 20, "serif")
+    if not birds:
+        text_box(draw, empty, (644, 166, 774, 236), 12)
+    y = 151
+    for i, bird in enumerate(birds[:MAX_RECENT_SPECIES]):
+        name_rows = min(2, max(1, len(lines(bird.common_name, font(12), 130))))
+        label = observation_label(bird)
+        time_rows = min(2, max(1, len(lines(label, font(12), 130))))
+        time_y = y + name_rows * 14
+        bottom = time_y + time_rows * 14
+        if bottom > 312:
+            break  # Never paint a partial name/time group or intrude on the QR panel.
+        if i:
+            light_divider(draw, 644, 774, y - 2)
+        text_box(draw, bird.common_name, (644, y, 774, time_y), 12)
+        text_box(draw, label, (644, time_y, 774, bottom), 12)
+        y = bottom + 1
 
 
 def new_plate(day: BackyardDay) -> Image.Image:
@@ -43,7 +76,8 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         stamp = f"{field_date(local.date())} · {clock_time(local)} {local:%Z}"
         status = f"SAMPLE · {stamp}"
         if not day.sample_data:
-            label = "Last available · STALE" if day.stale else "Updated"
+            label = ("REPLAY" if day.historical_replay else
+                     "Last available · STALE" if day.stale else "Updated")
             status = f"{label} · {stamp}"
     text(status, (20, 86, 378, 104), 14)
     house = house_illustration((208, 104))
@@ -62,7 +96,7 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     for x, count, labels in [(600, sum(day.hourly), ("24h", "sounds")),
                               (664, day.species, ("species", "24h")),
                               (728, len(day.rare) if assessed else "—",
-                               ("rare", "here") if assessed else ("rarity", "unknown"))]:
+                               ("rare", "24h") if assessed else ("rarity", "unknown"))]:
         centered(str(count), x, x + 56, 12, 62, 46, "bold")
         for i, label in enumerate(labels):
             centered(label, x, x + 56, 62 + i * 20, 85 + i * 20, 18, "serif")
@@ -71,10 +105,17 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     draw.line((18, 106, 784, 106), fill=0)
 
 
-def draw_know_more(image: Image.Image, target: str) -> None:
-    """Identical reserved space on every plate; no resampling or ornament in quiet zone."""
+def draw_know_more(image: Image.Image, target: str, *, title: str = "Detection Details",
+                   frame: bool = True) -> None:
+    """Shared QR geometry; labels/frame adapt without touching the code or quiet zone."""
     qr = make_qr(target, available=124)
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((632, 328, 784, 478), radius=4, outline=0)
-    text_box(draw, "Know More", (644, 331, 774, 355), 21, "serif")
-    image.paste(qr, (708 - qr.width // 2, 353))
+    if frame:
+        draw.rounded_rectangle((632, 320, 784, 478), radius=4, outline=0)
+    size = 20
+    while font(size, "serif").getlength(title) > 140:
+        size -= 1
+    bounds = font(size, "serif").getbbox(title, anchor="lt")
+    left = round(708 - (bounds[0] + bounds[2]) / 2)
+    text_box(draw, title, (left, 326, 778, 350), size, "serif")
+    image.paste(qr, (708 - qr.width // 2, QR_TOP))

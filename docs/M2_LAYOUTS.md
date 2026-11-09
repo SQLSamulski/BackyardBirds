@@ -29,7 +29,32 @@ View each image at 100%, with no enlargement, before judging native readability.
 
 ![800 × 480 Activity](previews/activity.png)
 
-The top six species are ranked by supplied 24-hour sound-event counts, with scientific name as a stable tie breaker. All 24 columns remain in chronological order across midnight. Only selected hour ticks are labeled to keep them readable. The row's `N` is its full 24-hour total; all ten supplied species contribute to the header's 131 events. The chart explicitly says that six of ten species are shown.
+The top six species are ranked by supplied 24-hour sound-event counts, with scientific name as
+a stable tie breaker. M5 refinements now show 14 local clock hours (6 AM through 7 PM), plus a
+Morning column for midnight–6 AM and Night for 8 PM–midnight. Every record in the rolling
+24-hour window remains represented; Sum includes both summaries. Each hourly column has
+its own number and sun/moon guide icon.
+Date bands above those icons identify **Today** and **Yesterday**, so later clock hours
+cannot be mistaken for future detections. `*` marks the partial cutoff hour or a summary
+column covering multiple calendar dates; the range caption explains it. `Yest.` is used
+only when a lone narrow summary cannot fit the full word. A dash marks a clock hour absent
+from the actual window during a DST transition. Counts and the rolling 24-hour window are
+unchanged. Date coverage follows UTC instants, including minute offsets and DST, rather
+than guessing from hour numbers alone.
+Sun denotes 6 AM–6 PM as a visual convention, not computed sunrise/sunset. Bird names, totals
+and axis numbers all use native TRMNL12. Dividers separate names, sums and cells. The QR opens
+BirdNET-Go's main `/ui/dashboard` page. The chart explicitly says how many species are shown.
+
+The owner-requested history check on November 8, 2026 found 15,080 retained events, with 99.1%
+of the past 30 days' 4,182 events between 6 AM and 8 PM. The median last record on completed
+recorded days in that period was 6:27 PM. Overnight owl classifications justify retaining the
+Morning/Night summaries rather than dropping records. These describe retained observations, not proof
+of continuous detector uptime or independently confirmed bird presence; review seasonally.
+
+Live clock-hour counts use actual event timestamps, independent of refresh minutes. The
+original rolling UTC bins remain intact for normalization and header totals. At DST fall-back,
+both occurrences of a local hour are combined; spring-forward's missing hour has zero events.
+Whole-hour synthetic fixture bins are regrouped by their local start hour for offline previews.
 
 Blank, one-dot, two-dot, striped and solid cells represent **0, 1, 2, 3 and 4+ events per bin**. These are absolute count levels shared by every species, rather than per-row normalization or gray shades. The legend is part of the image. Missing per-species data is reported explicitly; it is not reconstructed from aggregate counts.
 

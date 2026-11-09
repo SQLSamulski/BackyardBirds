@@ -7,9 +7,10 @@ from dataclasses import replace
 from pathlib import Path
 
 from backyard_birds.birdnet_images import BirdNETImages
+from backyard_birds.config import DEFAULT_INK_STYLE
 from backyard_birds.fixture import load_fixture
 from backyard_birds.illustration_jobs import OpenRouterStudio
-from backyard_birds.illustrations import IllustrationCatalog
+from backyard_birds.illustrations import INK_STYLES, IllustrationCatalog
 from backyard_birds.renderer import save_png
 
 
@@ -43,6 +44,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     preview.add_argument("--candidate", required=True)
     preview.add_argument("--fixture", type=Path, required=True)
     preview.add_argument("--output", type=Path, required=True)
+    preview.add_argument("--ink-style", choices=INK_STYLES, default=DEFAULT_INK_STYLE)
     status = operations.add_parser("status", help="inspect local asset and candidate state")
     for command in (reference, birdnet, review, preview, status):
         command.add_argument("--scientific-name", required=True)
@@ -85,7 +87,7 @@ def run(args: argparse.Namespace) -> None:
         day = load_fixture(args.fixture)
         if day.featured.scientific_name != args.scientific_name:
             raise ValueError("Review fixture must feature the candidate's scientific name")
-        save_png(replace(day, artwork_dir=None), args.output)
+        save_png(replace(day, artwork_dir=None, artwork_ink_style=args.ink_style), args.output)
         with Image.open(args.output) as source:
             image = source.copy()
         # The owner requested no embedded review label. Status remains in the catalog
@@ -93,7 +95,8 @@ def run(args: argparse.Namespace) -> None:
         from PIL import ImageDraw
 
         ImageDraw.Draw(image).rectangle((27, 125, 415, 473), fill=1)
-        image.paste(derivative((path / "generated.original").read_bytes(), size=HERO_ART_SIZE),
+        image.paste(derivative((path / "generated.original").read_bytes(), size=HERO_ART_SIZE,
+                               ink_style=args.ink_style),
                     (28, 126))
         image.save(args.output, format="PNG")
         print("Unapproved review artifact saved; no approved asset was changed.")

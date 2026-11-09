@@ -45,8 +45,9 @@ an E1004 QR is not required by this art-only design.
 ### Current review state
 
 M1 through M4 are merged. M5 illustration studio and the expanded latest-bird Backyard are ready
-for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout, requesting
-only a smaller last-heard time, which was applied. Other generated candidates remain unapproved
+for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout and
+the full-body Sunburst White-throated Sparrow. Latest bird heard now uses the larger subject
+fit and defaults to Floyd–Steinberg. Other generated candidates remain unapproved
 until separately reviewed. Physical-display acceptance remains necessary; M5.5/M6/M7 multi-device requirements are planned only and have not been implemented. M6 has not started.
 
 ### Screen-specific QR destinations (owner request)
@@ -58,13 +59,17 @@ These destinations apply to the OG/E1003 dashboards, not the E1004 art plate.
   a companion page can also link to that bird's backyard recording where available. Resolve by
   scientific name and test that the audio belongs to the displayed bird. Do not upload home audio
   to external providers. Include attribution/licensing and a useful unavailable-audio state.
-- **Activity:** BirdNET-Go's activity page.
+- **Activity:** BirdNET-Go's main `/ui/dashboard` page with its activity chart.
 - **Field Guide:** BirdNET-Go details for the study bird, with the dashboard as an empty-state fallback.
 
 Implement and verify this split in M6A alongside the TRMNL physical QR checks, then verify on other devices in M6B. The existing M4 routes
 remain in place during M5; artwork generation does not change QR destinations.
 
 ### Current action
+
+Include the owner's shared pixel-font refinement in M5: retain field-guide serif headings,
+use native-size TRMNL body/metadata fonts on all three pages, and review Latest bird heard
+first before further layout work. This does not start M6 publishing.
 
 Complete the bounded M5 implementation and the owner's Northern Flicker artwork review, then implement M5.5 native multi-display rendering. Keep the spare OG functional without Seeed hardware. Do not
 promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in

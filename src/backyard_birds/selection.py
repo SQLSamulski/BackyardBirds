@@ -108,6 +108,15 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
             continuous = False
     if reset_baseline:
         continuous = True
+    # Field Guide frequency covers the complete retained record, independently of
+    # today's confirmation/feature eligibility. One qualifying record is sufficient
+    # to describe recorded frequency, not to claim a confirmed individual/discovery.
+    qualified_records = [r for r in records if r.confidence >= policy.confidence]
+    recorded_dates = {r.timestamp.astimezone(zone).date() for r in qualified_records}
+    historical_assessed = bool(
+        continuous and qualified_records
+        and qualified_records[0].timestamp <= now - timedelta(days=policy.rarity_days)
+        and len(recorded_dates) >= policy.minimum_active_days)
     next_id = max(known.values(), default=0) + 1
     entries = []
     start = now - timedelta(hours=24)
@@ -126,6 +135,13 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
         entry = {"scientific_name": name, "common_name": last.common_name,
                  "catalog_id": f"{known[name]:03d}", "first": first.timestamp.isoformat(),
                  "last": last.timestamp.isoformat(), "events": len(rows), "latest_id": last.id}
+        species_recorded_dates = {r.timestamp.astimezone(zone).date() for r in rows
+                                  if r.confidence >= policy.confidence}
+        entry["historical_uncommon"] = (
+            bool(species_recorded_dates)
+            and len(species_recorded_dates) / len(recorded_dates) <= policy.uncommon_fraction
+            if historical_assessed else None)
+        entry["recorded_days"] = len(species_recorded_dates)
         entries.append(entry)
         if name in candidates:
             candidate = candidates[name]
@@ -192,6 +208,8 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
                 "uncommon": uncommon, "rarity_assessed": assessed, "catalog": entries,
                 "history_start": records[0].timestamp.isoformat() if records else None,
                 "active_dates": len(active_dates), "rarity_days": policy.rarity_days}
+    decision["historical_rarity_assessed"] = historical_assessed
+    decision["historical_active_dates"] = len(recorded_dates)
     return {"schema": 1, "source": history.source, "as_of": now.isoformat(),
             "baseline": baseline, "continuous": continuous, "timezone": timezone,
             "policy": asdict(policy), "known": known, "candidates": candidates,

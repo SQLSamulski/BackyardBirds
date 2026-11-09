@@ -11,12 +11,14 @@ from zoneinfo import ZoneInfoNotFoundError
 
 from backyard_birds.birdnet import BirdNETClient
 from backyard_birds.cache import SnapshotCache
-from backyard_birds.config import SCREEN_NAMES
+from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
 from backyard_birds.fixture import load_fixture
 from backyard_birds.illustration_cli import add_commands
 from backyard_birds.illustration_cli import run as run_illustration
 from backyard_birds.illustration_jobs import StudioError
+from backyard_birds.illustrations import INK_STYLES, IllustrationCatalog
 from backyard_birds.live import to_day
+from backyard_birds.missing_art import ensure_engraving
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
 from backyard_birds.sync import is_stale, sync
@@ -46,6 +48,14 @@ def main() -> None:
                          help="JSON object overriding conservative selection defaults")
     acquire.add_argument("--reset-selection-baseline", action="store_true",
                          help="seed a fresh baseline while preserving known-species IDs")
+    acquire.add_argument("--generate-missing-art", action="store_true",
+                         help="opt in to bounded text-only generation and immediate cached display")
+    acquire.add_argument("--illustration-job", type=Path, help="model and explicit budget template")
+    acquire.add_argument("--api-key-file", type=Path)
+    acquire.add_argument("--budget-ledger", type=Path)
+    for screen_command in (render, acquire):
+        screen_command.add_argument("--ink-style", choices=INK_STYLES, default=DEFAULT_INK_STYLE,
+                                    help="illustration conversion only; text/QR remain crisp")
     approve = commands.add_parser("approve-discovery", help="approve a confirmed local candidate")
     approve.add_argument("scientific_name")
     status = commands.add_parser("selection-status", help="inspect local discovery candidates")
@@ -80,10 +90,24 @@ def main() -> None:
             settings = (json.loads(args.selection_policy.read_text(encoding="utf-8"))
                         if args.selection_policy else {})
             policy = SelectionPolicy(**settings)
+            prepare_artwork = None
+            if args.generate_missing_art:
+                if args.illustration_job is None:
+                    raise ValueError("Missing-art generation requires an illustration job template")
+                job = json.loads(args.illustration_job.read_text(encoding="utf-8"))
+                key = (args.api_key_file.read_text(encoding="utf-8").strip()
+                       if args.api_key_file else None)
+                catalog = IllustrationCatalog(args.data_dir / "illustrations")
+
+                def prepare_artwork(name: str) -> str:
+                    return ensure_engraving(name, catalog, job, key=key,
+                                            ledger_path=args.budget_ledger)
+
             fresh = sync(BirdNETClient(args.base_url, args.public_url, timezone=args.timezone,
                                       timeout=args.timeout, page_size=args.page_size),
                          SnapshotCache(args.data_dir), args.output_dir, policy=policy,
-                         reset_baseline=args.reset_selection_baseline)
+                         reset_baseline=args.reset_selection_baseline,
+                         prepare_artwork=prepare_artwork, ink_style=args.ink_style)
             print(f"Rendered three 800x480 mode-1 PNGs ({'fresh' if fresh else 'STALE CACHE'})")
         else:
             if args.fixture:
@@ -99,7 +123,8 @@ def main() -> None:
                              clock=datetime.now(UTC))
             artwork_dir = args.artwork_dir or (
                 args.data_dir / "illustrations" if args.data_dir else None)
-            save_png(replace(day, artwork_dir=artwork_dir), args.output, args.screen)
+            save_png(replace(day, artwork_dir=artwork_dir, artwork_ink_style=args.ink_style),
+                     args.output, args.screen)
             print(f"Rendered 800x480 mode-1 PNG: {args.output}")
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ZoneInfoNotFoundError) as exc:
         if args.command == "render" and args.fixture:

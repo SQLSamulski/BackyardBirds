@@ -69,7 +69,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     day = replace(load_fixture(FIXTURE), recent=(), rare=(), hourly=(0,) * 24, species=0)
     labels = []
     import backyard_birds.renderer as renderer
-    monkeypatch.setattr(renderer, "bundled_illustration", lambda _: None)
+    monkeypatch.setattr(renderer, "bundled_illustration", lambda _, **kwargs: None)
 
     original = renderer.text_box
 
@@ -80,7 +80,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     monkeypatch.setattr(renderer, "text_box", capture)
     monkeypatch.setattr("backyard_birds.components.text_box", capture)
     image = render_backyard(day)
-    assert "Illustration pending" in labels
+    assert "Illustration pending" not in labels
     assert "No recent detections" in labels
     assert "Latest bird heard" in labels
     assert "HOUSE STUDY" not in labels
@@ -153,7 +153,19 @@ def test_text_stays_inside_box(text):
     assert ink is not None
     assert ink[0] >= box[0] and ink[1] >= box[1]
     assert ink[2] <= box[2] and ink[3] <= box[3]
-    assert all(font(14).getlength(line) <= 244 for line in lines(text, font(14), 244))
+    assert all(font(14, "serif").getlength(line) <= 244 for line in displayed)
+    assert all(word in text.split() for line in lines(text, font(14), 244)
+               for word in line.split())
+
+
+@pytest.mark.parametrize("name", ["White-throated Sparrow", "Yellow-bellied Sapsucker",
+                                "Red-bellied Woodpecker", "Corvus brachyrhynchos"])
+def test_species_names_shrink_before_splitting_words(name):
+    image = Image.new("L", (800, 480), 255)
+    displayed = text_box(ImageDraw.Draw(image), name, (440, 157, 604, 221), 29, "serif")
+    assert " ".join(displayed) == name
+    assert all(word in name.split() for line in displayed for word in line.split())
+    assert image.point(lambda p: 255-p).getbbox()[2] <= 604
 
 
 def test_long_species_screen_keeps_qr_and_margins():

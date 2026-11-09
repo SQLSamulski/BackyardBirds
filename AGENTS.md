@@ -10,7 +10,7 @@ You are implementing a reliable, maintainable Python application that produces a
 - E1004 uses original, scientifically accurate art inspired by the aesthetic/composition of John James Audubon's *Birds of America*, never the original plates or traced/recolored copies. Rotate unique species from the rolling last 24 hours, prioritize historically Rare species within that window, and use 20-minute rotation by default or 15 minutes configured. Caption text is deterministic and artwork remains separately cached/reviewed; do not generate art on every rotation.
 - Draw text, charts, QR codes, and layout **deterministically in Python**, not in an image model.
 - A species illustration is separate from the dashboard and keyed by **scientific name**.
-- Dashboard artwork defaults to locally cached, approved illustrations; otherwise a licensed BirdNET-Go photograph (processed for 1-bit) or clearly labeled placeholder. E1004 uses its separate scientific art masters and a dated last-good plate when its eligible art queue is unavailable.
+- Dashboard artwork defaults to locally cached, approved illustrations. The owner's explicitly enabled `sync --generate-missing-art` path may instead generate, cache and immediately display a full-body text-only engraving without claiming scientific approval; rejected generated artwork must not be shown. When no usable art exists, use a readable text-only composition rather than a generic substitute bird or “Illustration pending.” E1004 uses its separate scientific art masters and a dated last-good plate when its eligible art queue is unavailable.
 - Store cached original and derivative images, generation metadata, approval status, and state on a persistent Unraid volume.
 - BirdNET-Go **read-only API** is the historical source of truth. Existing MQTT/HA discovery is optional for near-real-time event cues only.
 - A BirdNET detection is a model-classified **sound event**, not a distinct bird count or sighting.
@@ -36,7 +36,10 @@ You are implementing a reliable, maintainable Python application that produces a
 - NEVER commit `.env`, API tokens, MQTT passwords, private webhook URLs, phone-specific personal URLs, raw recordings, or real production detection dumps.
 - Never upload user data or source photos to AI providers without an explicitly enabled generation job; validate licensing and retain attribution.
 - OpenRouter is a **one-time, opt-in asset generation pipeline**, not a dependency for display refresh. Set per-attempt and total cost/retry caps.
-- Never auto-publish generated scientific art before human review; image models can invent identifying plumage/anatomy.
+- Preserve human review separately from generated display. The owner's November 8 request permits
+  immediate display through `sync --generate-missing-art` with explicit budget/model configuration.
+  Such artwork remains generated/unreviewed in metadata; never mark it human-approved automatically.
+  Ordinary offline render commands do not generate images or spend funds.
 - Images in `assets/reference/` are conceptual mockups, not accepted factual data or functioning QR codes.
 
 ## Git workflow
@@ -53,6 +56,41 @@ You are implementing a reliable, maintainable Python application that produces a
 3. Screen output: OG exactly 800 × 480 mode `1`; M5.5+ also checks native E1003 dashboards and the E1004 1200 × 1600 portrait art plate's palette, caption and scientific accuracy. Decode dashboard QR codes; visually inspect every supported layout/profile at native size. E1004's art-only layout does not require a QR.
 4. Tests must cover at least normal, empty/error, and an edge case relevant to the change.
 5. PR summary with files changed, how to reproduce, screenshot/preview if visual, and remaining risks.
+6. Every PR handoff must show freshly rendered results for **all three screens** (Backyard,
+   Activity and Field Guide), even when the change focuses on one page. Include all three
+   previews in the PR description and the user-facing handoff. Fetch current BirdNET-Go
+   data and rerender all three pages for each PR handoff; never reuse an earlier PNG or
+   present stale cached data as the review result. If live acquisition fails, report that
+   failure and label any optional fixture preview explicitly. Offline tests may use fixtures.
+   For artwork comparisons, identify the selected catalog
+   image and conversion profile; never silently substitute an older cached illustration
+   for a newer comparison candidate or imply that an unselected candidate is active.
+
+## Selected illustration style
+
+The owner selected GPT Image 2.6 Sunburst as the engraving model. Reuse accepted Sunburst
+originals; do not silently fall back to older Sparrow artwork or another generation model.
+The accepted White-throated Sparrow is bundled with its original, native derivative and
+provenance. New paid jobs still require explicit budget authorization and the shared ledger;
+choosing a model does not increase the existing budget.
+Floyd–Steinberg is the default for render, sync and illustration preview. Hero engravings
+trim surrounding white paper and fit the complete animal inside 386×340 with an 8px margin.
+Do not silently revert to threshold or shrink the bird by fitting the full blank square.
+
+## Live preview workflow (owner authorization, November 9)
+
+The owner raised the existing shared Sunburst studio cap to **$5**, with **$0.25 per attempt**,
+one attempt per missing-species/model/prompt signature and no paid retries. For live previews,
+always ensure missing engravings before rendering: use `sync --generate-missing-art` with the
+locally enabled Sunburst job, API-key file and **the existing shared budget ledger**. A plain
+sync that silently shows text-only content for a missing species does not fulfill this request.
+Reuse already generated assets without another charge; generated display remains separate from
+human approval. Never reset the ledger or exceed this cap. Report generation/budget failures.
+
+This workspace has an ignored helper `../refresh_live.py` and enabled job
+`../live-sunburst-job.json` (relative to this checkout), using `../pr10-live-data` as the canonical
+cache and `../m5-data/illustrations/spend.sqlite3` as the shared ledger. The helper checks fresh
+data and artwork preparation status so missing-art failure cannot be mistaken for success.
 
 ## First assigned task
 

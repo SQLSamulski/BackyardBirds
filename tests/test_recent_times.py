@@ -28,9 +28,10 @@ def test_recent_rows_drop_date_and_zone_without_changing_observation_labels(monk
 
     day = load_fixture(Path(__file__).parents[1] / "fixtures/sample_collection.json")
     day = replace(day, sample_data=False,
-                  recent=(replace(day.recent[0], detail="Nov 8, 5:22 PM EST"),))
+                  recent=(replace(day.recent[0], detail="Nov 8, 5:22 PM EST"),
+                          replace(day.recent[1], detail="Nov 8, 4:50 PM EST")))
     labels = collect_text(monkeypatch)
     render(day)
-    assert "5:22 PM" in labels
+    assert "4:50 PM" in labels
     if render is render_backyard:
-        assert "Nov 8, 5:22 PM EST" in labels  # Main Last heard stays explicit.
+        assert "Nov 8, 5:22 PM" in labels  # Main Last heard retains date, without zone.

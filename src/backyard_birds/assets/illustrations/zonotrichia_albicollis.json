@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "species_key": "zonotrichia_albicollis",
+  "scientific_name": "Zonotrichia albicollis",
+  "status": "approved",
+  "candidate_id": "bf874bf309b1494a8ae72cb81079b0ab",
+  "display_sha256": "4a95d60c67e3bd58a9850306be9078ba0ea4679eff448433b0e661fb4066c3c2",
+  "native_size": [
+    386,
+    340
+  ],
+  "ink_style": "threshold",
+  "original_file": "zonotrichia_albicollis.original.png",
+  "original_sha256": "a2b8ed4913607dcb71ed74220784edafefeb2b6c180bd3898f5cb79a798eed70",
+  "source": {
+    "kind": "text_prompt",
+    "scientific_name": "Zonotrichia albicollis",
+    "prompt_sha256": "b7b5b18b0023b317bef957370550008fb314da2f7a0aa3abe4eb9b6ce398a761"
+  },
+  "generation": {
+    "model": "openai/gpt-image-2.6-sunburst",
+    "provider": "openai",
+    "input_mode": "text",
+    "prompt": "Create a lineart black and white image of Zonotrichia albicollis in the style of a field guide engraving optimized for an e-ink display optimized for a 386 x 340. The engraving instructions: black ink, white background, readable contours, controlled feather hatching, and no labels. Show one whole bird in a full-body side or three-quarter view perched on a minimal branch. The entire animal must be visible: head, bill tip, body, both legs and feet, and every tail feather through its tip. Leave a clear white margin around the whole bird. No close-up portrait, headshot, bust, cropped body, cropped feet or cropped tail. Fit the whole animal inside the 386 x 340 composition; do not zoom in to fill it. Use fine directional feather-barb lines, separated hatching and restrained stippling for soft form shadows. Preserve small white gaps between feather groups and clear species field marks. Avoid large featureless black masses except naturally black markings. Make the bird large within the composition with modest white margins, keeping its complete silhouette visible. Preserve subtle grayscale antialiasing in the master; do not apply digital dithering, a halftone screen or paper texture. Native conversion is handled separately.",
+    "prompt_version": "owner-text-386x340-v3-feather-full-body",
+    "pricing_mode": "token_trial",
+    "allocated_usd": "0.25",
+    "reported_usd": 0.05398,
+    "budget_id": "owner-sunburst-sparrow-trial-2026-11-08",
+    "size": "1024x1024",
+    "quality": "high",
+    "usage": {
+      "prompt_tokens": 260,
+      "completion_tokens": 1756,
+      "total_tokens": 2016
+    },
+    "capabilities_checked_at": "2026-11-09T00:59:28.608294+00:00"
+  },
+  "review": {
+    "reviewer": "Owner chat approval",
+    "notes": "Owner selected the previously shown Sunburst full-body illustration for normal display and requested removal of older Sparrow candidates. Text-only AI engraving; no reference photograph or recording used.",
+    "field_marks": true,
+    "license_checked": true,
+    "native_preview": true,
+    "reviewed_at": "2026-11-09T02:42:49.195066+00:00"
+  },
+  "provenance": "Owner-accepted AI-generated text-only engraving; no source photo. Visual acceptance is not an independent scientific validation.",
+  "composition": "White-paper trim; proportionally fit complete engraving with an 8px native margin"
+}

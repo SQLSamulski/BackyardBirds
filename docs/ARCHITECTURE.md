@@ -53,7 +53,10 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
 5. Backyard displays the latest non-false-positive event (UTC timestamp, then event ID). M4's
    history/rarity/discovery evaluation remains available separately; the owner's M5 request
    supersedes its earlier use as the portrait selector.
-6. Resolve artwork (approved scientific illustration > normalized photo > placeholder).
+6. Resolve cached approved/bundled or owner-enabled generated engraving. An explicitly enabled
+   missing-art sync may generate one budgeted full-body text engraving before rendering. A cached
+   licensed photo remains a legacy fallback; with no usable art, use a readable text-only panel.
+   Never display a generic bird or pending-art message. Generated display is not human approval.
 7. Generate 3 screens to temporary files; validate dimensions/mode, encoded QR, byte size, and status; atomically replace last-known-good images.
 8. Publish only validated images; expose health/freshness for troubleshooting.
 
@@ -76,6 +79,14 @@ cannot create overlapping refreshes, a generation loop or a failure on the dashb
 See [multi-display implementation and acceptance plan](MULTI_DISPLAY.md).
 
 ## TRMNL strategy
+
+The Activity plate groups the rolling window's actual event timestamps by local clock hour,
+separately from the original minute-anchored UTC bins used for normalization. Its 14 observation
+columns (6 AM–7 PM), Morning (midnight–6 AM) and Night (8 PM–midnight) summaries preserve
+all counts, including DST folds/gaps.
+Both occurrences of a repeated local hour combine in its clock-hour column. The QR opens the
+main BirdNET-Go dashboard. Synthetic hourly fixtures regroup their supplied bins by local start
+hour; no fractional-hour precision is invented from fixture aggregates.
 
 TRMNL OG = 800x480, black and white. We can use multiple private plugin screens in a playlist, **subject to actual account/firmware capabilities**. Avoid assuming one webhook rotates three independently unless verified. Keep a common QR component across all.
 
