@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from backyard_birds.config import DEFAULT_INK_STYLE
+
 
 @dataclass(frozen=True)
 class Bird:
@@ -60,7 +62,7 @@ class BackyardDay:
     catalog_history: bool = False
     history_status: str = ""
     artwork_dir: Path | None = None
-    artwork_ink_style: str = "threshold"
+    artwork_ink_style: str = DEFAULT_INK_STYLE
     clock_activity_species: tuple[ActivitySpecies, ...] | None = None
 
 

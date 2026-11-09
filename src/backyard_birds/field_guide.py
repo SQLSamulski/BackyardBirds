@@ -3,7 +3,7 @@
 from PIL import Image, ImageDraw
 
 from backyard_birds.accounts import STUDY_NOTES
-from backyard_birds.components import draw_know_more, new_plate
+from backyard_birds.components import draw_know_more, light_divider, new_plate
 from backyard_birds.fixture import BackyardDay, CatalogEntry
 from backyard_birds.presentation import field_date
 from backyard_birds.typography import text_box
@@ -48,9 +48,9 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
     if not entries:
         text("No species records available yet", (28, 256, 604, 302), 24, "serif")
     for i, entry in enumerate(entries):
-        y = 220 + i * 41
-        text(entry.bird.common_name, (28, y, 386, y + 25), 21, "serif")
-        text(entry.bird.scientific_name, (28, y + 23, 386, y + 43), 15, "italic")
+        y = 220 + i * 43
+        text(entry.bird.common_name, (28, y, 386, y + 23), 20, "serif")
+        text(entry.bird.scientific_name, (28, y + 21, 386, y + 39), 14, "italic")
         text(field_date(entry.recorded_since), (398, y + 4, 500, y + 25), 14)
         text(field_date(entry.last_recorded), (512, y + 4, 604, y + 25), 14)
     draw.line((28, 432, 604, 432), fill=0)
@@ -58,7 +58,7 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
     text("All species included; rarity is assessed separately.", (28, 456, 604, 474), 14)
 
     entry = featured_entry(day)
-    draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
+    draw.rounded_rectangle((632, 114, 784, 478), radius=4, outline=0)
     text("Species study", (644, 122, 774, 149), 21, "serif")
     if entry:
         text(entry.bird.common_name, (644, 154, 774, 202), 18, "serif")
@@ -68,5 +68,7 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
         text(note, (644, 242, 774, 313), 14)
     else:
         text("A new page awaits the next recorded bird.", (644, 167, 774, 292), 17, "serif")
-    draw_know_more(image, entry.qr_target if entry else day.qr_target)
+    light_divider(draw, 644, 774, 316)
+    draw_know_more(image, entry.qr_target if entry else day.qr_target,
+                   title="Learn More", frame=False)
     return image

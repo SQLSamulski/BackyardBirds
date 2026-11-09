@@ -149,5 +149,5 @@ def render_activity(day: BackyardDay) -> Image.Image:
     text(f"Showing {len(rows)} of {day.species} species", (28, 460, 408, 477), 12)
 
     draw_recent_birds(image, recent_species(day.recent))
-    draw_know_more(image, day.activity_qr)
+    draw_know_more(image, day.activity_qr, title="Go to Dashboard")
     return image

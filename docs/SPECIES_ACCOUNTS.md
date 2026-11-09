@@ -8,7 +8,17 @@ a lifetime-first conclusion. The five most recent additions by earliest availabl
 
 The wide register replaces the duplicate large bird portrait, and a compact **Species study**
 rotates daily among species with sourced notes, independently of the Backyard's bird when possible.
-Its QR opens that study bird's detection. The Backyard retains the large illustration and current
+The selection sorts recorded species that have `STUDY_NOTES`, excludes Backyard's latest
+species where possible, and uses the local date's ordinal modulo that eligible list's length.
+It is deterministic for a given date/catalog/latest bird, rather than random or rarity-based;
+changes to that eligible list may change the study within a day. If no eligible alternative
+exists, it falls back to `guide_feature` or the Backyard species. With no matching record,
+it shows the empty study state.
+
+The study and its `Learn More` QR now share one full-height panel. The QR opens that study
+bird's detection; the empty state keeps the dashboard fallback. Register rows have more
+space between the italic scientific name and the following common name.
+The Backyard retains the large illustration and current
 activity; Activity retains the hourly chart. The register never infers rarity from its date order.
 
 Screen clocks use AM/PM, including hourly axes, range captions, recent detections and update labels.

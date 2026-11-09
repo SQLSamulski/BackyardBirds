@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfoNotFoundError
 
 from backyard_birds.birdnet import BirdNETClient
 from backyard_birds.cache import SnapshotCache
-from backyard_birds.config import SCREEN_NAMES
+from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
 from backyard_birds.fixture import load_fixture
 from backyard_birds.illustration_cli import add_commands
 from backyard_birds.illustration_cli import run as run_illustration
@@ -54,7 +54,7 @@ def main() -> None:
     acquire.add_argument("--api-key-file", type=Path)
     acquire.add_argument("--budget-ledger", type=Path)
     for screen_command in (render, acquire):
-        screen_command.add_argument("--ink-style", choices=INK_STYLES, default="threshold",
+        screen_command.add_argument("--ink-style", choices=INK_STYLES, default=DEFAULT_INK_STYLE,
                                     help="illustration conversion only; text/QR remain crisp")
     approve = commands.add_parser("approve-discovery", help="approve a confirmed local candidate")
     approve.add_argument("scientific_name")

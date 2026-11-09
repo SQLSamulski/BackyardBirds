@@ -1,7 +1,8 @@
 # Feather detail and 1-bit illustration conversion
 
-Both **threshold** and **floyd-steinberg** are supported. Threshold remains the default and retains
-the existing 190 cutoff and preview pixels. Floyd–Steinberg resizes the original grayscale master
+Both **threshold** and **floyd-steinberg** are supported. Floyd–Steinberg is now the dashboard
+default, including render, sync and explicit illustration preview. Threshold remains an explicit
+comparison option using the existing 190 cutoff. Floyd–Steinberg resizes the original grayscale master
 first, clears near-white paper noise (>=245), then performs error diffusion. It does not dither
 already-reduced 1-bit thumbnails. Text, header art, chart cells and QR pixels remain unchanged.
 An already-binary bundled plate cannot recover grayscale detail. The accepted Sunburst Sparrow
@@ -16,6 +17,11 @@ python -m backyard_birds render --data-dir data --base-url http://birdnet-host:8
 status file records the chosen profile, including stale-cache rendering. Switching conversion
 does not regenerate artwork, alter approval/pointers, or spend funds. Native plates remain
 386×340 within 800×480 mode-1 screens, fitted without cropping.
+
+The hero engraving fit trims the surrounding white paper before proportional scaling, retaining
+all marks below the same 245 paper cutoff and an 8px native white margin. This uses more of the
+386×340 slot without clipping the bird's body, bill, feet or tail, or changing the cached master.
+It applies only to hero engravings, not reference photographs or legacy small catalog derivatives.
 
 Prompt version 3 adds fine directional feather-barb lines, open hatching and restrained stippling,
 preserving white gaps and identifying field marks. It still requires the complete animal and

@@ -64,7 +64,16 @@ def derivative(value: bytes, *, photo: bool = False,
                size: tuple[int, int] = ART_SIZE, ink_style: str = "threshold") -> Image.Image:
     if ink_style not in INK_STYLES:
         raise ValueError("Unknown illustration ink style")
-    fitted = ImageOps.contain(decode_image(value), size, Image.Resampling.LANCZOS).convert("L")
+    source = decode_image(value)
+    fitted_size = size
+    if size == HERO_ART_SIZE and not photo:
+        # Fit the whole engraved subject, not the blank square around it. Retain every
+        # mark darker than the paper-noise cutoff, with an 8px native white margin.
+        bounds = source.convert("L").point(lambda p: 255 if p < 245 else 0).getbbox()
+        if bounds:
+            source = source.crop(bounds)
+            fitted_size = (size[0] - 16, size[1] - 16)
+    fitted = ImageOps.contain(source, fitted_size, Image.Resampling.LANCZOS).convert("L")
     fitted = ImageOps.autocontrast(fitted)
     if photo or ink_style == "floyd-steinberg":
         # Preserve white paper: near-white resampling noise should not diffuse into stray dots.

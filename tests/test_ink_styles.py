@@ -42,7 +42,7 @@ def test_style_changes_only_art_pixels_and_preserves_qr(tmp_path):
     store.review(NAME, identifier, approve=True, reviewer="Test", notes="Synthetic only",
                  field_marks=True, license_checked=True, native_preview=True)
     day = replace(load_fixture(Path(__file__).parents[1] / "fixtures/sample_day.json"),
-                  artwork_dir=store.root)
+                  artwork_dir=store.root, artwork_ink_style="threshold")
     threshold = render_backyard(day)
     diffusion = render_backyard(replace(day, artwork_ink_style="floyd-steinberg"))
     bounds = ImageChops.difference(threshold.convert("L"), diffusion.convert("L")).getbbox()

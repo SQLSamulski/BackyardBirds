@@ -4,7 +4,7 @@
   "scientific_name": "Zonotrichia albicollis",
   "status": "approved",
   "candidate_id": "bf874bf309b1494a8ae72cb81079b0ab",
-  "display_sha256": "d87535736c809ad11e5162edb5b569f4ffed0bf60dff80c9df7690a8145e0165",
+  "display_sha256": "4a95d60c67e3bd58a9850306be9078ba0ea4679eff448433b0e661fb4066c3c2",
   "native_size": [
     386,
     340
@@ -44,5 +44,6 @@
     "native_preview": true,
     "reviewed_at": "2026-11-09T02:42:49.195066+00:00"
   },
-  "provenance": "Owner-accepted AI-generated text-only engraving; no source photo. Visual acceptance is not an independent scientific validation."
+  "provenance": "Owner-accepted AI-generated text-only engraving; no source photo. Visual acceptance is not an independent scientific validation.",
+  "composition": "White-paper trim; proportionally fit complete engraving with an 8px native margin"
 }

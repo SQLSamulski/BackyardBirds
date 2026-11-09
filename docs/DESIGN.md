@@ -68,10 +68,18 @@ readability is still an acceptance gate; inspect the Latest bird heard preview f
   Keep the calendar date, AM/PM update time and timezone together below the subtitle;
   explicitly mark stale/sample data.
   Summary species count covers the rolling 24 hours, not the calendar day.
-- QR labeled `Detection Details`, centered above the code with a clear gap. M6 adds the owner's destination split: Backyard opens a
+- Contextual QR label centered above the code with a clear gap. M6 adds the owner's destination split: Backyard opens a
   species-specific learn-and-listen page; Activity and Field Guide open contextual BirdNET-Go
   pages. Validate species/audio identity, unavailable-audio copy and phone playback.
 - Clear `last updated` / `data unavailable` status and stale display indicator.
+
+The latest M5 labels are `Detection Details` on Backyard, `Go to Dashboard` on Activity,
+and `Learn More` inside the full-height Species study panel on Field Guide. All retain
+the same QR dimensions and quiet zone; label changes do not alter destinations. Recently
+heard groups have sparse one-pixel dotted dividers, preserving native 1-bit output. Register
+rows use a 43px pitch, 20px common names and 14px italic scientific names for a clearer gap
+before the next species. Backyard engravings default to Floyd–Steinberg and fit their full
+subject more closely within 386×340, trimming only surrounding white paper with an 8px margin.
 
 ## Source artwork
 

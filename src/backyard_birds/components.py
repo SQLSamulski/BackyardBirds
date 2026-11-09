@@ -15,6 +15,12 @@ from backyard_birds.typography import font, lines, text_box
 QR_TOP = 354
 
 
+def light_divider(draw: ImageDraw.ImageDraw, left: int, right: int, y: int) -> None:
+    """Sparse one-pixel ink rule: visually light while staying genuinely 1-bit."""
+    for x in range(left, right + 1, 3):
+        draw.point((x, y), fill=0)
+
+
 def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
                       empty: str = "No recent detections") -> None:
     """Up to five complete 12px name/time groups, packed by actual wrapped height."""
@@ -24,7 +30,7 @@ def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
     if not birds:
         text_box(draw, empty, (644, 166, 774, 236), 12)
     y = 151
-    for bird in birds[:MAX_RECENT_SPECIES]:
+    for i, bird in enumerate(birds[:MAX_RECENT_SPECIES]):
         name_rows = min(2, max(1, len(lines(bird.common_name, font(12), 130))))
         label = observation_label(bird)
         time_rows = min(2, max(1, len(lines(label, font(12), 130))))
@@ -32,6 +38,8 @@ def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
         bottom = time_y + time_rows * 14
         if bottom > 312:
             break  # Never paint a partial name/time group or intrude on the QR panel.
+        if i:
+            light_divider(draw, 644, 774, y - 2)
         text_box(draw, bird.common_name, (644, y, 774, time_y), 12)
         text_box(draw, label, (644, time_y, 774, bottom), 12)
         y = bottom + 1
@@ -96,12 +104,13 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     draw.line((18, 106, 784, 106), fill=0)
 
 
-def draw_know_more(image: Image.Image, target: str) -> None:
-    """Identical reserved space on every plate; no resampling or ornament in quiet zone."""
+def draw_know_more(image: Image.Image, target: str, *, title: str = "Detection Details",
+                   frame: bool = True) -> None:
+    """Shared QR geometry; labels/frame adapt without touching the code or quiet zone."""
     qr = make_qr(target, available=124)
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((632, 320, 784, 478), radius=4, outline=0)
-    title = "Detection Details"
+    if frame:
+        draw.rounded_rectangle((632, 320, 784, 478), radius=4, outline=0)
     size = 20
     while font(size, "serif").getlength(title) > 140:
         size -= 1

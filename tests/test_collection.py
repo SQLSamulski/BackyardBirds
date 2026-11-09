@@ -106,7 +106,9 @@ def test_sample_text_fits_and_stays_inside_declared_regions(monkeypatch, screen)
     labels = collect_text(monkeypatch)
     SCREENS[screen](load_fixture(FIXTURE))
     assert all("…" not in line for lines in labels.values() for line in lines)
-    assert "Detection Details" in labels and "HOUSE STUDY" not in labels
+    qr_label = {"backyard": "Detection Details", "activity": "Go to Dashboard",
+                "field_guide": "Learn More"}[screen]
+    assert qr_label in labels and "HOUSE STUDY" not in labels
     assert any(text.startswith("SAMPLE") for text in labels)
 
 

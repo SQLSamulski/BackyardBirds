@@ -96,8 +96,8 @@ text-job example selects Sunburst but leaves new-generation authorization disabl
 paid jobs require an approved allocation in the existing shared ledger. PR handoffs freshly
 fetch BirdNET data and render all three pages rather than reuse stale review images.
 
-Illustration conversion supports `--ink-style threshold` (the existing default) and
-`--ink-style floyd-steinberg` for grayscale detail. Both render from full originals when present;
+Illustration conversion defaults to `--ink-style floyd-steinberg` for finer grayscale detail;
+`--ink-style threshold` remains available for comparison. Both render from full originals when present;
 text and QR pixels remain crisp. See [ink and model quality](docs/INK_AND_MODEL_QUALITY.md) for
 native comparisons and the separately authorized, one-attempt Sunburst experiment.
 

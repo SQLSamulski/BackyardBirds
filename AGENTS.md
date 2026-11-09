@@ -73,6 +73,9 @@ originals; do not silently fall back to older Sparrow artwork or another generat
 The accepted White-throated Sparrow is bundled with its original, native derivative and
 provenance. New paid jobs still require explicit budget authorization and the shared ledger;
 choosing a model does not increase the existing budget.
+Floyd–Steinberg is the default for render, sync and illustration preview. Hero engravings
+trim surrounding white paper and fit the complete animal inside 386×340 with an 8px margin.
+Do not silently revert to threshold or shrink the bird by fitting the full blank square.
 
 ## First assigned task
 

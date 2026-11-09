@@ -17,8 +17,9 @@ Rule: each milestone should be a small reviewable PR; split further if necessary
 ### Current review state
 
 M1 through M4 are merged. M5 illustration studio and the expanded latest-bird Backyard are ready
-for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout, requesting
-only a smaller last-heard time, which was applied. Other generated candidates remain unapproved
+for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout and
+the full-body Sunburst White-throated Sparrow. Latest bird heard now uses the larger subject
+fit and defaults to Floyd–Steinberg. Other generated candidates remain unapproved
 until separately reviewed. Physical-display acceptance remains necessary; M6 has not started.
 
 ### Screen-specific QR destinations (owner request)
