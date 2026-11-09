@@ -22,6 +22,9 @@ A personal scientific natural-history field guide on a white page: black ink eng
 
 ## Three screens
 
+The three dashboard layouts below apply to the default TRMNL OG and its planned high-resolution
+E1003 counterpart. The E1004 has a separate portrait art composition, described below.
+
 **Backyard:** the latest bird heard, with a dominant engraving/photo, common/scientific names,
 last-heard time, concise field notes, recently heard and QR. The owner removed its activity chart
 in M5 to enlarge the art. The portrait uses the most recent non-false-positive event by UTC
@@ -90,6 +93,29 @@ Register
 rows use a 43px pitch, 20px common names and 14px italic scientific names for a clearer gap
 before the next species. Backyard engravings default to Floyd–Steinberg and fit their full
 subject more closely within 386×340, trimming only surrounding white paper with an 8px margin.
+
+## Planned E1004 portrait art plate
+
+E1004 is an art piece, not a resized dashboard: **1200 × 1600 portrait**, using its six-color
+palette. A dominant original natural-history illustration sits on a clean, generously spaced
+page with a reserved lower caption band. Ground the composition in John James Audubon's
+*Birds of America*: lifelike poses, fine linework, considered color and appropriate botanical
+or habitat elements. Do not use, trace, crop, recolor or reproduce original plates. Accuracy of
+anatomy, proportions, field marks, plumage and behavior takes priority over decorative drama;
+use validated current species names rather than historical labels copied from the reference.
+
+Use one species per plate. A reviewed composition may show representative individuals of that
+species, but acoustic records do not establish the actual birds' sex, age, family or behavior.
+Full bodies and identifying features must remain readable after native six-color conversion.
+Keep a separately reviewed high-resolution art master; do not merely colorize/enlarge the OG PNG.
+
+The bottom caption contains the common name, italic scientific name, a concise sourced account
+and an actual local observation date/time in AM/PM; a subtle **Rare** star may highlight local
+historical rarity. Any counts are sound events, not individual birds. Typeset this information
+in Python, separate from the image. Omit dashboard statistics, charts, recent lists, house rail
+and required navigation QR. Rotate eligible unique species from the rolling last 24 hours at
+20-minute intervals by default (15 configurable), prioritizing rare observations within that
+window. See [multi-display plan](MULTI_DISPLAY.md) for queue, fallback and acceptance requirements.
 
 ## Source artwork
 
