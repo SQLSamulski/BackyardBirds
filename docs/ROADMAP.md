@@ -8,13 +8,39 @@
 | M3 Read-only BirdNET-Go | Version 20261031 API validation, adapter, normalization, cache | Compare 24h totals and recent detections against app |
 | M4 Selection engine | Recent/rare/first-ever, confidence thresholds, daylight saving handling | Edge-case tests for false discoveries and stale data |
 | M5 Illustration studio | BirdNET-Go reference images → opt-in OpenRouter line art; licensing, manual review, catalog; larger latest-bird Backyard portrait | One owner-approved Northern Flicker illustration, fallback and latest-event identity |
-| M5.5 Multi-display offline rendering | Preserve OG 800x480 1-bit, add native E1003 1872x1404 16-gray and E1004 1600x1200 six-color profiles; reviewed color art optional, not automatic | All three layouts render in all three profiles; native PNG/mode/palette, decoded QR, visual readability and regression tests; no device required |
+| M5.5 Dashboard profiles + portrait bird art | Preserve default OG 800x480 1-bit dashboard; add E1003 1872x1404 16-gray versions of the same three dashboard screens; E1004 becomes a separate 1200x1600 portrait, six-color natural-history art plate with bottom bird information | Three dashboard layouts on OG and E1003, plus the E1004 art plate; native format/palette, dashboard QR, scientific review, rare-priority rolling-24h unique-species queue and simulated 15/20-minute rotation; no device required |
 | M6A TRMNL OG + learn/listen QR (Christmas minimum) | Verify OG publishing, private-plugin/playlist behavior and refresh; Backyard QR learns/listens to featured bird, other QR targets stay contextual | Working OG hardware, species/audio correct, phone QR opens, last-good fallback; independent of Seeed availability |
-| M6B Seeed transport adapters (optional hardware) | E1003 and E1004 firmware/ESPHome delivery trials, color/gray pipeline checks, per-device playlist/refresh and failure isolation | On-device image/color/QR/readability/latency tests; missing Seeed hardware does not delay OG |
-| M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health screen, independent publish/last-good/backup | Configure and monitor one, two or all three displays; fault-isolated recovery; reboot/security/rollback tests |
+| M6B Seeed transport adapters (optional hardware) | E1003 high-resolution dashboard delivery and E1004 portrait art delivery; verify orientation, six-color fidelity, independent refresh and failure isolation | On-device dashboard QR/readability and art/caption accuracy; E1004 15/20-minute rotation and busy-refresh checks; missing Seeed hardware does not delay OG |
+| M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health; separate dashboard playlists and rare-priority portrait art rotation | Configure one, two or all three displays, including E1004 rolling-24h species queue and 15/20-minute cadence; fault-isolated publish/last-good/backup and reboot/security/rollback tests |
 | M8 Christmas finish | Print/mount enclosure or fridge bracket only for devices available; power, kitchen and office readability | Stable, delightful family-ready gift even when only the spare OG is available |
 
 Rule: each milestone should be a small reviewable PR; split further if necessary. No skipping directly to Unraid deployment. See [multi-display design and Docker admin UI requirements](MULTI_DISPLAY.md). The existing TRMNL OG is a non-negotiable fallback; the E1003/E1004 must be optional, independently configurable additions.
+
+### Device roles and E1004 art direction (owner update, November 9)
+
+- **TRMNL OG:** the default dashboard, retaining Backyard / Latest bird heard, Activity and
+  Field Guide. It remains the guaranteed Christmas fallback.
+- **E1003:** a native high-resolution grayscale version of those same three dashboard screens.
+- **E1004:** a slow-refresh **portrait art piece**, not a dashboard. Use new scientifically
+  accurate illustrations with the natural-history aesthetic and composition of John James
+  Audubon's *Birds of America* as direction. Do not use, trace, crop, recolor or reproduce the
+  original plates; anatomy, field marks, current taxonomy and plausible behavior take priority
+  over historical styling. Typeset the common/scientific names and concise sourced bird
+  information in a lower caption band, separately from the artwork.
+
+Rotate E1004 plates through **unique species detected in the rolling last 24 hours**. This is
+the day's eligible acoustic record, not every repeated clip, individual birds or the entire
+historical catalog. Prioritize eligible species marked **Rare** by our historical backyard
+classification; an older rarity outside the 24-hour window is not eligible. Target one plate
+every **20 minutes by default**, with **15 minutes** configurable. Reuse cached profile-specific
+masters; rotation itself does not generate new art. Skip identical refreshes for a one-species
+queue, and stop rotation on empty/stale data while retaining a truthfully dated last-good plate.
+M5.5 tests selection/cadence offline; actual portrait mapping, refresh timing and delivery are M6B.
+
+The supported layout matrix is now **3 OG dashboards + 3 E1003 dashboards + 1 E1004 art layout**,
+not three dashboard screens on every device. The art plate has no dashboard stats, activity
+chart, recently-heard panel or house/header rail. Dashboard QR requirements remain on OG/E1003;
+an E1004 QR is not required by this art-only design.
 
 ### Current review state
 
@@ -24,6 +50,8 @@ only a smaller last-heard time, which was applied. Other generated candidates re
 until separately reviewed. Physical-display acceptance remains necessary; M5.5/M6/M7 multi-device requirements are planned only and have not been implemented. M6 has not started.
 
 ### Screen-specific QR destinations (owner request)
+
+These destinations apply to the OG/E1003 dashboards, not the E1004 art plate.
 
 - **Backyard:** a mobile-friendly page about the bird currently displayed, with natural-history
   information and playable species audio. A suitable authoritative species page may supply this;
