@@ -10,3 +10,10 @@ https://github.com/mozilla/pdf.js/tree/master/external/standard_fonts
 Distributed in pdfjs-dist/standard_fonts; original font, not subset or modified here.
 Copyright 2010 Google Corporation; Copyright 2012 Red Hat, Inc.
 License: LICENSE_LIBERATION
+
+TRMNL12-Regular.ttf and TRMNL16-Regular.ttf:
+https://github.com/usetrmnl/trmnl-framework/tree/main/public/fonts
+Copyright © 2026 Heavyweight Digital Type Foundry s.r.o.
+Unmodified original fonts, downloaded 2026-11-08.
+License: OFL-TRMNL.txt (SIL Open Font License 1.1)
+Rendered only at their native 12px and 16px sizes; no font downloads on refresh.

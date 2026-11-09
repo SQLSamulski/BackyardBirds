@@ -39,6 +39,13 @@ as first-ever after database resets or stale imports.
 
 ## Common elements
 
+M5 typography refinement: all three pages use bundled TRMNL16 for body text and
+TRMNL12 for compact metadata. Keep these pixel fonts at their native sizes; constrained
+body copy may fall back from 16 to 12, never an interpolated size. Crimson Text remains
+the title, heading, common-name and italic scientific-name face. Text stays undithered.
+The Backyard field-note block starts higher to accommodate six 16px lines. Hardware
+readability is still an acceptance gate; inspect the Latest bird heard preview first.
+
 - Personal header `Our Backyard Birds`, bold Crimson Text title, full italic subtitle,
   accepted property engraving (208×104) and three separated summary columns using the full header height.
   Keep the calendar date, AM/PM update time and timezone together below the subtitle;

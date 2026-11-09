@@ -38,8 +38,8 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     if day.recent:
         text("Last heard", (left, 266, 604, 286), 14)
         text(day.recent[0].detail, (left, 290, 604, 328), 15)
-    text("Field notes", (left, 333, 604, 360), 21, "serif")
-    text(day.fact, (left, 365, 604, 469), 18)
+    text("Field notes", (left, 321, 604, 348), 21, "serif")
+    text(day.fact, (left, 351, 604, 469), 16)
 
     draw_recent_birds(image, earlier_species(day),
                       empty="No earlier species heard" if day.recent else "No recent detections")

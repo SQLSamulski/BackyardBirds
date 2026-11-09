@@ -36,6 +36,10 @@ remain in place during M5; artwork generation does not change QR destinations.
 
 ### Current action
 
+Include the owner's shared pixel-font refinement in M5: retain field-guide serif headings,
+use native-size TRMNL body/metadata fonts on all three pages, and review Latest bird heard
+first before further layout work. This does not start M6 publishing.
+
 Complete the bounded M5 implementation and the owner's Northern Flicker artwork review. Do not
 promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in
 [CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md) as historical setup guidance.
