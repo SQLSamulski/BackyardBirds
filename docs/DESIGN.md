@@ -27,7 +27,24 @@ last-heard time, concise field notes, recently heard and QR. The owner removed i
 in M5 to enlarge the art. The portrait uses the most recent non-false-positive event by UTC
 timestamp/event ID, not the most-heard species or historical feature suggestion.
 
-**Activity:** 24 hourly bins and top 6-8 species in a monochrome heatmap, accurate label/legend and timestamp, compact recent birds, QR.
+**Activity:** top six species in a monochrome heatmap, with 14 local observation hours
+(6 AM–7 PM), Morning (midnight–6 AM) and Night (8 PM–midnight). These retain every event
+in the rolling 24-hour window.
+Use uniform TRMNL12 names/data, separate names/totals/chart with rules, and label each hour
+with its number and sun/moon guide. Night records are combined, never discarded. The QR opens
+BirdNET-Go's main dashboard. See M2_LAYOUTS.md for the retained-history rationale and DST semantics.
+
+The shared Recently heard panel uses native 12px names and AM/PM times, with a 20px serif
+heading. Fit up to five complete groups by their actual one/two-line name height; do not
+shrink below 12px or overlap the QR. Show distinct species in event order. Backyard excludes
+its portrait species; Activity includes its latest species. Long wrapped names may reduce
+the number of complete entries that fit. Activity's Morning/Night time-range legend sits
+at the lower right beneath the chart.
+
+Consecutive same-species detections are grouped into a time span with an acoustic-event
+count (for example `5:21–5:24 PM ×6`). The list selects the most recent run per species;
+it never combines runs separated by another species. Counts describe sound events, not
+individual birds. The Backyard portrait's Last heard and all chart totals remain unchanged.
 
 **Field Guide:** a distinct species register with earliest available and latest record dates,
 plus an independent daily species study and contextual QR. Date ordering does not imply rarity

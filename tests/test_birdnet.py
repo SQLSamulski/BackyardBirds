@@ -204,7 +204,7 @@ def test_all_cached_outputs_and_contextual_qrs(tmp_path, empty):
     render_snapshot(snapshot, tmp_path)
     expected = {"backyard": "/ui/dashboard" if empty else "/ui/detections/1",
                 "field_guide": "/ui/dashboard" if empty else "/ui/detections/1",
-                "activity": "/ui/analytics/activity"}
+                "activity": "/ui/dashboard"}
     for name, suffix in expected.items():
         with Image.open(tmp_path / f"{name}.png") as image:
             assert image.size == (800, 480) and image.mode == "1" and image.format == "PNG"

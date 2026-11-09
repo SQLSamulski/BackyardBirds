@@ -7,26 +7,34 @@ from PIL import Image, ImageDraw
 from backyard_birds.artwork import house_illustration, house_study
 from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay, Bird
-from backyard_birds.presentation import clock_time, field_date, recent_time
+from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.qr import make_qr
-from backyard_birds.typography import font, text_box
+from backyard_birds.recent import MAX_RECENT_SPECIES, observation_label
+from backyard_birds.typography import font, lines, text_box
 
 QR_TOP = 354
 
 
 def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
                       empty: str = "No recent detections") -> None:
-    """Three readable name/time groups; time follows the actual wrapped name."""
+    """Up to five complete 12px name/time groups, packed by actual wrapped height."""
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
     text_box(draw, "Recently heard", (644, 124, 774, 151), 20, "serif")
     if not birds:
-        text_box(draw, empty, (644, 166, 774, 236), 17)
-    for i, bird in enumerate(birds[:3]):
-        y = 151 + i * 54
-        name = text_box(draw, bird.common_name, (644, y, 774, y + 36), 16)
-        time_y = y + (19 if len(name) == 1 else 18 * len(name)) + 1
-        text_box(draw, recent_time(bird.detail), (644, time_y, 774, time_y + 17), 14)
+        text_box(draw, empty, (644, 166, 774, 236), 12)
+    y = 151
+    for bird in birds[:MAX_RECENT_SPECIES]:
+        name_rows = min(2, max(1, len(lines(bird.common_name, font(12), 130))))
+        label = observation_label(bird)
+        time_rows = min(2, max(1, len(lines(label, font(12), 130))))
+        time_y = y + name_rows * 14
+        bottom = time_y + time_rows * 14
+        if bottom > 312:
+            break  # Never paint a partial name/time group or intrude on the QR panel.
+        text_box(draw, bird.common_name, (644, y, 774, time_y), 12)
+        text_box(draw, label, (644, time_y, 774, bottom), 12)
+        y = bottom + 1
 
 
 def new_plate(day: BackyardDay) -> Image.Image:

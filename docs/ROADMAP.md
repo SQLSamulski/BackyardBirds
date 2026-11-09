@@ -28,7 +28,7 @@ until separately reviewed. Physical-display acceptance remains necessary; M6 has
   a companion page can also link to that bird's backyard recording where available. Resolve by
   scientific name and test that the audio belongs to the displayed bird. Do not upload home audio
   to external providers. Include attribution/licensing and a useful unavailable-audio state.
-- **Activity:** BirdNET-Go's activity page.
+- **Activity:** BirdNET-Go's main `/ui/dashboard` page with its activity chart.
 - **Field Guide:** BirdNET-Go details for the study bird, with the dashboard as an empty-state fallback.
 
 Implement and verify this split in M6 alongside the physical QR checks. The existing M4 routes

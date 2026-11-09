@@ -396,7 +396,7 @@
     }
   ],
   "qr_targets": {
-    "activity": "http://example.invalid/ui/activity"
+    "activity": "http://example.invalid/ui/dashboard"
   },
   "guide_feature": "Sphyrapicus varius",
   "catalog": [

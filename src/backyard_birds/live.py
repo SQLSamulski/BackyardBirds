@@ -24,18 +24,21 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         groups[record.scientific_name].append(record)
     ordered = sorted(groups, key=lambda name: (-len(groups[name]), name))
     hourly = [0] * 24
-    rows, catalog = [], []
+    rows, clock_rows, catalog = [], [], []
     missing_fact = MISSING_ACCOUNT
     for rank, name in enumerate(ordered, 1):
         records = sorted(groups[name], key=lambda r: (r.timestamp, r.id))
         latest = records[-1]
         bird = Bird(latest.common_name, name)
         counts = [0] * 24
+        clock_counts = [0] * 24
         for record in records:
             index = int((record.timestamp - start).total_seconds() // 3600)
             counts[index] += 1
             hourly[index] += 1
+            clock_counts[record.timestamp.astimezone(zone).hour] += 1
         rows.append(ActivitySpecies(bird, tuple(counts)))
+        clock_rows.append(ActivitySpecies(bird, tuple(clock_counts)))
         catalog.append(CatalogEntry(
             bird, f"{rank:02d}", records[0].timestamp.astimezone(zone).date(),
             latest.timestamp.astimezone(zone).date(), len(records),
@@ -55,7 +58,8 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         recent=recent, rare=(), hourly=tuple(hourly), species=len(groups),
         qr_target=latest_entry.qr_target if latest_entry else f"{snapshot.public_url}/ui/dashboard",
         as_of=snapshot.as_of, bin_starts=bins, activity_species=tuple(rows),
-        activity_qr=f"{snapshot.public_url}/ui/analytics/activity", catalog=tuple(catalog),
+        activity_qr=f"{snapshot.public_url}/ui/dashboard", catalog=tuple(catalog),
+        clock_activity_species=tuple(clock_rows),
         sample_data=False, stale=stale)
     if selection is None or selection["as_of"] != snapshot.as_of.isoformat():
         return day

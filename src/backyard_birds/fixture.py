@@ -13,6 +13,8 @@ class Bird:
     common_name: str
     scientific_name: str
     detail: str = ""
+    first_detail: str = ""
+    event_count: int = 1
 
 
 @dataclass(frozen=True)
@@ -59,6 +61,7 @@ class BackyardDay:
     history_status: str = ""
     artwork_dir: Path | None = None
     artwork_ink_style: str = "threshold"
+    clock_activity_species: tuple[ActivitySpecies, ...] | None = None
 
 
 def valid_url(target: str) -> str:

@@ -1,5 +1,6 @@
 """Offline per-species activity plate with a truly monochrome heatmap."""
 
+from dataclasses import replace
 from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw
@@ -7,7 +8,23 @@ from PIL import Image, ImageDraw
 from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import ActivitySpecies, BackyardDay
 from backyard_birds.presentation import clock_time, field_stamp
-from backyard_birds.typography import text_box
+from backyard_birds.recent import recent_species
+from backyard_birds.typography import font, text_box
+
+OBSERVATION_HOURS = tuple(range(6, 20))
+
+
+def observation_counts(row: ActivitySpecies) -> tuple[int, ...]:
+    """Morning, fourteen individual hours, then Night; retain every sound event."""
+    return (sum(row.hourly[:6]),) + tuple(row.hourly[h] for h in OBSERVATION_HOURS) + (
+        sum(row.hourly[20:]),)
+
+
+def chart_columns() -> tuple[tuple[int, int, str, int], ...]:
+    """Left, width, label, icon-hour for sixteen columns within the native grid."""
+    return ((226, 52, "Morning", 0),) + tuple(
+        (281 + i * 19, 16, hour_number(hour), hour)
+        for i, hour in enumerate(OBSERVATION_HOURS)) + ((550, 34, "Night", 20),)
 
 
 def ranked_species(day: BackyardDay, limit: int = 6) -> tuple[ActivitySpecies, ...]:
@@ -18,10 +35,48 @@ def ranked_species(day: BackyardDay, limit: int = 6) -> tuple[ActivitySpecies, .
 
 
 def hour_labels(day: BackyardDay) -> tuple[str, ...]:
+    """Original rolling-bin labels, retained for inspecting normalized UTC intervals."""
     if day.bin_starts:
         zone = ZoneInfo(day.timezone)
         return tuple(clock_time(t.astimezone(zone)) for t in day.bin_starts)
     return tuple("Earlier" if i == 0 else "Later" if i == 18 else "" for i in range(24))
+
+
+def clock_rows(day: BackyardDay) -> tuple[ActivitySpecies, ...]:
+    """Keep rolling-window totals, grouping actual detections by local clock hour.
+
+    Live data supplies exact clock counts, independent of refresh minutes. Synthetic
+    fixtures supply hourly intervals; fold those by local start hour for offline previews.
+    DST's repeated hour is combined, and its missing hour remains empty.
+    """
+    if day.clock_activity_species is not None:
+        return ranked_species(replace(day, activity_species=day.clock_activity_species))
+    zone = ZoneInfo(day.timezone)
+    rows = []
+    for row in ranked_species(day):
+        counts = [0] * 24
+        for i, count in enumerate(row.hourly):
+            hour = day.bin_starts[i].astimezone(zone).hour if day.bin_starts else i
+            counts[hour] += count
+        rows.append(ActivitySpecies(row.bird, tuple(counts)))
+    return tuple(rows)
+
+
+def hour_number(hour: int) -> str:
+    return str(hour if hour <= 12 else hour - 12)
+
+
+def draw_hour_icon(draw: ImageDraw.ImageDraw, center: int, top: int, hour: int) -> None:
+    """Small deterministic day/night guide, not a calculated sunrise/sunset claim."""
+    if 6 <= hour < 18:
+        draw.ellipse((center - 2, top + 2, center + 2, top + 6), outline=0)
+        for x1, y1, x2, y2 in [(-4, 4, -3, 4), (3, 4, 4, 4), (0, 0, 0, 1),
+                                (0, 7, 0, 8), (-3, 1, -3, 1), (3, 1, 3, 1),
+                                (-3, 7, -3, 7), (3, 7, 3, 7)]:
+            draw.line((center + x1, top + y1, center + x2, top + y2), fill=0)
+    else:
+        draw.ellipse((center - 3, top, center + 3, top + 8), fill=0)
+        draw.ellipse((center, top - 1, center + 5, top + 6), fill=1)
 
 
 def draw_cell(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], count: int) -> None:
@@ -57,19 +112,19 @@ def render_activity(day: BackyardDay) -> Image.Image:
     if day.bin_starts and day.as_of:
         zone = ZoneInfo(day.timezone)
         start, end = day.bin_starts[0].astimezone(zone), day.as_of.astimezone(zone)
-        caption = f"{field_stamp(start)} → {field_stamp(end)}"
+        caption = f"Past 24 hours · {field_stamp(start)} → {field_stamp(end)}"
     else:
         caption = "Sample hourly observations · clock times unavailable"
     text(caption, (28, 164, 604, 187), 14)
-    text("Species", (28, 191, 180, 213), 16)
-    text("Sum", (189, 191, 222, 213), 14)
-    draw.line((187, 215, 187, 421), fill=0)
-    ticks = (0, 6, 12, 18)
-    labels = hour_labels(day)
-    for i in ticks:
-        width = 79
-        text(labels[i], (224 + i * 15, 191, 224 + i * 15 + width, 213), 14)
-    rows = ranked_species(day)
+    text("Species", (28, 198, 180, 213), 12)
+    text("Sum", (193, 198, 221, 213), 12)
+    draw.line((187, 191, 187, 421), fill=0)
+    draw.line((222, 191, 222, 421), fill=0)
+    for x, width, label, hour in chart_columns():
+        draw_hour_icon(draw, x + width // 2, 185, hour)
+        left = x + (width - int(font(12).getlength(label))) // 2
+        text(label, (left, 198, x + width, 213), 12)
+    rows = clock_rows(day)
     if not rows:
         message = (("No sound events in sample" if day.sample_data else "No sound events in 24h")
                    if not sum(day.hourly)
@@ -77,19 +132,22 @@ def render_activity(day: BackyardDay) -> Image.Image:
         text(message, (28, 256, 604, 302), 22, "serif")
     for row_index, row in enumerate(rows):
         y = 218 + row_index * 35
-        text(row.bird.common_name, (28, y, 182, y + 34), 16)
-        text(str(sum(row.hourly)), (196, y + 3, 221, y + 27), 16)
-        for i, count in enumerate(row.hourly):
-            draw_cell(draw, (224 + i * 15, y, 236 + i * 15, y + 26), count)
+        text(row.bird.common_name, (28, y + 3, 182, y + 34), 12)
+        total = str(sum(row.hourly))
+        total_left = max(189, round(204.5 - font(12).getlength(total) / 2))
+        text(total, (total_left, y + 3, 221, y + 27), 12)
+        for (x, width, _, _), count in zip(chart_columns(), observation_counts(row), strict=True):
+            draw_cell(draw, (x, y, x + width, y + 26), count)
 
     text("Sounds/hr", (28, 438, 114, 459), 14)
     for i, label in enumerate(("0", "1", "2", "3", "4+")):
         x = 120 + i * 59
         draw_cell(draw, (x, 436, x + 12, 458), i)
         text(label, (x + 18, 439, x + 52, 459), 14)
-    text(f"Showing {len(rows)} of {day.species} species · sounds detected over 24 hours",
-         (28, 460, 604, 477), 14)
+    text("Morning: midnight–6 AM", (426, 437, 604, 454), 12)
+    text("Night: 8 PM–midnight", (426, 456, 604, 473), 12)
+    text(f"Showing {len(rows)} of {day.species} species", (28, 460, 408, 477), 12)
 
-    draw_recent_birds(image, day.recent[:3])
+    draw_recent_birds(image, recent_species(day.recent))
     draw_know_more(image, day.activity_qr)
     return image
