@@ -25,8 +25,9 @@ Rule: each milestone should be a small reviewable PR; split further if necessary
   accurate illustrations with the natural-history aesthetic and composition of John James
   Audubon's *Birds of America* as direction. Do not use, trace, crop, recolor or reproduce the
   original plates; anatomy, field marks, current taxonomy and plausible behavior take priority
-  over historical styling. Typeset the common/scientific names and concise sourced bird
-  information in a lower caption band, separately from the artwork.
+  over historical styling. Use substantial hand-colored bird-and-seasonal-botanical art on white paper. Typeset only
+  restrained common/scientific names and an observation-date inscription below; no divider,
+  paragraphs, Rare badge or technical preview labels. Rich notes remain in metadata/details.
 
 Rotate E1004 plates through **unique species detected in the rolling last 24 hours**. This is
 the day's eligible acoustic record, not every repeated clip, individual birds or the entire
@@ -41,6 +42,16 @@ The supported layout matrix is now **3 OG dashboards + 3 E1003 dashboards + 1 E1
 not three dashboard screens on every device. The art plate has no dashboard stats, activity
 chart, recently-heard panel or house/header rail. Dashboard QR requirements remain on OG/E1003;
 an E1004 QR is not required by this art-only design.
+
+### M5.5 implementation review
+
+Offline native E1003 dashboards and the E1004 portrait art renderer/rotation are implemented
+for review. OG output remains the default. The seven-layout fixture suite includes an explicitly
+E1004 explicit, hash-checked color-candidate preview. A new original Sunburst White-throated Sparrow color
+master, all five Spectra dithering studies, optional art adaptations and native BMP export
+are available for review. Color/botanical/scientific approval and native appearance remain owner
+acceptance gates; the candidate has not been activated. Physical orientation, refresh/color calibration and delivery remain M6B. See
+[M5.5 commands and limitations](M5_5_RENDERING.md).
 
 ### Current review state
 
@@ -67,6 +78,6 @@ remain in place during M5; artwork generation does not change QR destinations.
 
 ### Current action
 
-Complete the bounded M5 implementation and the owner's Northern Flicker artwork review, then implement M5.5 native multi-display rendering. Keep the spare OG functional without Seeed hardware. Do not
+Review the M5.5 native previews and separately approve the first E1004 portrait-art master before hardware delivery. Keep the spare OG functional without Seeed hardware. Do not
 promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in
 [CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md) as historical setup guidance.

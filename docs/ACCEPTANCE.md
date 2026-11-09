@@ -20,6 +20,11 @@
 - E1004 renders one **1200×1600 portrait art layout**, not the three dashboards. Verify the
   six-color palette, full scientifically reviewed artwork and readable bottom bird caption.
   No QR is required for this art-only profile; no actual Audubon plate is copied or reused.
+- E1004 color refinement: substantial hand-colored bird-and-seasonal-botanical art on white,
+  with only restrained names/date lettering. No dashboard divider, paragraph or status badges.
+  Independently review anatomy, botanical plausibility, color and native appearance. Verify
+  actual six-color indices, BMP palette/nibble/row round-trip and 960,000-byte packed payload.
+  Compare all five methods and the calibration plate; browser preview is not physical proof.
 - The layout matrix is three OG dashboards, three E1003 dashboards and one E1004 art plate.
   Test native previews, palette/mode, caption bounds, identity/provenance and dashboard QR.
 - Test deduplication by species, rolling-24h expiry, rare priority only within the eligible

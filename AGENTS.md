@@ -14,6 +14,7 @@ You are implementing a reliable, maintainable Python application that produces a
   workflow may generate and immediately display a cached engraving. If no usable art is available,
   render a readable text composition; never show a generic bird or “Illustration pending”.
 - E1004 uses separate reviewed art masters and a dated last-good plate when eligible art is unavailable.
+- E1004 art direction (November 9 refinement): original hand-colored copperplate/watercolor bird-and-botanical compositions on pure white paper. Substantial accurate plumage and seasonal vegetation color; no isolated monochrome twig study as accepted final art. Only restrained common/scientific names and an observation-date inscription appear below; no divider, paragraphs, timestamps, Rare badge or preview/debug labels in the plate. Rarity remains in queue priority. Candidate status stays in review metadata/UI. See `docs/SPECTRA_COLOR.md` for actual palette codes and offline comparisons; do not assume TRMNL firmware provides E1004 color.
 - Store cached original and derivative images, generation metadata, approval status, and state on a persistent Unraid volume.
 - BirdNET-Go **read-only API** is the historical source of truth. Existing MQTT/HA discovery is optional for near-real-time event cues only.
 - A BirdNET detection is a model-classified **sound event**, not a distinct bird count or sighting.
