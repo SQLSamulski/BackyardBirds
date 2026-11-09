@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from backyard_birds.activity import clock_rows, date_band_labels, observation_counts
 from backyard_birds.artwork import HOUSE_ILLUSTRATION
+from backyard_birds.botanicals import draw_botanical
 from backyard_birds.field_guide import featured_entry, register_entries, uncommon_species
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.native_art import dashboard_master, fit_master
@@ -169,6 +170,10 @@ def backyard(page: NativePage, day: BackyardDay) -> None:
     page.text("Field notes", (left, 1020, 1380, 1082), 46, "serif")
     page.text(day.fact, (left, 1110, 1380, 1330), 36)
     recent_panel(page, day, True)
+    # Prefer the open paper below the complete bird. Tall subjects may use that space;
+    # try the upper margin instead, and leave the art untouched if neither region is clear.
+    if master and not draw_botanical(page.image, day, (96, 1176, 872, 1344)):
+        draw_botanical(page.image, day, (96, 340, 872, 478))
 
 
 def activity(page: NativePage, day: BackyardDay) -> None:
@@ -209,6 +214,7 @@ def activity(page: NativePage, day: BackyardDay) -> None:
     page.text("Morning: midnight–6 AM · Night: 8 PM–midnight",
               (80, 1320, 1380, 1356), 26)
     recent_panel(page, day, False)
+    draw_botanical(page.image, day, (950, 316, 1370, 430))
 
 
 def field_guide(page: NativePage, day: BackyardDay) -> None:
@@ -234,7 +240,8 @@ def field_guide(page: NativePage, day: BackyardDay) -> None:
         page.text(field_date(entry.recorded_since), (920, y+16, 1140, y+70), 30)
         page.text(field_date(entry.last_recorded), (1170, y+16, 1380, y+70), 30)
     page.star(94, 1305)
-    page.text("Rare in our backyard history", (122, 1290, 1380, 1340), 30)
+    page.text("Rare in our backyard history", (122, 1290, 900, 1340), 30)
+    draw_botanical(page.image, day, (960, 1208, 1370, 1340))
     page.frame((1456, 290, 1828, 1360))
     page.text("Species study", (1480, 324, 1804, 390), 46, "serif")
     entry = featured_entry(day)

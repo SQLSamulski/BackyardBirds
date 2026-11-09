@@ -1,0 +1,87 @@
+{
+  "sample": false,
+  "as_of": "2026-11-09T20:59:55+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "899aa5b745d62574834f1068ef1d2af63d74725efad088f605969594565ac823",
+      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "3b8140a22bd05da4b606193627c15f78a2374c6cc3fe2007fcaa84cdd1b15f00",
+      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "ff0a37dc03b39868cfe9d2a6af7ecca4450ab8794125eab3a402d5113cb57b5d",
+      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "6457abf8e7a57209d6dbc9fb3452c0461e97cab126f9549bb966786121e1b56d",
+      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "e1923609b42ab694b8dbdb7067d2c8af98dfcd60f1ba96c0941509890047aa98",
+      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "c99067df38e2a072e029a8ce6c46d523d047da35da9353763aa469723fee2a37",
+      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+      "artwork_status": "Unapproved explicit color candidate; review only"
+    }
+  ],
+  "expected_layouts": 7,
+  "complete": true,
+  "validation": "Seven native formats/palettes and six contextual QR targets passed",
+  "source_fetched_at": "2026-11-09T20:59:57.367242+00:00",
+  "botanical_study": {
+    "season": "autumn",
+    "file": "autumn.png",
+    "caption": "Crape myrtle \u00c2\u00b7 Southern magnolia",
+    "status": "Generated; exact unidentified plant varieties remain representative"
+  },
+  "hardware_verified": false
+}

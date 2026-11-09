@@ -28,7 +28,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 backyard_birds = ["fonts/*.ttf", "fonts/*.txt", "fonts/LICENSE_*", "assets/*.png", "assets/*.md",
-                  "assets/illustrations/*.png", "assets/illustrations/*.json"]
+                  "assets/illustrations/*.png", "assets/illustrations/*.json",
+                  "assets/botanicals/*.png", "assets/botanicals/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
