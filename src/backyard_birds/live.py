@@ -51,6 +51,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
     latest_entry = next((e for e in catalog
                          if recent and e.bird.scientific_name == recent[0].scientific_name), None)
     day = BackyardDay(
+        art_observations=snapshot.detections,
         date=snapshot.as_of.astimezone(zone).date(), timezone=timezone,
         featured=latest_entry.bird if latest_entry else Bird("No sound events", ""),
         fact=(latest_entry.fact if latest_entry else

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfoNotFoundError
 
+from backyard_birds.art_session import rotation_tick
 from backyard_birds.birdnet import BirdNETClient
 from backyard_birds.cache import SnapshotCache
 from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
@@ -19,6 +20,8 @@ from backyard_birds.illustration_jobs import StudioError
 from backyard_birds.illustrations import INK_STYLES, IllustrationCatalog
 from backyard_birds.live import to_day
 from backyard_birds.missing_art import ensure_engraving
+from backyard_birds.profile_cli import add_profile_commands, run_profile_command
+from backyard_birds.profiles import PROFILES
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
 from backyard_birds.sync import is_stale, sync
@@ -28,8 +31,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Brittany's Backyard Birds renderer")
     commands = parser.add_subparsers(dest="command")
     add_commands(commands)
+    add_profile_commands(commands)
     render = commands.add_parser("render", help="offline render from a fixture or local cache")
-    render.add_argument("--screen", choices=SCREEN_NAMES, default="backyard")
+    render.add_argument("--screen", choices=(*SCREEN_NAMES, "art_plate"), default="backyard")
+    render.add_argument("--profile", choices=PROFILES, default="trmnl_og")
+    render.add_argument("--plate-catalog", type=Path, default=Path("data/portrait-art"))
+    render.add_argument("--rotation-state", type=Path)
+    render.add_argument("--rotation-minutes", type=int, choices=(15, 20), default=20)
+    render.add_argument("--at", type=datetime.fromisoformat, help="aware offline simulation clock")
+    render.add_argument("--device-busy", action="store_true", help="simulate a busy E1004")
+    render.add_argument("--art-preview", action="store_true",
+                        help="local composition draft; never approves art or advances rotation")
+    render.add_argument("--color-settings", type=Path, help="per-display Spectra settings JSON")
+    render.add_argument("--preview-candidate", type=Path,
+                        help="explicit checked portrait candidate.json; no OG fallback")
     source = render.add_mutually_exclusive_group(required=True)
     source.add_argument("--fixture", type=Path)
     source.add_argument("--data-dir", type=Path, help="read an existing cache without networking")
@@ -70,7 +85,9 @@ def main() -> None:
         parser.print_help()
         return
     try:
-        if args.command == "illustrate":
+        if args.command in {"plate-prompt", "plate-import", "render-suite", "spectra-study"}:
+            run_profile_command(args)
+        elif args.command == "illustrate":
             run_illustration(args)
         elif args.command in {"approve-discovery", "selection-status"}:
             if not args.base_url:
@@ -123,9 +140,26 @@ def main() -> None:
                              clock=datetime.now(UTC))
             artwork_dir = args.artwork_dir or (
                 args.data_dir / "illustrations" if args.data_dir else None)
-            save_png(replace(day, artwork_dir=artwork_dir, artwork_ink_style=args.ink_style),
-                     args.output, args.screen)
-            print(f"Rendered 800x480 mode-1 PNG: {args.output}")
+            day = replace(day, artwork_dir=artwork_dir, artwork_ink_style=args.ink_style)
+            if args.screen not in PROFILES[args.profile].screens:
+                raise ValueError("Unsupported profile/screen combination")
+            if args.profile == "seeed_e1004":
+                from backyard_birds.spectra import ColorSettings
+
+                if args.art_preview and args.rotation_state:
+                    raise ValueError("Preview must use a separate output without rotation state")
+                result = rotation_tick(
+                    day, args.output, args.plate_catalog,
+                    args.rotation_state or args.output.with_suffix(".rotation.json"),
+                    now=args.at or (day.as_of if day.sample_data else None) or datetime.now(UTC),
+                    minutes=args.rotation_minutes, busy=args.device_busy, preview=args.art_preview,
+                    colors=ColorSettings(**json.loads(args.color_settings.read_text("utf-8")))
+                    if args.color_settings else ColorSettings(),
+                    preview_candidate=args.preview_candidate)
+                print(json.dumps(result))
+            else:
+                save_png(day, args.output, args.screen, profile=args.profile)
+                print(f"Rendered {args.profile} PNG: {args.output}")
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ZoneInfoNotFoundError) as exc:
         if args.command == "render" and args.fixture:
             parser.exit(2, f"Render failed: {exc}\n")

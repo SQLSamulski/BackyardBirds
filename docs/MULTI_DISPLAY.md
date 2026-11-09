@@ -4,7 +4,7 @@
 
 One **BackyardBirds** service and one read-only BirdNET-Go data/cache pipeline must serve one, two, or all three e-ink devices **concurrently**. The spare **TRMNL OG 7.5-inch** is the guaranteed Christmas fallback: it must remain fully functional if no Seeed Studio device is purchased, available, or delivered in time. Adding Seeed devices must not break an existing TRMNL deployment. No hardware purchase is necessary to finish offline M5.5.
 
-This document specifies **planned** functionality; it is not yet implemented. M5.5 is an offline rendering milestone; physical publishing is M6, and the Docker-hosted configuration UI is M7.
+M5.5 now implements offline native rendering and a one-shot art-rotation simulation; see [implementation commands and review gates](M5_5_RENDERING.md). This document also specifies **planned** physical publishing (M6) and the Docker-hosted configuration UI (M7), which are not implemented. The first E1004 portrait-color master still needs separate scientific/native review.
 
 ## Display profiles
 
@@ -12,7 +12,7 @@ This document specifies **planned** functionality; it is not yet implemented. M5
 | --- | --- | --- | --- | --- |
 | `trmnl_og` | TRMNL OG 7.5-inch | 800 × 480 | Pillow mode `1`, true 1-bit black/white; preserve existing layouts and real QR | TRMNL private-plugin pathway, verified on actual OG hardware before relying on rotation |
 | `seeed_e1003` | Seeed reTerminal E1003 10.3-inch; high-resolution versions of the same three dashboards | 1872 × 1404 landscape | 16-level grayscale with carefully controlled linework and photo/engraving processing | ESPHome/compatible local image transport **subject to device/firmware testing** |
-| `seeed_e1004` | Seeed reTerminal E1004 13.3-inch; slow-refresh bird art piece | 1200 × 1600 portrait | Six native e-ink colors (black, white, red, yellow, green, blue), selective dithering, black contours; bird information at bottom | ESPHome/compatible local image transport **subject to device/firmware testing**, including physical portrait mapping |
+| `seeed_e1004` | Seeed reTerminal E1004 13.3-inch; slow-refresh bird art piece | 1200 × 1600 portrait | Six native e-ink colors (black, white, red, yellow, green, blue), selective dithering, black contours; bird information at bottom | Seeed_GFX preprocessed 4bpp BMP/SD reference path; network transport and physical portrait mapping **require M6B verification** |
 
 No global `SCREEN_SIZE` switch should force all devices into the same dimensions. Preserve current default output, CLI behavior, and 800 × 480 mode-1 tests; add explicit profiles rather than replacing the legacy renderer. Profile specific layout coordinates and type sizes should be independently designed, not only scaled from an 800 × 480 bitmap.
 
@@ -21,7 +21,7 @@ No global `SCREEN_SIZE` switch should force all devices into the same dimensions
 - Preserve **full-resolution, licensed, original** reference/generated assets and review metadata. Scientific-name keying, reference attribution, owner approval, AI budget rules, and deterministic layout all stay intact.
 - Render from the original approved master for each native-size derivative. Never upscale a cached 186 × 137 or 386 × 340 1-bit display derivative to fake high-resolution quality.
 - E1003: grayscale conversion to sixteen actual tone values; protect white paper, high-contrast contours, hatching and text from muddy gray fields.
-- E1004: use a separate, reviewed portrait art master following the art direction below. Convert deliberately to the native six-color palette; protect caption legibility. A reviewed monochrome art plate is an acceptable fallback, but a dashboard or an enlarged OG thumbnail is not.
+- E1004: use a separately reviewed, substantially hand-colored bird-and-botanical portrait master. Convert deliberately to the native six-color palette; protect inscription legibility. Missing accepted color artwork retains the dated last-good plate, rather than substituting an OG engraving or dashboard. A monochrome composition preview is only an explicit technical study, not final art-direction acceptance.
 - Emit native-resolution PNGs and contact sheets for **seven profile/layout combinations**: three OG dashboards, three E1003 dashboards and one E1004 art plate. Validate dimensions, permissible palette/mode, typography, stale/sample status, artwork provenance and no clipping. Decode full-image QR and check quiet zones on the dashboard profiles. Include empty/stale and long scientific-name cases; the art plate has no required QR.
 - The exploratory E1003/E1004 demonstration is **not** proof of firmware or physical color accuracy. Run on-device contrast, refresh latency, QR and delivery testing in M6.
 
@@ -38,9 +38,10 @@ color and generous white space. Never use, trace, crop, recolor or reproduce an 
 Modern scientific accuracy in anatomy, proportions, plumage, field marks, taxonomy and plausible
 behavior takes precedence over historical composition. The supplied plate is direction, not an asset.
 
-Reserve a lower caption band for the common name, italic scientific name, concise sourced bird
-information and actual local observation date/time in AM/PM. A subtle star with **Rare** may mark
-local historical rarity. Typeset captions independently of the generated image. Audio does not
+Reserve a small lower inscription for the common name, italic scientific name and observation
+date. No divider, paragraphs, detection clock, Rare badge or technical labels. Color belongs to
+the bird and integrated seasonal botanical setting, on clean white paper. Rich notes, sources
+and review status stay in metadata/details. Typeset lettering independently of the image. Audio does not
 establish individual count, sex, age or depicted behavior; representative individuals must not
 be described as the specific birds observed. Omit dashboard statistics, charts, recently-heard
 lists and the house/header rail. A navigation QR is not required.
@@ -63,6 +64,10 @@ workflow, outside the rotation loop. This plan does not authorize new paid art j
   If no reviewed plate is available, keep the last-good image and report the unavailable asset;
   do not publish a pending illustration or fabricate an observation.
 
+M5.5 includes selectable server-side color conversion, actual quantized previews, calibration
+and 4bpp BMP/raw-code exports; see [Spectra color plan and evidence](SPECTRA_COLOR.md).
+Seeed's current TRMNL firmware is monochrome on E1004. The documented full-color SD-card BMP
+example is the export compatibility target, not a claim of a deployed network transport.
 M5.5 validates this selection and rendering offline. M6B verifies actual portrait orientation,
 color fidelity, physical refresh latency and the safe 15/20-minute schedule on the device.
 
@@ -120,6 +125,7 @@ The initial repository **does not currently implement a configuration web UI**. 
 
 - **Displays:** list/add/edit/remove/disable devices; assign profile, transport, content mode, orientation and cadence; configure dashboard playlists or E1004 species rotation; clearly designate the OG fallback.
 - **Preview:** all three dashboards for OG/E1003, and the current/next portrait art plate and eligible queue for E1004, at native resolution with the latest output timestamp; no accidental production upload from a preview.
+- **Spectra 6 Preview (M7 UI):** integrate the offline conversion engine and comparison artifact into the planned Docker UI, with per-device brightness/gamma/contrast/saturation, white point, neutral protection, all five dithering methods/strength, actual quantized output, palette coverage and calibration previews. This web UI is not implemented by the static M5.5 `review.html` artifact.
 - **Health:** service/BirdNET source freshness, every device's last refresh and failure, last-known-good state; manual refresh/test publish guarded by explicit action.
 - **Settings:** non-secret configuration stored in persistent Unraid appdata, with import/export and backup; credentials via environment variables or protected secret files, **never rendered back as values**.
 - **Security:** LAN-only by default, authentication or equivalent intentional access restriction, no public port exposure or public internet access, safe input validation and bounded actions.

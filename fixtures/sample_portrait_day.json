@@ -1,0 +1,219 @@
+{
+  "fixture_only": true,
+  "date": "2026-11-07",
+  "timezone": "America/New_York",
+  "generated_for": "M5.5 offline native profiles only; all observations synthetic",
+  "detections_24h": 2,
+  "species_24h": 2,
+  "featured": {
+    "common_name": "White-throated Sparrow",
+    "scientific_name": "Zonotrichia albicollis",
+    "fact": "Look for a white throat and yellow markings near the bill. This sparrow often visits backyards for seeds."
+  },
+  "recently_heard": [
+    {
+      "common_name": "White-throated Sparrow",
+      "scientific_name": "Zonotrichia albicollis",
+      "local_time": "10:58 AM"
+    },
+    {
+      "common_name": "Northern Flicker",
+      "scientific_name": "Colaptes auratus",
+      "local_time": "10:57 AM"
+    }
+  ],
+  "rare_finds": [
+    {
+      "common_name": "White-throated Sparrow",
+      "scientific_name": "Zonotrichia albicollis",
+      "local_date": "Nov 7",
+      "reason": "Synthetic rarity test only"
+    }
+  ],
+  "hourly_detections": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+  ],
+  "qr_target": "http://example.invalid/ui/detections/example-12345",
+  "qr_note": "EXAMPLE ONLY; replace with configured phone-reachable BirdNET-Go detection URL",
+  "as_of": "2026-11-07T16:00:00+00:00",
+  "bin_starts": [
+    "2026-11-06T16:00:00+00:00",
+    "2026-11-06T17:00:00+00:00",
+    "2026-11-06T18:00:00+00:00",
+    "2026-11-06T19:00:00+00:00",
+    "2026-11-06T20:00:00+00:00",
+    "2026-11-06T21:00:00+00:00",
+    "2026-11-06T22:00:00+00:00",
+    "2026-11-06T23:00:00+00:00",
+    "2026-11-07T00:00:00+00:00",
+    "2026-11-07T01:00:00+00:00",
+    "2026-11-07T02:00:00+00:00",
+    "2026-11-07T03:00:00+00:00",
+    "2026-11-07T04:00:00+00:00",
+    "2026-11-07T05:00:00+00:00",
+    "2026-11-07T06:00:00+00:00",
+    "2026-11-07T07:00:00+00:00",
+    "2026-11-07T08:00:00+00:00",
+    "2026-11-07T09:00:00+00:00",
+    "2026-11-07T10:00:00+00:00",
+    "2026-11-07T11:00:00+00:00",
+    "2026-11-07T12:00:00+00:00",
+    "2026-11-07T13:00:00+00:00",
+    "2026-11-07T14:00:00+00:00",
+    "2026-11-07T15:00:00+00:00"
+  ],
+  "activity_species": [
+    {
+      "common_name": "White-throated Sparrow",
+      "scientific_name": "Zonotrichia albicollis",
+      "local_time": "10:58 AM",
+      "hourly_detections": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "common_name": "Northern Flicker",
+      "scientific_name": "Colaptes auratus",
+      "local_time": "10:57 AM",
+      "hourly_detections": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "qr_targets": {
+    "activity": "http://example.invalid/ui/dashboard"
+  },
+  "guide_feature": "Sphyrapicus varius",
+  "catalog": [
+    {
+      "catalog_id": "012",
+      "common_name": "Northern Flicker",
+      "scientific_name": "Colaptes auratus",
+      "recorded_since": "2026-09-01",
+      "last_recorded": "2026-11-07",
+      "sound_events": 314,
+      "fact": "A woodpecker often seen feeding on ants on the ground. Its loud, repeated calls make it a distinctive backyard visitor.",
+      "context": "Common in sample history",
+      "qr_target": "http://example.invalid/ui/detections/example-12345"
+    },
+    {
+      "catalog_id": "013",
+      "common_name": "Carolina Wren",
+      "scientific_name": "Thryothorus ludovicianus",
+      "recorded_since": "2026-09-03",
+      "last_recorded": "2026-11-07",
+      "sound_events": 821,
+      "fact": "A small wren with a big voice, often heard around shrubs, feeders and homes.",
+      "context": "Common in sample history",
+      "qr_target": "http://example.invalid/ui/detections/sample-wren"
+    },
+    {
+      "catalog_id": "014",
+      "common_name": "White-throated Sparrow",
+      "scientific_name": "Zonotrichia albicollis",
+      "recorded_since": "2026-10-18",
+      "last_recorded": "2026-11-07",
+      "sound_events": 31,
+      "fact": "Species account pending review.",
+      "context": "Seasonal sample entry",
+      "qr_target": "http://example.invalid/ui/detections/sample-sparrow"
+    },
+    {
+      "catalog_id": "015",
+      "uncommon_here": true,
+      "common_name": "Yellow-bellied Sapsucker",
+      "scientific_name": "Sphyrapicus varius",
+      "recorded_since": "2026-10-20",
+      "last_recorded": "2026-11-07",
+      "sound_events": 7,
+      "fact": "This woodpecker drills rows of sap wells in trees. It feeds on sap and insects; other birds also use its wells.",
+      "context": "Infrequent in this yard",
+      "qr_target": "http://example.invalid/ui/detections/sample-sapsucker"
+    }
+  ],
+  "art_observations": [
+    {
+      "id": 1,
+      "timestamp": "2026-11-07T15:58:00+00:00",
+      "commonName": "White-throated Sparrow",
+      "scientificName": "Zonotrichia albicollis",
+      "confidence": 0.95
+    },
+    {
+      "id": 2,
+      "timestamp": "2026-11-07T15:57:00+00:00",
+      "commonName": "Northern Flicker",
+      "scientificName": "Colaptes auratus",
+      "confidence": 0.95
+    }
+  ]
+}

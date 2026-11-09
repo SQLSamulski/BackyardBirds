@@ -55,15 +55,20 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     return image
 
 
-def save_png(day: BackyardDay, output: Path, screen: str = "backyard") -> None:
+def save_png(day: BackyardDay, output: Path, screen: str = "backyard", *,
+             profile: str = "trmnl_og") -> None:
     """Render completely before touching the requested output file."""
     from backyard_birds.activity import render_activity
     from backyard_birds.field_guide import render_field_guide
+    from backyard_birds.native_dashboard import render_native_dashboard
+    from backyard_birds.profiles import PROFILES, validate_output
 
     renderers = {"backyard": render_backyard, "activity": render_activity,
                  "field_guide": render_field_guide}
-    if screen not in renderers:
-        raise ValueError(f"Unknown screen: {screen}")
-    image = renderers[screen](day)
+    if profile not in PROFILES or screen not in PROFILES[profile].screens or screen == "art_plate":
+        raise ValueError("Unsupported dashboard profile/screen combination")
+    image = (renderers[screen](day) if profile == "trmnl_og"
+             else render_native_dashboard(day, screen))
+    validate_output(image, profile)
     output.parent.mkdir(parents=True, exist_ok=True)
     image.save(output, format="PNG", optimize=False)

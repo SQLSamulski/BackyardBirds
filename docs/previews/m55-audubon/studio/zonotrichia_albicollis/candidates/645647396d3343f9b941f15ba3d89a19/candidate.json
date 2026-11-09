@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "645647396d3343f9b941f15ba3d89a19",
+  "species_key": "zonotrichia_albicollis",
+  "scientific_name": "Zonotrichia albicollis",
+  "status": "pending",
+  "source": {
+    "kind": "text_prompt",
+    "scientific_name": "Zonotrichia albicollis",
+    "prompt_sha256": "d2e1c59cb102fb31e92a09dd0173f7022bb96cbd227271d1877ada9a407b669c"
+  },
+  "generation": {
+    "model": "openai/gpt-image-2.6-sunburst",
+    "provider": "openai",
+    "input_mode": "text",
+    "prompt": "Create an original scientifically accurate natural-history plate of Zonotrichia albicollis. Art direction: a richly hand-colored copperplate engraving from an excellent 1830s ornithological folio, grounded in John James Audubon's Birds of America Havell tradition. Extract its compositional principles; never copy, trace or reproduce an actual plate. The complete bird and botanically illustrated foliage must be ONE integrated, individually designed composition, with elegant asymmetric sweeping branches, considered negative space and a natural three-quarter pose looking toward the foliage. Not an isolated side-profile bird pasted on a bare twig. Transparent layered watercolor washes of substantial, natural COLOR across the bird AND environment: chestnuts, sienna, umber, sage/olive greens, seasonal reds and golden yellows. Fine copperplate feather hatching, delicate etched botanical veins and subtle shading; not heavy black outlines, photorealism, modern digital painting, clip art or excessive stippling. White-striped morph: warm chestnut and umber patterned wings, gray breast, neat WHITE throat, black-and-white crown, small golden-yellow lores between dark gray bill and eye. No pink bill, white-crowned-sparrow head or invented plumage. Integrate a sweeping Cornus florida dogwood branch with anatomically credible opposite leaves, late-autumn muted wine-red/purple and olive foliage, a few red fruit clusters and slender gray-brown branchlets. Coastal Virginia in November: NO spring blossoms. Show the complete bird, bill, both feet and tail tips, and all important foliage with generous safe margins. Accuracy of anatomy and field marks takes priority over drama. Pure WHITE untouched paper background, no cream/ivory tint, landscape, paper grain, speckles, staining or fake aging. Portrait composition for a 1200 x 1600 art display: art carries 85 percent of attention, with a little quiet white space at the bottom left entirely blank for a small inscription typeset later. No text, labels, numbering, signature, divider, badge, border, interface, digital dithering or halftone. One whole bird only; no assumed family/sex/age claims about the acoustic observation.",
+    "prompt_version": "audubon-botanical-watercolor-v2",
+    "pricing_mode": "token_budget",
+    "allocated_usd": "0.25",
+    "reported_usd": 0.04339,
+    "budget_id": "owner-m55-audubon-sparrow-color-v2",
+    "size": "1024x1536",
+    "quality": "high",
+    "pose": "perched",
+    "usage": {
+      "prompt_tokens": 446,
+      "completion_tokens": 1372,
+      "total_tokens": 1818
+    },
+    "capabilities_checked_at": "2026-11-09T17:34:47.458619+00:00"
+  },
+  "original_sha256": "4521a7dfb37bc34fed638fd5b2aaea53c69aca8763a4d383a4124ad89cb3bb26",
+  "derivative_sha256": "20430cfab6d2040ed942c35179f7c0398807b38b29ec88f9546a53cb7141487a",
+  "created_at": "2026-11-09T17:34:47.503896+00:00",
+  "review": null
+}

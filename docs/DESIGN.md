@@ -83,29 +83,6 @@ readability is still an acceptance gate; inspect the Latest bird heard preview f
   pages. Validate species/audio identity, unavailable-audio copy and phone playback.
 - Clear `last updated` / `data unavailable` status and stale display indicator.
 
-## Planned E1004 portrait art plate
-
-E1004 is an art piece, not a resized dashboard: **1200 × 1600 portrait**, using its six-color
-palette. A dominant original natural-history illustration sits on a clean, generously spaced
-page with a reserved lower caption band. Ground the composition in John James Audubon's
-*Birds of America*: lifelike poses, fine linework, considered color and appropriate botanical
-or habitat elements. Do not use, trace, crop, recolor or reproduce original plates. Accuracy of
-anatomy, proportions, field marks, plumage and behavior takes priority over decorative drama;
-use validated current species names rather than historical labels copied from the reference.
-
-Use one species per plate. A reviewed composition may show representative individuals of that
-species, but acoustic records do not establish the actual birds' sex, age, family or behavior.
-Full bodies and identifying features must remain readable after native six-color conversion.
-Keep a separately reviewed high-resolution art master; do not merely colorize/enlarge the OG PNG.
-
-The bottom caption contains the common name, italic scientific name, a concise sourced account
-and an actual local observation date/time in AM/PM; a subtle **Rare** star may highlight local
-historical rarity. Any counts are sound events, not individual birds. Typeset this information
-in Python, separate from the image. Omit dashboard statistics, charts, recent lists, house rail
-and required navigation QR. Rotate eligible unique species from the rolling last 24 hours at
-20-minute intervals by default (15 configurable), prioritizing rare observations within that
-window. See [multi-display plan](MULTI_DISPLAY.md) for queue, fallback and acceptance requirements.
-
 The latest M5 labels are `Detection Details` on Backyard, `Go to Dashboard` on Activity,
 and `Learn More` inside the full-height Species study panel on Field Guide. All retain
 the same QR dimensions and quiet zone; label changes do not alter destinations. Recently
@@ -116,6 +93,36 @@ Register
 rows use a 43px pitch, 20px common names and 14px italic scientific names for a clearer gap
 before the next species. Backyard engravings default to Floyd–Steinberg and fit their full
 subject more closely within 386×340, trimming only surrounding white paper with an 8px margin.
+
+## E1004 portrait art plate (November 9 color refinement)
+
+E1004 is an art piece, not a resized dashboard: **1200 × 1600 portrait**, using its six-color
+palette. A dominant original natural-history illustration sits on a clean, generously spaced
+page with a restrained lower inscription. Ground the composition in John James Audubon's
+*Birds of America*: lifelike poses, fine linework, considered color and appropriate botanical
+or habitat elements. Do not use, trace, crop, recolor or reproduce original plates. Accuracy of
+anatomy, proportions, field marks, plumage and behavior takes priority over decorative drama;
+use validated current species names rather than historical labels copied from the reference.
+
+Use one species per plate. A reviewed composition may show representative individuals of that
+species, but acoustic records do not establish the actual birds' sex, age, family or behavior.
+Full bodies and identifying features must remain readable after native six-color conversion.
+Keep a separately reviewed high-resolution art master; do not merely colorize/enlarge the OG PNG.
+
+Use hand-colored copperplate linework and layered watercolor in the bird AND integrated,
+botanically accurate vegetation. November coastal Virginia studies use plausible autumn
+foliage/fruit, not spring blossoms. Preserve white paper without ivory tint or artificial grain.
+Do not accept effectively monochrome isolated-twig artwork as the final E1004 direction.
+
+The lower inscription contains only the common name, italic scientific name and a discreet
+observation date. Typeset it in Python. No horizontal divider, account paragraph, time stamp,
+Rare badge, technical preview label, dashboard statistics, charts, recent lists, house rail
+or required navigation QR. Store review/sample status and richer notes in metadata/details,
+outside the art plate. Rarity remains a selection priority rather than a visible badge.
+Rotate eligible unique species from the rolling last 24 hours at
+20-minute intervals by default (15 configurable), prioritizing rare observations within that
+window. See [multi-display plan](MULTI_DISPLAY.md) and [Spectra color review](SPECTRA_COLOR.md)
+for queue, fallback, export and acceptance requirements.
 
 ## Source artwork
 
