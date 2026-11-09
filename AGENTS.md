@@ -8,7 +8,9 @@ You are implementing a reliable, maintainable Python application that produces a
 - Three distinct layouts: Backyard, Activity, Field Guide. **Every** layout has a real, scannable, contextual Know More QR code.
 - Draw text, charts, QR codes, and layout **deterministically in Python**, not in an image model.
 - A species illustration is separate from the dashboard and keyed by **scientific name**.
-- Default to locally cached, approved illustrations; otherwise a licensed BirdNET-Go photograph (processed for 1-bit) or clearly labeled placeholder.
+- Reuse cached engravings by scientific name. The owner's explicitly enabled text-only missing-art
+  workflow may generate and immediately display a cached engraving. If no usable art is available,
+  render a readable text composition; never show a generic bird or “Illustration pending”.
 - Store cached original and derivative images, generation metadata, approval status, and state on a persistent Unraid volume.
 - BirdNET-Go **read-only API** is the historical source of truth. Existing MQTT/HA discovery is optional for near-real-time event cues only.
 - A BirdNET detection is a model-classified **sound event**, not a distinct bird count or sighting.
@@ -34,7 +36,10 @@ You are implementing a reliable, maintainable Python application that produces a
 - NEVER commit `.env`, API tokens, MQTT passwords, private webhook URLs, phone-specific personal URLs, raw recordings, or real production detection dumps.
 - Never upload user data or source photos to AI providers without an explicitly enabled generation job; validate licensing and retain attribution.
 - OpenRouter is a **one-time, opt-in asset generation pipeline**, not a dependency for display refresh. Set per-attempt and total cost/retry caps.
-- Never auto-publish generated scientific art before human review; image models can invent identifying plumage/anatomy.
+- Preserve human review separately from generated display. The owner's November 8 request permits
+  immediate display through `sync --generate-missing-art` with explicit budget/model configuration.
+  Such artwork remains generated/unreviewed in metadata; never mark it human-approved automatically.
+  Ordinary offline render commands do not generate images or spend funds.
 - Images in `assets/reference/` are conceptual mockups, not accepted factual data or functioning QR codes.
 
 ## Git workflow

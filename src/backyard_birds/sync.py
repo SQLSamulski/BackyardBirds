@@ -1,6 +1,8 @@
 """Explicit acquisition and local delivery; no scheduling or device publishing."""
 
 import json
+import sqlite3
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -21,10 +23,18 @@ def is_stale(snapshot: Snapshot, now: datetime | None = None) -> bool:
 
 def render_snapshot(snapshot: Snapshot, directory: Path, *,
                     timezone: str = "America/New_York", stale: bool = False,
-                    selection: dict | None = None, artwork_dir: Path | None = None) -> None:
+                    selection: dict | None = None, artwork_dir: Path | None = None,
+                    prepare_artwork: Callable[[str], str] | None = None) -> None:
     day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot), selection=selection,
                  clock=datetime.now(UTC))
     day = replace(day, artwork_dir=artwork_dir)
+    artwork_state = "local"
+    if prepare_artwork is not None and not day.stale and day.featured.scientific_name:
+        try:
+            artwork_state = prepare_artwork(day.featured.scientific_name)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            # A bounded failed generation must not block fresh observations or trigger a retry.
+            artwork_state = "unavailable"
     directory.mkdir(parents=True, exist_ok=True)
     # Complete every plate before replacing any last-known-good image.
     with TemporaryDirectory(prefix=".birdnet-", dir=directory) as temporary:
@@ -39,14 +49,15 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "selection": "cached" if day.stale and day.selection_applied else
                   "available" if day.selection_applied else "unavailable",
                   "history_continuous": selection["continuous"] if selection else None,
-                  "rarity_assessed": day.rarity_assessed}
+                  "rarity_assessed": day.rarity_assessed, "artwork": artwork_state}
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         for name in [*(f"{screen}.png" for screen in SCREEN_NAMES), "status.json"]:
             (stage / name).replace(directory / name)
 
 
 def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
-         policy: SelectionPolicy | None = None, reset_baseline: bool = False) -> bool:
+         policy: SelectionPolicy | None = None, reset_baseline: bool = False,
+         prepare_artwork: Callable[[str], str] | None = None) -> bool:
     """Return fresh=False after source failure; never substitute synthetic data."""
     store = SelectionStore(cache.path.parent)
     selection = None
@@ -83,5 +94,6 @@ def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
             return False
     cache.save(snapshot)
     render_snapshot(snapshot, directory, timezone=client.zone.key, selection=selection,
-                    artwork_dir=cache.path.parent / "illustrations")
+                    artwork_dir=cache.path.parent / "illustrations",
+                    prepare_artwork=prepare_artwork)
     return not is_stale(snapshot)

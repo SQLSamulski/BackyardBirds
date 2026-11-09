@@ -53,7 +53,10 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
 5. Backyard displays the latest non-false-positive event (UTC timestamp, then event ID). M4's
    history/rarity/discovery evaluation remains available separately; the owner's M5 request
    supersedes its earlier use as the portrait selector.
-6. Resolve artwork (approved scientific illustration > normalized photo > placeholder).
+6. Resolve cached approved/bundled or owner-enabled generated engraving. An explicitly enabled
+   missing-art sync may generate one budgeted full-body text engraving before rendering. A cached
+   licensed photo remains a legacy fallback; with no usable art, use a readable text-only panel.
+   Never display a generic bird or pending-art message. Generated display is not human approval.
 7. Generate 3 screens to temporary files; validate dimensions/mode, encoded QR, byte size, and status; atomically replace last-known-good images.
 8. Publish only validated images; expose health/freshness for troubleshooting.
 

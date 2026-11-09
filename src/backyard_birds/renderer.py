@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from backyard_birds.artwork import bundled_illustration, draw_placeholder
+from backyard_birds.artwork import bundled_illustration
 from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, IllustrationCatalog
@@ -21,24 +21,22 @@ def render_backyard(day: BackyardDay) -> Image.Image:
         text_box(draw, value, box, size, style)
 
     draw.rounded_rectangle((16, 114, 616, 478), radius=4, outline=0)
-    text("Latest bird heard", (440, 124, 604, 151), 20, "serif")
-    text(day.featured.common_name, (440, 157, 604, 221), 29, "serif")
-    text(day.featured.scientific_name, (440, 226, 604, 261), 18, "italic")
     artwork = (IllustrationCatalog(day.artwork_dir).resolve(
         day.featured.scientific_name, size=HERO_ART_SIZE) if day.artwork_dir else None)
     if not artwork or artwork[1] != "Reviewed illustration":
         artwork = bundled_illustration(day.featured.scientific_name) or artwork
     if artwork:
         image.paste(artwork[0], (28, 126))
-    else:
-        draw_placeholder(draw, (120, 237))
-        text("Illustration pending", (28, 449, 414, 470), 14)
-    draw.line((426, 128, 426, 461), fill=0)
+        draw.line((426, 128, 426, 461), fill=0)
+    left = 440 if artwork else 28
+    text("Latest bird heard", (left, 124, 604, 151), 20, "serif")
+    text(day.featured.common_name, (left, 157, 604, 221), 29 if artwork else 34, "serif")
+    text(day.featured.scientific_name, (left, 226, 604, 261), 18, "italic")
     if day.recent:
-        text("Last heard", (440, 266, 604, 286), 14)
-        text(day.recent[0].detail, (440, 290, 604, 328), 15)
-    text("Field notes", (440, 333, 604, 360), 21, "serif")
-    text(day.fact, (440, 365, 604, 469), 18)
+        text("Last heard", (left, 266, 604, 286), 14)
+        text(day.recent[0].detail, (left, 290, 604, 328), 15)
+    text("Field notes", (left, 333, 604, 360), 21, "serif")
+    text(day.fact, (left, 365, 604, 469), 18)
 
     draw_recent_birds(image, earlier_species(day),
                       empty="No earlier species heard" if day.recent else "No recent detections")

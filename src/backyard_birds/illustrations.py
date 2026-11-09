@@ -122,7 +122,9 @@ class IllustrationCatalog:
         return metadata
 
     def add_candidate(self, scientific_name: str, value: bytes, *, generation: dict) -> str:
-        reference = self.reference(scientific_name)
+        reference = ({"kind": "text_prompt", "scientific_name": scientific_name,
+                      "prompt_sha256": digest(generation["prompt"].encode("utf-8"))}
+                     if generation.get("input_mode") == "text" else self.reference(scientific_name))
         plate = derivative(value)
         identifier = uuid.uuid4().hex
         directory = self.directory(scientific_name) / "candidates" / identifier
@@ -143,10 +145,16 @@ class IllustrationCatalog:
             raise ValueError("Invalid artwork candidate ID")
         directory = self.directory(scientific_name) / "candidates" / identifier
         metadata = json.loads((directory / "candidate.json").read_text(encoding="utf-8"))
-        reference = self.reference(scientific_name)
+        if metadata["source"].get("kind") == "text_prompt":
+            source_valid = (metadata["source"]["scientific_name"] == scientific_name
+                            and metadata["generation"].get("input_mode") == "text"
+                            and metadata["source"]["prompt_sha256"] == digest(
+                                metadata["generation"]["prompt"].encode("utf-8")))
+        else:
+            source_valid = metadata["source"]["sha256"] == self.reference(scientific_name)["sha256"]
         if (metadata["schema"] != 1 or metadata["id"] != identifier
                 or metadata["species_key"] != species_key(scientific_name)
-                or metadata["source"]["sha256"] != reference["sha256"]
+                or not source_valid
                 or metadata["original_sha256"] != digest(
                     (directory / "generated.original").read_bytes())
                 or metadata["derivative_sha256"] != digest(
@@ -179,7 +187,7 @@ class IllustrationCatalog:
 
     def resolve(self, scientific_name: str, *,
                 size: tuple[int, int] = ART_SIZE) -> tuple[Image.Image, str] | None:
-        """No network or writes. A broken approval degrades to a licensed reference or schematic."""
+        """Offline lookup: reviewed art, owner-enabled generated art, then licensed reference."""
         try:
             directory = self.directory(scientific_name)
         except ValueError:
@@ -194,6 +202,17 @@ class IllustrationCatalog:
                             original = (path / "generated.original").read_bytes()
                             return derivative(original, size=size), "Reviewed illustration"
                         return image.copy(), "Reviewed illustration"
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        try:
+            pointer = json.loads((directory / "generated.json").read_text(encoding="utf-8"))
+            path, metadata = self.candidate(scientific_name, pointer["id"])
+            if (pointer["display_policy"] == "owner-enabled-immediate"
+                    and metadata["status"] != "rejected"
+                    and metadata["generation"].get("input_mode") == "text"
+                    and metadata["generation"].get("prompt_version", "").endswith("full-body")):
+                return derivative((path / "generated.original").read_bytes(), size=size), \
+                    "Generated engraving"
         except (OSError, ValueError, KeyError, TypeError):
             pass
         try:
