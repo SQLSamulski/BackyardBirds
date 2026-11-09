@@ -9,7 +9,11 @@ from backyard_birds.illustrations import IllustrationCatalog, decode_image, dige
 
 
 def dashboard_master(name: str, root: Path | None = None) -> Image.Image | None:
-    """Prefer the bundled approved original, then a validated local generation."""
+    """Honor selected Sunburst cache pointers before older bundled illustration models."""
+    if root:
+        selected = IllustrationCatalog(root).selected_sunburst(name)
+        if selected:
+            return decode_image((selected[0] / "generated.original").read_bytes())
     try:
         key = species_key(name)
     except ValueError:

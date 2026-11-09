@@ -190,8 +190,11 @@ def test_ambiguous_failure_does_not_claim_remote_image_is_unchanged(tmp_path):
 def test_cli_is_dry_run_unless_explicit_and_invalid_input_hides_secrets(
         tmp_path, monkeypatch, capsys):
     import sys
+    from types import SimpleNamespace
 
     from backyard_birds.__main__ import main
+
+    monkeypatch.setattr("backyard_birds.publisher.datetime", SimpleNamespace(now=lambda tz: NOW))
 
     _, directory, state = setup(tmp_path)
     argv = ["birds", "publish-og", "--config", str(tmp_path / "config.json"),

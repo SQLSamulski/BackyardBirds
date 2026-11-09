@@ -202,10 +202,39 @@ class IllustrationCatalog:
         if approve:
             write_json(self.directory(scientific_name) / "approved.json", {"id": identifier})
 
+    def selected_sunburst(self, scientific_name: str) -> tuple[Path, dict] | None:
+        """Honor the selected cached engraving model before legacy bundled/reference art."""
+        try:
+            directory = self.directory(scientific_name)
+        except ValueError:
+            return None
+        for pointer in ("approved.json", "generated.json"):
+            try:
+                selected = json.loads((directory / pointer).read_text("utf-8"))
+                path, metadata = self.candidate(scientific_name, selected["id"])
+                generation = metadata["generation"]
+                permitted = (metadata["status"] == "approved" and metadata["review"]
+                             if pointer == "approved.json" else
+                             selected.get("display_policy") == "owner-enabled-immediate"
+                             and metadata["status"] != "rejected")
+                if (permitted and generation.get("model") == "openai/gpt-image-2.6-sunburst"
+                        and generation.get("input_mode") == "text"
+                        and generation.get("prompt_version", "").endswith("full-body")):
+                    return path, metadata
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+        return None
+
     def resolve(self, scientific_name: str, *,
                 size: tuple[int, int] = ART_SIZE,
                 ink_style: str = "threshold") -> tuple[Image.Image, str] | None:
         """Offline lookup: reviewed art, owner-enabled generated art, then licensed reference."""
+        selected = self.selected_sunburst(scientific_name)
+        if selected:
+            path, metadata = selected
+            return (derivative((path / "generated.original").read_bytes(), size=size,
+                               ink_style=ink_style), "Reviewed illustration"
+                    if metadata["status"] == "approved" else "Generated engraving")
         try:
             directory = self.directory(scientific_name)
         except ValueError:

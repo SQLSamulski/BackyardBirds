@@ -26,7 +26,9 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     artwork = (IllustrationCatalog(day.artwork_dir).resolve(
         day.featured.scientific_name, size=HERO_ART_SIZE,
         ink_style=day.artwork_ink_style) if day.artwork_dir else None)
-    if not artwork or artwork[1] != "Reviewed illustration":
+    selected = (IllustrationCatalog(day.artwork_dir).selected_sunburst(
+        day.featured.scientific_name) if day.artwork_dir else None)
+    if selected is None and (not artwork or artwork[1] != "Reviewed illustration"):
         artwork = bundled_illustration(day.featured.scientific_name,
                                        ink_style=day.artwork_ink_style) or artwork
     if artwork:

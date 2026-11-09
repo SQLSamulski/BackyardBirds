@@ -76,9 +76,10 @@ class SpendLedger:
                 max_attempts: int) -> None:
         total, attempt = money(total_usd), money(attempt_usd)
         if (not re.fullmatch(r"[a-z0-9-]{1,80}", budget_id)
-                or not 0 < attempt <= total <= 10_000_000
+                or not 0 < attempt <= min(total, 10_000_000) or total > 30_000_000
                 or type(max_attempts) is not int or not 1 <= max_attempts <= 3):
-            raise ValueError("A budget ID, positive caps up to $10, and 1–3 attempts are required")
+            raise ValueError("A budget ID, total cap up to $30, attempt cap up to $10, "
+                             "and 1–3 attempts are required")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.path) as connection:
             connection.execute("CREATE TABLE IF NOT EXISTS budgets "
