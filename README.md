@@ -4,6 +4,8 @@ A private, family-focused digital field guide to the birds heard around our home
 
 This is a real software project with a simple development process: documentation first, offline rendering, BirdNET-Go integration, artwork curation, then controlled deployment.
 
+**Hardware options (planned, not yet implemented):** The existing spare TRMNL OG remains the guaranteed fallback. The [multi-display roadmap](docs/MULTI_DISPLAY.md) adds optional E1003 10.3-inch grayscale and E1004 13.3-inch six-color native rendering, separate delivery adapters, and a single local Docker admin page to configure/monitor up to three displays.
+
 ## Product
 
 Three rotating screens, each retaining a **Know More** QR code:
@@ -102,6 +104,7 @@ sources](docs/SPECIES_ACCOUNTS.md) for the current presentation and its scientif
 - [Visual design](docs/DESIGN.md)
 - [OpenRouter illustration workflow](docs/ILLUSTRATIONS.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Multi-display renderer and device management plan](docs/MULTI_DISPLAY.md)
 - [Codex's first task](docs/CODEX_FIRST_TASK.md)
 - [Acceptance / testing](docs/ACCEPTANCE.md)
 - [Git basics](docs/GIT_WORKFLOW.md)
