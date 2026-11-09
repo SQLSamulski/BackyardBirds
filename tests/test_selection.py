@@ -198,6 +198,41 @@ def test_rarity_uses_local_active_dates_prior_to_window_not_global_status():
     assert result["candidates"] == {}  # Bootstrap rarity never becomes first-ever.
 
 
+@pytest.mark.parametrize("confidence,count,separation,expected", [
+    (0.75, 2, 60, True), (0.84, 2, 60, True),
+    (0.749, 2, 60, False), (0.95, 1, 60, False),
+    (0.95, 2, 59, False), (0.95, 2, 1800, True), (0.95, 2, 1801, False),
+])
+def test_uncommon_has_gentler_evidence_without_weakening_discoveries(
+        confidence, count, separation, expected):
+    snapshot = rare_history()
+    # Reference dates also qualify at 75%; use the same floor in both windows.
+    rows = [replace(r, confidence=0.75) for r in snapshot.detections if r.id < 110]
+    current = [event(200+i, T0-timedelta(hours=1)+timedelta(seconds=i*separation),
+                     NEW, confidence) for i in range(count)]
+    result = evaluate(history(rows+current), None, POLICY, ZONE)
+    assert result["decision"]["rarity_assessed"]
+    assert (NEW in result["decision"]["uncommon"]) == expected
+    assert confirmation(current, POLICY) is None  # Still requires 3 at >=85%.
+
+
+def test_uncommon_tuning_and_legacy_policies_preserve_discovery_baseline(tmp_path):
+    snapshot, state = candidate()
+    state = approve_state(state)
+    baseline_stamp, known = state["baseline"], state["known"]
+    # Legacy stored state has neither new field and remains readable.
+    state["policy"].pop("uncommon_confidence")
+    state["policy"].pop("uncommon_confirmations")
+    store = SelectionStore(tmp_path)
+    store.save(state)
+    for policy in (POLICY, replace(POLICY, uncommon_confidence=0.8, uncommon_confirmations=3)):
+        state = evaluate(snapshot, store.load(ORIGIN), policy, ZONE)
+        assert state["continuous"] and state["baseline"] == baseline_stamp
+        assert state["known"] == known and state["candidates"][NEW]["approved"]
+        assert state["decision"]["reason"] == "New in this record"
+        store.save(state)
+
+
 @pytest.mark.parametrize("kind", ["short_history", "few_days", "low_confidence", "no_repeat"])
 def test_insufficient_rarity_evidence_does_not_claim_uncommon(kind):
     snapshot = rare_history()
@@ -245,6 +280,12 @@ def test_confirmation_across_dst_transitions_uses_elapsed_utc(end, times):
 
 
 @pytest.mark.parametrize("field,value", [("confidence", -1), ("confidence", float("nan")),
+                                       ("uncommon_confidence", -1),
+                                       ("uncommon_confidence", 1.01),
+                                       ("uncommon_confidence", float("nan")),
+                                       ("uncommon_confirmations", 1),
+                                       ("uncommon_confirmations", 21),
+                                       ("uncommon_confirmations", True),
                                        ("confirmations", 1), ("confirmations", 100),
                                        ("hold_minutes", 0), ("minimum_active_days", 31),
                                        ("separation_seconds", 3600)])

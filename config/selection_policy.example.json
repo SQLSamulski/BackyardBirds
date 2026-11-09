@@ -1,6 +1,8 @@
 {
   "confidence": 0.85,
   "confirmations": 3,
+  "uncommon_confidence": 0.75,
+  "uncommon_confirmations": 2,
   "separation_seconds": 60,
   "confirmation_minutes": 30,
   "discovery_hours": 24,
