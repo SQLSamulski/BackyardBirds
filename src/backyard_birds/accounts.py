@@ -2,6 +2,8 @@
 
 # Manually paraphrased from the cited Cornell/government accounts, checked 2026-11-07.
 SPECIES_FACTS = {
+    "Anas crecca": "A small dabbling duck that feeds in shallow water, gathering seeds "
+                   "and tiny aquatic animals.",
     "Corvus brachyrhynchos": "Crows often remain in family groups year-round. "
                             "Young from earlier years may stay with their parents.",
     "Corvus ossifragus": "Listen for a short, nasal call, often given as two notes. "

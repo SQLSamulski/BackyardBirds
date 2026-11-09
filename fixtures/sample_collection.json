@@ -396,7 +396,7 @@
     }
   ],
   "qr_targets": {
-    "activity": "http://example.invalid/ui/activity"
+    "activity": "http://example.invalid/ui/dashboard"
   },
   "guide_feature": "Sphyrapicus varius",
   "catalog": [
@@ -435,6 +435,7 @@
     },
     {
       "catalog_id": "015",
+      "uncommon_here": true,
       "common_name": "Yellow-bellied Sapsucker",
       "scientific_name": "Sphyrapicus varius",
       "recorded_since": "2026-10-20",

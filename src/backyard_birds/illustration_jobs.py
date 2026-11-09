@@ -168,7 +168,7 @@ class OpenRouterStudio:
         species_key(name)
         if not re.fullmatch(r"[a-z0-9.-]+/[a-z0-9._-]+", model):
             raise ValueError("Invalid model identifier")
-        if job.get("pricing_mode") == "token_trial":
+        if job.get("pricing_mode") in {"token_trial", "token_budget"}:
             from backyard_birds.premium_trial import generate_sunburst_trial
 
             return generate_sunburst_trial(self, job, credential)

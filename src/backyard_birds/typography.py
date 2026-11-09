@@ -8,7 +8,10 @@ FONTS = Path(__file__).with_name("fonts")
 
 
 def font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont:
-    name = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
+    if style == "sans":
+        # Pixel fonts must never be interpolated to arbitrary point sizes.
+        size = 16 if size >= 16 else 12
+    name = {"sans": f"TRMNL{size}-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
             "bold": "CrimsonText-Bold.ttf",
             "italic": "CrimsonText-Italic.ttf"}[style]
     # Pillow's default depends on optional Raqm availability. Keep this English
@@ -36,12 +39,18 @@ def text_box(
     draw: ImageDraw.ImageDraw, text: str, box: tuple[int, int, int, int],
     size: int = 18, style: str = "sans", minimum: int = 14,
 ) -> tuple[str, ...]:
-    """Fit without spilling; ellipsize pathological content at the readable floor."""
+    """Fit without spilling; ellipsize pathological content at the readable floor.
+
+    Sans uses only native 16/12px strikes (legacy 14/15px requests select 12).
+    Serif styles retain continuous size fitting and the supplied minimum.
+    """
     x, y, right, bottom = box
-    for px in range(size, minimum - 1, -1):
+    sizes = ([16, 12] if size >= 16 else [12]) if style == "sans" else range(
+        size, minimum - 1, -1)
+    for px in sizes:
         face = font(px, style)
         wrapped = lines(text, face, right - x)
-        step = px + 3
+        step = px + (2 if style == "sans" else 3)
         capacity = (bottom - y) // step
         if len(wrapped) <= capacity and all(face.getlength(line) <= right - x for line in wrapped):
             break

@@ -24,18 +24,21 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         groups[record.scientific_name].append(record)
     ordered = sorted(groups, key=lambda name: (-len(groups[name]), name))
     hourly = [0] * 24
-    rows, catalog = [], []
+    rows, clock_rows, catalog = [], [], []
     missing_fact = MISSING_ACCOUNT
     for rank, name in enumerate(ordered, 1):
         records = sorted(groups[name], key=lambda r: (r.timestamp, r.id))
         latest = records[-1]
         bird = Bird(latest.common_name, name)
         counts = [0] * 24
+        clock_counts = [0] * 24
         for record in records:
             index = int((record.timestamp - start).total_seconds() // 3600)
             counts[index] += 1
             hourly[index] += 1
+            clock_counts[record.timestamp.astimezone(zone).hour] += 1
         rows.append(ActivitySpecies(bird, tuple(counts)))
+        clock_rows.append(ActivitySpecies(bird, tuple(clock_counts)))
         catalog.append(CatalogEntry(
             bird, f"{rank:02d}", records[0].timestamp.astimezone(zone).date(),
             latest.timestamp.astimezone(zone).date(), len(records),
@@ -55,7 +58,8 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         recent=recent, rare=(), hourly=tuple(hourly), species=len(groups),
         qr_target=latest_entry.qr_target if latest_entry else f"{snapshot.public_url}/ui/dashboard",
         as_of=snapshot.as_of, bin_starts=bins, activity_species=tuple(rows),
-        activity_qr=f"{snapshot.public_url}/ui/analytics/activity", catalog=tuple(catalog),
+        activity_qr=f"{snapshot.public_url}/ui/dashboard", catalog=tuple(catalog),
+        clock_activity_species=tuple(clock_rows),
         sample_data=False, stale=stale)
     if selection is None or selection["as_of"] != snapshot.as_of.isoformat():
         return day
@@ -67,23 +71,35 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         utc_instant(e["first"]).astimezone(zone).date(),
         utc_instant(e["last"]).astimezone(zone).date(), e["events"],
         SPECIES_FACTS.get(e["scientific_name"], missing_fact), "Our backyard records",
-        f"{snapshot.public_url}/ui/detections/{e['latest_id']}")
+        f"{snapshot.public_url}/ui/detections/{e['latest_id']}",
+        uncommon_here=e.get("historical_uncommon") if not stale else None,
+        recorded_days=e.get("recorded_days"))
         for e in decision["catalog"])
     featured = next((e for e in history_catalog
                      if e.bird.scientific_name == day.featured.scientific_name), None)
-    uncommon = tuple(Bird(e.bird.common_name, e.bird.scientific_name, "Uncommon here")
-                     for e in history_catalog if e.bird.scientific_name in decision["uncommon"])
-    history_status = (f"Uncommon here · previous {decision['rarity_days']} days"
-                      if decision["rarity_assessed"] else "More listening needed to assess rarity")
+    recently_recorded = {r.scientific_name for r in snapshot.detections
+                         if r.confidence >= selection["policy"]["confidence"]}
+    rare = tuple(Bird(e.bird.common_name, e.bird.scientific_name, "Rare")
+                 for e in history_catalog if e.uncommon_here is True
+                 and e.bird.scientific_name in recently_recorded)
+    historical_assessed = decision.get("historical_rarity_assessed", False)
+    history_status = ("Rare in our backyard record" if historical_assessed
+                      else "More listening needed to assess rarity")
     if not selection["continuous"]:
         history_status = "Earlier records need review"
     if stale:
         history_status = "Earlier field notes · rarity not assessed"
+    candidate = selection.get("candidates", {}).get(day.featured.scientific_name, {})
+    first_observation = bool(
+        not stale and selection["continuous"] and candidate.get("eligible")
+        and candidate.get("approved") and candidate.get("confirmed_at")
+        and (clock or snapshot.as_of) < utc_instant(candidate["confirmed_at"])
+        + timedelta(hours=selection["policy"]["discovery_hours"]))
     return replace(day, featured=featured.bird if featured else day.featured,
                    fact=featured.fact if featured else day.fact,
                    qr_target=featured.qr_target if featured else day.qr_target,
                    guide_feature=featured.bird.scientific_name if featured else None,
                    catalog=history_catalog, catalog_history=True, selection_applied=True,
-                   feature_context="Latest bird heard", rare=uncommon if not stale else (),
-                   rarity_assessed=decision["rarity_assessed"] and not stale,
-                   history_status=history_status)
+                   feature_context="Latest bird heard", rare=rare if not stale else (),
+                   rarity_assessed=historical_assessed and not stale,
+                   history_status=history_status, first_observation=first_observation)

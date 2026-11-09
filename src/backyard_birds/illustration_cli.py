@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from backyard_birds.birdnet_images import BirdNETImages
+from backyard_birds.config import DEFAULT_INK_STYLE
 from backyard_birds.fixture import load_fixture
 from backyard_birds.illustration_jobs import OpenRouterStudio
 from backyard_birds.illustrations import INK_STYLES, IllustrationCatalog
@@ -43,7 +44,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     preview.add_argument("--candidate", required=True)
     preview.add_argument("--fixture", type=Path, required=True)
     preview.add_argument("--output", type=Path, required=True)
-    preview.add_argument("--ink-style", choices=INK_STYLES, default="threshold")
+    preview.add_argument("--ink-style", choices=INK_STYLES, default=DEFAULT_INK_STYLE)
     status = operations.add_parser("status", help="inspect local asset and candidate state")
     for command in (reference, birdnet, review, preview, status):
         command.add_argument("--scientific-name", required=True)

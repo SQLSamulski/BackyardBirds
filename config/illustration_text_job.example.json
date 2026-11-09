@@ -1,11 +1,13 @@
 {
   "scientific_name": "Zonotrichia albicollis",
-  "model": "bytedance-seed/seedream-4.5",
-  "resolution": "2K",
-  "aspect_ratio": "1:1",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "pricing_mode": "token_budget",
+  "token_generation_authorized": false,
+  "size": "1024x1024",
+  "quality": "high",
   "input_mode": "text",
-  "budget_id": "sparrow-text-trial",
-  "total_usd": "1.00",
-  "per_attempt_usd": "0.10",
+  "budget_id": "sunburst-text-engraving",
+  "total_usd": "1.25",
+  "per_attempt_usd": "0.25",
   "max_attempts": 1
 }

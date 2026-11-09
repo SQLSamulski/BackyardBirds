@@ -27,7 +27,31 @@ last-heard time, concise field notes, recently heard and QR. The owner removed i
 in M5 to enlarge the art. The portrait uses the most recent non-false-positive event by UTC
 timestamp/event ID, not the most-heard species or historical feature suggestion.
 
-**Activity:** 24 hourly bins and top 6-8 species in a monochrome heatmap, accurate label/legend and timestamp, compact recent birds, QR.
+**Activity:** top six species in a monochrome heatmap, with 14 local observation hours
+(6 AM–7 PM), Morning (midnight–6 AM) and Night (8 PM–midnight). These retain every event
+in the rolling 24-hour window.
+Use uniform TRMNL12 names/data, separate names/totals/chart with rules, and label each hour
+with its number and sun/moon guide. Night records are combined, never discarded. The QR opens
+BirdNET-Go's main dashboard. See M2_LAYOUTS.md for the retained-history rationale and DST semantics.
+
+The shared Recently heard panel uses native 12px names and AM/PM times, with a 20px serif
+heading. Fit up to five complete groups by their actual one/two-line name height; do not
+shrink below 12px or overlap the QR. Show distinct species in event order. Backyard excludes
+its portrait species; Activity includes its latest species. Long wrapped names may reduce
+the number of complete entries that fit. Activity's Morning/Night time-range legend sits
+at the lower right beneath the chart.
+
+Consecutive same-species detections are grouped into a time span with an acoustic-event
+count (for example `5:21–5:24 PM ×6`). The list selects the most recent run per species;
+it never combines runs separated by another species. Counts describe sound events, not
+individual birds. All chart totals remain unchanged.
+The portrait's Last heard now also shows its latest consecutive run's span/count without a
+timezone abbreviation, preserving both dates across midnight. UTC instants and DST grouping
+remain intact. Selection still follows the newest event. A reviewed,
+confirmed and unexpired discovery after the established baseline changes the heading to
+`First Observation`, with a fine double border outside the art plate. It means first in the
+available backyard record, never a lifetime-first claim. Stale/unreviewed/expired/known birds
+keep the ordinary heading and border; missing art retains the readable text composition.
 
 **Field Guide:** a distinct species register with earliest available and latest record dates,
 plus an independent daily species study and contextual QR. Date ordering does not imply rarity
@@ -39,15 +63,33 @@ as first-ever after database resets or stale imports.
 
 ## Common elements
 
+M5 typography refinement: all three pages use bundled TRMNL16 for body text and
+TRMNL12 for compact metadata. Keep these pixel fonts at their native sizes; constrained
+body copy may fall back from 16 to 12, never an interpolated size. Crimson Text remains
+the title, heading, common-name and italic scientific-name face. Text stays undithered.
+The Backyard field-note block starts higher to accommodate six 16px lines. Hardware
+readability is still an acceptance gate; inspect the Latest bird heard preview first.
+
 - Personal header `Our Backyard Birds`, bold Crimson Text title, full italic subtitle,
   accepted property engraving (208×104) and three separated summary columns using the full header height.
   Keep the calendar date, AM/PM update time and timezone together below the subtitle;
   explicitly mark stale/sample data.
   Summary species count covers the rolling 24 hours, not the calendar day.
-- QR labeled `Detection Details`, centered above the code with a clear gap. M6 adds the owner's destination split: Backyard opens a
+- Contextual QR label centered above the code with a clear gap. M6 adds the owner's destination split: Backyard opens a
   species-specific learn-and-listen page; Activity and Field Guide open contextual BirdNET-Go
   pages. Validate species/audio identity, unavailable-audio copy and phone playback.
 - Clear `last updated` / `data unavailable` status and stale display indicator.
+
+The latest M5 labels are `Detection Details` on Backyard, `Go to Dashboard` on Activity,
+and `Learn More` inside the full-height Species study panel on Field Guide. All retain
+the same QR dimensions and quiet zone; label changes do not alter destinations. Recently
+heard groups have sparse one-pixel dotted dividers, preserving native 1-bit output. Register
+entries with low historical backyard frequency have a star and an inline `Rare` legend.
+The header's `rare / 24h` card counts those historically rare species heard in the past 24 hours.
+Register
+rows use a 43px pitch, 20px common names and 14px italic scientific names for a clearer gap
+before the next species. Backyard engravings default to Floyd–Steinberg and fit their full
+subject more closely within 386×340, trimming only surrounding white paper with an 8px margin.
 
 ## Source artwork
 

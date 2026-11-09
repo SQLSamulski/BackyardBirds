@@ -69,7 +69,7 @@ def test_missing_art_and_empty_collections(monkeypatch):
     day = replace(load_fixture(FIXTURE), recent=(), rare=(), hourly=(0,) * 24, species=0)
     labels = []
     import backyard_birds.renderer as renderer
-    monkeypatch.setattr(renderer, "bundled_illustration", lambda _: None)
+    monkeypatch.setattr(renderer, "bundled_illustration", lambda _, **kwargs: None)
 
     original = renderer.text_box
 

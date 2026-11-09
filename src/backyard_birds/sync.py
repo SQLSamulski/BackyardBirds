@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from backyard_birds.birdnet import BirdNETClient, BirdNETError, Snapshot
 from backyard_birds.cache import SnapshotCache
-from backyard_birds.config import SCREEN_NAMES
+from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
@@ -25,7 +25,7 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                     timezone: str = "America/New_York", stale: bool = False,
                     selection: dict | None = None, artwork_dir: Path | None = None,
                     prepare_artwork: Callable[[str], str] | None = None,
-                    ink_style: str = "threshold") -> None:
+                    ink_style: str = DEFAULT_INK_STYLE) -> None:
     day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot), selection=selection,
                  clock=datetime.now(UTC))
     day = replace(day, artwork_dir=artwork_dir, artwork_ink_style=ink_style)
@@ -60,7 +60,7 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
 def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
          policy: SelectionPolicy | None = None, reset_baseline: bool = False,
          prepare_artwork: Callable[[str], str] | None = None,
-         ink_style: str = "threshold") -> bool:
+         ink_style: str = DEFAULT_INK_STYLE) -> bool:
     """Return fresh=False after source failure; never substitute synthetic data."""
     store = SelectionStore(cache.path.parent)
     selection = None

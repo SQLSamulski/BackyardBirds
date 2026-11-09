@@ -56,6 +56,26 @@ You are implementing a reliable, maintainable Python application that produces a
 3. Screen output, when applicable: exact 800 × 480; PNG mode `1`; QR decoded by a real QR reader; visual preview at **native** size.
 4. Tests must cover at least normal, empty/error, and an edge case relevant to the change.
 5. PR summary with files changed, how to reproduce, screenshot/preview if visual, and remaining risks.
+6. Every PR handoff must show freshly rendered results for **all three screens** (Backyard,
+   Activity and Field Guide), even when the change focuses on one page. Include all three
+   previews in the PR description and the user-facing handoff. Fetch current BirdNET-Go
+   data and rerender all three pages for each PR handoff; never reuse an earlier PNG or
+   present stale cached data as the review result. If live acquisition fails, report that
+   failure and label any optional fixture preview explicitly. Offline tests may use fixtures.
+   For artwork comparisons, identify the selected catalog
+   image and conversion profile; never silently substitute an older cached illustration
+   for a newer comparison candidate or imply that an unselected candidate is active.
+
+## Selected illustration style
+
+The owner selected GPT Image 2.6 Sunburst as the engraving model. Reuse accepted Sunburst
+originals; do not silently fall back to older Sparrow artwork or another generation model.
+The accepted White-throated Sparrow is bundled with its original, native derivative and
+provenance. New paid jobs still require explicit budget authorization and the shared ledger;
+choosing a model does not increase the existing budget.
+Floyd–Steinberg is the default for render, sync and illustration preview. Hero engravings
+trim surrounding white paper and fit the complete animal inside 386×340 with an 8px margin.
+Do not silently revert to threshold or shrink the bird by fitting the full blank square.
 
 ## First assigned task
 

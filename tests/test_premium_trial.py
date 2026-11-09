@@ -80,7 +80,45 @@ def test_rate_increase_blocks_premium_spend_and_trial_cannot_be_auto_refresh(tmp
         OpenRouterStudio(catalog, client=client).generate(settings(), enabled=True, key="test")
     assert not any(r.method == "POST" for r in requests)
     with pytest.raises(ValueError, match="standalone"):
-        ensure_engraving(settings()["scientific_name"], catalog, settings(), key="test")
+        ensure_engraving("Turdus migratorius", catalog, settings(), key="test")
+
+
+def test_selected_sunburst_generation_is_disabled_without_new_authorization(tmp_path):
+    client, requests = provider()
+    job = settings() | {"pricing_mode": "token_budget", "token_generation_authorized": False}
+    with pytest.raises(ValueError, match="authorization"):
+        OpenRouterStudio(IllustrationCatalog(tmp_path), client=client).generate(
+            job, enabled=True, key="test")
+    assert requests == []
+
+
+def test_waterbird_pose_keeps_full_body_and_avoids_perching(tmp_path):
+    client, requests = provider()
+    studio = OpenRouterStudio(IllustrationCatalog(tmp_path), client=client)
+    studio.generate(settings() | {"scientific_name": "Anas crecca",
+                                  "pose": "standing-waterbird"}, enabled=True, key="test")
+    prompt = json.loads(requests[-1].content)["prompt"]
+    assert "both webbed feet fully visible" in prompt and "perched" not in prompt
+    assert "every tail feather" in prompt
+
+
+def test_sunburst_cache_miss_can_generate_once_with_separate_authorization(tmp_path, monkeypatch):
+    import backyard_birds.missing_art as missing
+
+    client, requests = provider()
+    catalog = IllustrationCatalog(tmp_path / "illustrations")
+    monkeypatch.setattr(missing, "OpenRouterStudio",
+                        lambda c, ledger_path=None: OpenRouterStudio(c, client=client))
+    job = settings() | {"pricing_mode": "token_budget", "token_generation_authorized": True}
+    name = "Turdus migratorius"
+    assert ensure_engraving(name, catalog, job, key="test") == "generated"
+    assert ensure_engraving(name, catalog, job) == "cached"
+    assert sum(r.method == "POST" for r in requests) == 1
+    pointer = json.loads((catalog.directory(name) / "generated.json").read_text())
+    _, metadata = catalog.candidate(name, pointer["id"])
+    assert metadata["generation"]["model"] == MODEL
+    assert metadata["generation"]["pricing_mode"] == "token_budget"
+    assert metadata["status"] == "pending"
 
 
 def test_unreported_or_excessive_premium_bill_never_activates_art(tmp_path):

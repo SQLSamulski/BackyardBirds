@@ -62,6 +62,14 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
 
 ## TRMNL strategy
 
+The Activity plate groups the rolling window's actual event timestamps by local clock hour,
+separately from the original minute-anchored UTC bins used for normalization. Its 14 observation
+columns (6 AM–7 PM), Morning (midnight–6 AM) and Night (8 PM–midnight) summaries preserve
+all counts, including DST folds/gaps.
+Both occurrences of a repeated local hour combine in its clock-hour column. The QR opens the
+main BirdNET-Go dashboard. Synthetic hourly fixtures regroup their supplied bins by local start
+hour; no fractional-hour precision is invented from fixture aggregates.
+
 TRMNL OG = 800x480, black and white. We can use multiple private plugin screens in a playlist, **subject to actual account/firmware capabilities**. Avoid assuming one webhook rotates three independently unless verified. Keep a common QR component across all.
 
 Images must remain legible at native resolution. Target conservative PNG size pending physical testing; don't bake the detailed high-resolution mockups directly into the panel.

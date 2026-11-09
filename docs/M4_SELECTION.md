@@ -162,3 +162,23 @@ manual approval, expiry including cache rendering, feature holds, sparse rarity 
 data, stale failure/recovery, full-history degradation, native layout bounds/QRs and DST folds/gaps.
 M1 pixel regression and M2/M3 tests remain supported. Hardware readability and optical phone
 scanning still require physical review.
+
+## Historical Field Guide flags
+
+Field Guide stars now use all retained history, separately from current-window feature rules
+above. For each species, store its qualifying local recorded dates and
+whether that count is at most `uncommon_fraction` of all qualifying recorded dates. Use the
+existing confidence floor, minimum active dates and minimum history span. At least one
+qualifying species record is required; a historical frequency description does not require
+today's repeated confirmation and does not independently confirm a species identification.
+The header's **rare / 24h** count is the number of historically rare species with any qualifying
+detection in the current 24-hour window, not the old repeated-burst feature count.
+Persist per-entry `historical_uncommon` (true/false/null) and `recorded_days`; old states without
+these fields remain readable but unmarked until fresh history is assessed. Stale/discontinuous
+or insufficient history never supplies a positive historical flag. See SPECIES_ACCOUNTS.md.
+
+Latest bird heard now shows its newest consecutive run's span/count. A first-observation
+heading/double frame requires that same latest species to have an eligible, manually approved,
+confirmed discovery after the baseline, before expiry, with fresh continuous history. Known
+species seeded on first import do not become first observations. This presentation never
+changes discovery approval, creates a lifetime-first claim, or replaces newest-event selection.
