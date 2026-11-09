@@ -1,0 +1,15 @@
+{
+  "scientific_name": "Zonotrichia albicollis",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "input_mode": "text",
+  "art_direction": "audubon-botanical-watercolor-v2",
+  "size": "1024x1536",
+  "quality": "high",
+  "pricing_mode": "token_budget",
+  "token_generation_authorized": false,
+  "portrait_generation_authorized": false,
+  "budget_id": "example-portrait-needs-owner-allocation",
+  "total_usd": "5.00",
+  "per_attempt_usd": "0.25",
+  "max_attempts": 1
+}

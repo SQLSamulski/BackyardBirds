@@ -64,15 +64,15 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
 
 One collector/cache and approved illustration catalog feed one or many independently configured devices. Store a persistent display registry with id, friendly name, native render profile, transport/credential reference, enabled flag, playlist or pinned screen, refresh interval, preview and last-good/failure status. Deliver per-device native images using independently tested transport adapters. Device settings and status must be manageable via a LAN-restricted Docker-hosted configuration UI by M7; no such UI currently exists. The spare TRMNL OG alone remains a fully supported deployment, and optional Seeed delivery may not delay it.
 
-Keep original, licensed, reviewed artwork masters in persistent storage. All high-resolution and color variants must be derived from source masters, not scaled from 186x137 or 386x340 mode-1 thumbnails. Color artwork requires independent owner review. E1004 can use a reviewed monochrome art plate or retain its dated last-good plate; it does not fall back to a dashboard. Do not change BirdNET-Go or Home Assistant integrations to accommodate the display variants.
+Keep original, licensed, reviewed artwork masters in persistent storage. All high-resolution and color variants must be derived from source masters, not scaled from 186x137 or 386x340 mode-1 thumbnails. Color artwork requires independent owner review. E1004 retains its dated last-good accepted color plate when art is unavailable; it does not fall back to an OG engraving or dashboard. Do not change BirdNET-Go or Home Assistant integrations to accommodate the display variants.
 
 E1004 has a distinct `art_plate` content mode rather than a dashboard playlist. Its selector
 deduplicates the current rolling 24-hour detections by scientific species key, prioritizes
 historically Rare species within that pool, and plans 20-minute slots (15 minutes configurable).
 Keep art selection, asset generation/review, native six-color rendering and physical scheduling
 separate. Use profile/style-specific master variants under each species so an E1004 art plate
-cannot replace the OG/E1003 engraving. Captions come from normalized observations and sourced
-species accounts, never text painted by the image model. No historical Audubon plate is an asset.
+cannot replace the OG/E1003 engraving. Restrained species/date inscriptions come from normalized observations, never text painted by
+the image model; sourced accounts remain in metadata/details rather than a paragraph on the plate. No historical Audubon plate is an asset.
 Empty/stale inputs stop art rotation and preserve the dated last-good plate. A device-busy state
 cannot create overlapping refreshes, a generation loop or a failure on the dashboard devices.
 

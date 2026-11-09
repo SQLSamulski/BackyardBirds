@@ -1,0 +1,73 @@
+{
+  "sample": false,
+  "as_of": "2026-11-09T19:57:43+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "b82f5dc09694ea99f58545e921d31e6a9251bc839e0c7688ee65cb38cedf5e20"
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "e3bc7d2df26826f0aa9d5b3db2e11af10889dfebec04ba44eafd84424ef03b87"
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "a2aada7aa3e5c483f3786c004a6362bfc609ddd966933eea81deab80efd5fdf8"
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "8f1175125e2ad45d440b09317b4bddf04f8d711faa1d47aacb8ac038fc495ced"
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "0dd155099694974e94561f9d170cf36a19510712cc5c22835835338aca1c5575"
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "7d57e19278205eb9f8f299e25a0c6dbabd56e366c52accc9ace4b474a2f5c24b"
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20"
+    }
+  ],
+  "expected_layouts": 7,
+  "complete": true,
+  "artwork_status": "E1004 explicitly selected unapproved color candidate; not activated",
+  "validation": "Seven native formats/palettes and six dashboard QR codes passed"
+}

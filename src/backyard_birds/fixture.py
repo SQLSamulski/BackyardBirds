@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from backyard_birds.birdnet import Detection, normalize
 from backyard_birds.config import DEFAULT_INK_STYLE
 
 
@@ -68,6 +69,7 @@ class BackyardDay:
     clock_activity_species: tuple[ActivitySpecies, ...] | None = None
     first_observation: bool = False
     historical_replay: bool = False
+    art_observations: tuple[Detection, ...] = ()
 
 
 def valid_url(target: str) -> str:
@@ -151,9 +153,14 @@ def collection_fields(data: dict, day: BackyardDay) -> BackyardDay:
     if feature is not None and feature not in {e.bird.scientific_name for e in catalog}:
         raise ValueError("guide_feature must identify an entry in the supplied catalog")
     activity_qr = data.get("qr_targets", {}).get("activity")
+    observations = tuple(normalize(item) for item in data.get("art_observations", []))
+    if any(record is None for record in observations):
+        raise ValueError("Synthetic art observations must not contain false positives")
+    if observations and as_of is None:
+        raise ValueError("Art observations require an explicit sample as_of")
     return replace(day, as_of=as_of, bin_starts=starts, activity_species=activity,
                    activity_qr=valid_url(activity_qr) if activity_qr is not None else None,
-                   catalog=tuple(catalog), guide_feature=feature)
+                   catalog=tuple(catalog), guide_feature=feature, art_observations=observations)
 
 
 def load_fixture(path: Path) -> BackyardDay:

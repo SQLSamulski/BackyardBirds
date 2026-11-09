@@ -128,3 +128,36 @@ def test_unreported_or_excessive_premium_bill_never_activates_art(tmp_path):
         with pytest.raises(ValueError, match="cost|allocation"):
             OpenRouterStudio(catalog, client=client).generate(settings(), enabled=True, key="test")
         assert catalog.resolve(settings()["scientific_name"]) is None
+
+
+def test_portrait_needs_separate_authorization_and_keeps_pending_master(tmp_path):
+    base_client, _ = provider()
+    requests = []
+    buffer = io.BytesIO()
+    Image.new("RGB", (1024, 1536), "white").save(buffer, format="PNG")
+
+    def handle(request):
+        requests.append(request)
+        if request.method == "POST":
+            return httpx.Response(200, json={"data": [{
+                "b64_json": base64.b64encode(buffer.getvalue()).decode()}], "usage": {"cost": .08}})
+        response = base_client.send(request)
+        data = response.json()
+        if "endpoints" in data:
+            data["endpoints"][0]["supported_parameters"]["aspect_ratio"] = {"values": ["2:3"]}
+        return httpx.Response(200, json=data)
+
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    catalog = IllustrationCatalog(tmp_path)
+    studio = OpenRouterStudio(catalog, client=client)
+    job = settings() | {"art_direction": "audubon-botanical-watercolor-v2", "size": "1024x1536"}
+    with pytest.raises(ValueError, match="authorization"):
+        studio.generate(job, enabled=True, key="test")
+    assert requests == []
+    identifier = studio.generate(job | {"portrait_generation_authorized": True},
+                                 enabled=True, key="test")
+    _, metadata = catalog.candidate(job["scientific_name"], identifier)
+    prompt = metadata["generation"]["prompt"]
+    assert "Transparent layered watercolor" in prompt and "Cornus florida" in prompt
+    assert "Pure WHITE" in prompt and "NO spring blossoms" in prompt
+    assert metadata["status"] == "pending" and catalog.resolve(job["scientific_name"]) is None
