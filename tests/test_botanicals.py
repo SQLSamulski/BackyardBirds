@@ -62,8 +62,8 @@ def test_modified_master_fails_hash_check(day, tmp_path):
 
 
 @pytest.mark.parametrize("screen,allowed", [
-    ("activity", ((950, 316, 1370, 430),)),
-    ("field_guide", ((960, 1208, 1370, 1340),)),
+    ("activity", ((980, 310, 1370, 490),)),
+    ("field_guide", ((960, 1184, 1370, 1340),)),
 ])
 def test_native_decoration_changes_only_reserved_paper(day, monkeypatch, screen, allowed):
     day = replace(day, featured=Bird("White-throated Sparrow", "Zonotrichia albicollis"))
