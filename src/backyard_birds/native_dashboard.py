@@ -29,7 +29,7 @@ class NativePage:
         self.draw = ImageDraw.Draw(self.image)
 
     def text(self, value: str, box: tuple[int, int, int, int], size: int = 36,
-             style: str = "sans", minimum: int = 26) -> tuple[str, ...]:
+             style: str = "sans", minimum: int = 26, *, center: bool = False) -> tuple[str, ...]:
         files = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
                  "bold": "CrimsonText-Bold.ttf", "italic": "CrimsonText-Italic.ttf"}
         x, y, right, bottom = box
@@ -50,7 +50,8 @@ class NativePage:
                 while line and face.getlength(line + "…") > right-x:
                     line = line[:-1]
                 wrapped[index] = line + "…"
-            self.draw.text((x, y + index*step), wrapped[index], font=face,
+            left = round((x+right-face.getlength(wrapped[index]))/2) if center else x
+            self.draw.text((left, y + index*step), wrapped[index], font=face,
                            fill="black", anchor="lt")
         return tuple(wrapped)
 
@@ -203,7 +204,7 @@ def activity(page: NativePage, day: BackyardDay) -> None:
         page.text(label, (x+width//2-10 if width < 40 else x, 590, x+width, 630),
                   28, minimum=20)
     page.text("Species", (80, 574, 440, 620), 28)
-    page.text("Sum", (476, 574, 552, 620), 28)
+    page.text("Sum", (464, 574, 550, 620), 28, center=True)
     page.rule((456, 510, 456, 1190))
     page.rule((558, 510, 558, 1190))
     rows = clock_rows(day)
@@ -213,7 +214,7 @@ def activity(page: NativePage, day: BackyardDay) -> None:
     for i, row in enumerate(rows):
         y = 650+i*86
         page.text(row.bird.common_name, (80, y+8, 440, y+76), 28)
-        page.text(str(sum(row.hourly)), (476, y+8, 548, y+64), 28)
+        page.text(str(sum(row.hourly)), (464, y+8, 550, y+64), 28, center=True)
         for (x, width, _), count in zip(columns, observation_counts(row), strict=True):
             shade = (255, 204, 136, 68, 0)[min(count, 4)]
             page.draw.rectangle((x, y, x+width, y+62), fill=(shade,)*3,
