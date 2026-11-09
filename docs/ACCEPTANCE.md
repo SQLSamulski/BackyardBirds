@@ -15,6 +15,13 @@
 
 ## Planned M5.5 device-role acceptance
 
+- Every PR must present seven fresh renders in its description and user handoff: three OG,
+  three E1003 and one actual six-color E1004 art plate. Use the same newly fetched source
+  snapshot, identify timestamp/profile/artwork status, verify all native formats and six QR
+  codes, and link each native PNG when showing a contact sheet. Original art may be cached;
+  review PNGs must be newly rendered. Label candidate/fixture fallbacks outside the art and
+  report incomplete coverage explicitly. This also applies to documentation-only PR changes.
+
 - OG remains 800×480 mode `1`, with all three dashboards; E1003 has native 1872×1404,
   16-level grayscale versions of those same dashboards. Their contextual QR codes decode.
 - E1004 renders one **1200×1600 portrait art layout**, not the three dashboards. Verify the

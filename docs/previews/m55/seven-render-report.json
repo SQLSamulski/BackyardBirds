@@ -1,0 +1,79 @@
+{
+  "sample": false,
+  "as_of": "2026-11-09T18:41:55+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "d77a976e8804533a83164e1a3e66de5c91b6b7b83ef0ae886a71412fe7a972f1",
+      "artwork_status": "Existing cached/bundled artwork; Floyd-Steinberg on OG, sixteen-gray masters on E1003"
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "a8d3af5c0d06a3ad9a60ea4eeaa09ed80ff12d86c0ddd4a9b4d577289479e5a8",
+      "artwork_status": "Existing cached/bundled artwork; Floyd-Steinberg on OG, sixteen-gray masters on E1003"
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "1b22bd4d182401b4993f46eb07884a1045c5d7d42c52c41b7666a40fb04d5e05",
+      "artwork_status": "Existing cached/bundled artwork; Floyd-Steinberg on OG, sixteen-gray masters on E1003"
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "b58a2fc24c587a1243673942c1526afa2b385a23ea9e87c04efce23f950e61af",
+      "artwork_status": "Existing cached/bundled artwork; Floyd-Steinberg on OG, sixteen-gray masters on E1003"
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "71319b0442a10be20b6af5441f93c955c344adf89c7858dd7439be81008e34db",
+      "artwork_status": "Existing cached/bundled artwork; Floyd-Steinberg on OG, sixteen-gray masters on E1003"
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "d86911814418c3c32c2f06e1eebc1dbe698d830aa68a37304b311a46159bf90c",
+      "artwork_status": "Existing cached/bundled artwork; Floyd-Steinberg on OG, sixteen-gray masters on E1003"
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+      "artwork_status": "Unapproved color candidate 645647396d3343f9b941f15ba3d89a19; preview only, not active"
+    }
+  ],
+  "expected_layouts": 7,
+  "complete": true,
+  "qr_codes_decoded": 6
+}

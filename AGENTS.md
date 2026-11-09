@@ -57,12 +57,22 @@ You are implementing a reliable, maintainable Python application that produces a
 3. Screen output: OG exactly 800 × 480 mode `1`; M5.5+ also checks native E1003 dashboards and the E1004 1200 × 1600 portrait art plate's palette, caption and scientific accuracy. Decode dashboard QR codes; visually inspect every supported layout/profile at native size. E1004's art-only layout does not require a QR.
 4. Tests must cover at least normal, empty/error, and an edge case relevant to the change.
 5. PR summary with files changed, how to reproduce, screenshot/preview if visual, and remaining risks.
-6. Every PR handoff must show freshly rendered results for **all three screens** (Backyard,
-   Activity and Field Guide), even when the change focuses on one page. Include all three
-   previews in the PR description and the user-facing handoff. Fetch current BirdNET-Go
-   data and rerender all three pages for each PR handoff; never reuse an earlier PNG or
+6. Every PR handoff must show **all seven freshly rendered outputs**, even for a one-page
+   or documentation change: OG Backyard, Activity and Field Guide (800×480 mode `1`);
+   E1003 Backyard, Activity and Field Guide (1872×1404, sixteen-gray); and the E1004 portrait
+   art plate (1200×1600, actual six-color indexed output, not only its RGB master).
+   Include all seven in the PR description and the user-facing handoff, with labeled native
+   images or a labeled seven-panel contact sheet plus links to each native PNG. Fetch current
+   BirdNET-Go data once and rerender every profile from that same captured snapshot; record
+   its timestamp and each output's profile/artwork status. Never reuse an earlier PNG or
    present stale cached data as the review result. If live acquisition fails, report that
-   failure and label any optional fixture preview explicitly. Offline tests may use fixtures.
+   failure and label any optional fixture preview explicitly. If an eligible approved E1004
+   master is unavailable, use only an explicitly selected, identity/hash-checked color candidate
+   for review and label it outside the art as unapproved; never activate it or imply it is approved.
+   If seven valid renders cannot be produced, report the rendering check as incomplete and
+   explain the missing output rather than silently omitting it. Offline tests may use fixtures.
+   Verify dimensions/modes/palettes for all seven and decode all six dashboard QR codes.
+   Cached original artwork may be reused without generation; cached review PNGs may not.
    For artwork comparisons, identify the selected catalog
    image and conversion profile; never silently substitute an older cached illustration
    for a newer comparison candidate or imply that an unselected candidate is active.

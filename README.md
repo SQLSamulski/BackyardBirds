@@ -105,7 +105,9 @@ The selected model is now GPT Image 2.6 Sunburst. The accepted White-throated Sp
 with its full original and native derivative, so it no longer depends on a trial cache. The
 text-job example selects Sunburst but leaves new-generation authorization disabled; additional
 paid jobs require an approved allocation in the existing shared ledger. PR handoffs freshly
-fetch BirdNET data and render all three pages rather than reuse stale review images.
+fetch BirdNET data once and freshly render all seven outputs: three OG dashboards, three
+E1003 dashboards and the actual six-color E1004 art plate. Show all seven in the PR and user
+handoff, with native PNG links and explicit candidate/fixture labels; never reuse stale review PNGs.
 
 Illustration conversion defaults to `--ink-style floyd-steinberg` for finer grayscale detail;
 `--ink-style threshold` remains available for comparison. Both render from full originals when present;
