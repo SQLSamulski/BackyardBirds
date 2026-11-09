@@ -44,6 +44,8 @@ instants are unchanged. Sparse axis ticks allow full minute and AM/PM labels at 
 The old missing-account sentence referred to our incomplete local editorial catalog, not missing
 BirdNET-Go data. Nine species now have brief sourced notes (with both API names for Downy
 Woodpecker supported). Unknown species read: “Field notes for this species are being prepared.”
+The fallback then says “Scan the QR code to explore its calls,” without referring to an older
+Know More label that is no longer on the screen.
 No refresh-time AI text or new scientific claims are fabricated.
 
 The notes are original short paraphrases, checked against these primary accounts on November

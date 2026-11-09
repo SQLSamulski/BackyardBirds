@@ -40,4 +40,4 @@ STUDY_NOTES = {
 }
 
 MISSING_ACCOUNT = ("Field notes for this species are being prepared. "
-                   "Explore its calls with Know More.")
+                   "Scan the QR code to explore its calls.")
