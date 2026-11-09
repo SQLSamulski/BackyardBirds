@@ -90,6 +90,11 @@ further calls. Generated display is distinct from human approval. Missing/failed
 readable text layout, never a pending label or generic substitute bird. See the illustration
 workflow for caps, provenance and commands. Offline rendering never spends money.
 
+Illustration conversion supports `--ink-style threshold` (the existing default) and
+`--ink-style floyd-steinberg` for grayscale detail. Both render from full originals when present;
+text and QR pixels remain crisp. See [ink and model quality](docs/INK_AND_MODEL_QUALITY.md) for
+native comparisons and the separately authorized, one-attempt Sunburst experiment.
+
 The Field Guide is a species register with **First recorded** and **Last heard** dates, plus an
 independent daily species study. It includes all available species records, not just rarities or
 confirmed first discoveries. All screen clocks use AM/PM. See [reader-language and species-note
