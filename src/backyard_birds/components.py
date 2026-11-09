@@ -76,5 +76,8 @@ def draw_know_more(image: Image.Image, target: str) -> None:
     qr = make_qr(target, available=124)
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((632, 328, 784, 478), radius=4, outline=0)
-    text_box(draw, "Know More", (644, 331, 774, 355), 21, "serif")
+    title = "Know More"
+    bounds = font(21, "serif").getbbox(title, anchor="lt")
+    left = round(708 - (bounds[0] + bounds[2]) / 2)
+    text_box(draw, title, (left, 331, 774, 355), 21, "serif")
     image.paste(qr, (708 - qr.width // 2, 353))

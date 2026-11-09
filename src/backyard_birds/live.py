@@ -44,7 +44,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
     recent = tuple(Bird(r.common_name, r.scientific_name,
                         field_stamp(r.timestamp.astimezone(zone)))
                    for r in sorted(snapshot.detections,
-                                   key=lambda r: (r.timestamp, r.id), reverse=True)[:3])
+                                   key=lambda r: (r.timestamp, r.id), reverse=True))
     latest_entry = next((e for e in catalog
                          if recent and e.bird.scientific_name == recent[0].scientific_name), None)
     day = BackyardDay(

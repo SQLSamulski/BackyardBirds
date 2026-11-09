@@ -9,6 +9,7 @@ from backyard_birds.components import draw_know_more, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, IllustrationCatalog
 from backyard_birds.presentation import recent_time
+from backyard_birds.recent import earlier_species
 from backyard_birds.typography import text_box
 
 
@@ -42,9 +43,11 @@ def render_backyard(day: BackyardDay) -> Image.Image:
 
     draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
     text("Recently heard", (644, 122, 774, 151), 22, "serif")
-    if not day.recent:
-        text("No recent detections", (644, 166, 774, 236), 17)
-    for i, bird in enumerate(day.recent[:2]):
+    recent = earlier_species(day)
+    if not recent:
+        text("No earlier species heard" if day.recent else "No recent detections",
+             (644, 166, 774, 236), 17)
+    for i, bird in enumerate(recent):
         y = 160 + i * 74
         text(bird.common_name, (644, y, 774, y + 40), 16)
         text(recent_time(bird.detail), (644, y + 41, 774, y + 75), 14)
