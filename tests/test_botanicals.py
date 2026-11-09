@@ -62,7 +62,6 @@ def test_modified_master_fails_hash_check(day, tmp_path):
 
 
 @pytest.mark.parametrize("screen,allowed", [
-    ("backyard", ((96, 1176, 872, 1344), (96, 340, 872, 478))),
     ("activity", ((950, 316, 1370, 430),)),
     ("field_guide", ((960, 1208, 1370, 1340),)),
 ])
@@ -76,3 +75,11 @@ def test_native_decoration_changes_only_reserved_paper(day, monkeypatch, screen,
     for box in allowed:
         difference.paste(0, box)
     assert difference.getbbox() is None  # Bird, text, charts, frames and QR are identical.
+
+
+def test_backyard_never_requests_botanical_art(day, monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("Backyard must not request a botanical decoration")
+
+    monkeypatch.setattr("backyard_birds.native_dashboard.draw_botanical", forbidden)
+    render_native_dashboard(day, "backyard")

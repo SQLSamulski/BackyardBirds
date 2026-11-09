@@ -170,10 +170,6 @@ def backyard(page: NativePage, day: BackyardDay) -> None:
     page.text("Field notes", (left, 1020, 1380, 1082), 46, "serif")
     page.text(day.fact, (left, 1110, 1380, 1330), 36)
     recent_panel(page, day, True)
-    # Prefer the open paper below the complete bird. Tall subjects may use that space;
-    # try the upper margin instead, and leave the art untouched if neither region is clear.
-    if master and not draw_botanical(page.image, day, (96, 1176, 872, 1344)):
-        draw_botanical(page.image, day, (96, 340, 872, 478))
 
 
 def activity(page: NativePage, day: BackyardDay) -> None:

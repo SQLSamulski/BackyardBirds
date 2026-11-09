@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "as_of": "2026-11-09T20:59:55+00:00",
+  "as_of": "2026-11-09T21:22:59+00:00",
   "images": [
     {
       "file": "trmnl_og-backyard.png",
@@ -9,8 +9,8 @@
         480
       ],
       "mode": "1",
-      "sha256": "899aa5b745d62574834f1068ef1d2af63d74725efad088f605969594565ac823",
-      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+      "sha256": "54d78314e379d93145f3101225cc467fbfdee88b47518ae16eda212b5af11429",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "trmnl_og-activity.png",
@@ -19,8 +19,8 @@
         480
       ],
       "mode": "1",
-      "sha256": "3b8140a22bd05da4b606193627c15f78a2374c6cc3fe2007fcaa84cdd1b15f00",
-      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+      "sha256": "1660acca005e3f3d8d13f501b1e63c1b142a2712f17a2b4d435a9d8b41ad4612",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "trmnl_og-field_guide.png",
@@ -29,8 +29,8 @@
         480
       ],
       "mode": "1",
-      "sha256": "ff0a37dc03b39868cfe9d2a6af7ecca4450ab8794125eab3a402d5113cb57b5d",
-      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+      "sha256": "1762e08f2872985b9104c678c98182be9cf1a834cdc63e45e5cc8c1767aaef10",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1003-backyard.png",
@@ -39,8 +39,8 @@
         1404
       ],
       "mode": "L",
-      "sha256": "6457abf8e7a57209d6dbc9fb3452c0461e97cab126f9549bb966786121e1b56d",
-      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+      "sha256": "1ba845313175f875a52eff8d5753253f61199212f0543a9e005837b246c0843d",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1003-activity.png",
@@ -49,8 +49,8 @@
         1404
       ],
       "mode": "L",
-      "sha256": "e1923609b42ab694b8dbdb7067d2c8af98dfcd60f1ba96c0941509890047aa98",
-      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+      "sha256": "592e0e4ab6c915c5554d5fabd0274f4a03b2a1083054d94d1619cfb116970060",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1003-field_guide.png",
@@ -59,8 +59,8 @@
         1404
       ],
       "mode": "L",
-      "sha256": "c99067df38e2a072e029a8ce6c46d523d047da35da9353763aa469723fee2a37",
-      "artwork_status": "Cached bird master; generated decorative botanical studies on E1003 only"
+      "sha256": "57e13f27b9596f4c8561e9889c11d3a351651ce7acc5e7a22d4e6e2586100390",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1004-art_plate.preview.png",
@@ -76,12 +76,14 @@
   "expected_layouts": 7,
   "complete": true,
   "validation": "Seven native formats/palettes and six contextual QR targets passed",
-  "source_fetched_at": "2026-11-09T20:59:57.367242+00:00",
+  "source_fetched_at": "2026-11-09T21:23:01.638259+00:00",
+  "hardware_verified": false,
   "botanical_study": {
     "season": "autumn",
-    "file": "autumn.png",
-    "caption": "Crape myrtle \u00c2\u00b7 Southern magnolia",
-    "status": "Generated; exact unidentified plant varieties remain representative"
-  },
-  "hardware_verified": false
+    "file": "autumn-focus.png",
+    "caption": "Crape myrtle",
+    "phase": "Autumn aging leaves, bare branchlets and dry seed capsules; no flowers",
+    "screens": "E1003 Activity and Field Guide only; no Backyard decoration",
+    "status": "Generated decorative study; unidentified cultivars remain representative"
+  }
 }
