@@ -150,3 +150,17 @@ def test_collectible_plate_has_only_names_and_date(monkeypatch):
     master = PlateMaster(Image.new("RGB", (1024, 1536), "white"), "DO NOT PRINT ACCOUNT", "Test")
     compose_art_plate(bird, master, "America/New_York")
     assert values == ["White-throated Sparrow", NAME, "Observed Nov 7, 2026"]
+
+
+def test_single_species_updates_dated_inscription_on_a_new_day(day, tmp_path):
+    root = tmp_path / "plates"
+    install(PlateCatalog(root))
+    output, state = tmp_path / "art.png", tmp_path / "state.json"
+    assert rotation_tick(day, output, root, state, now=NOW)["state"] == "rendered"
+    original = output.read_bytes()
+    tomorrow = NOW+timedelta(days=1)
+    observation = replace(day.art_observations[0], timestamp=tomorrow-timedelta(minutes=1))
+    later_day = replace(day, date=tomorrow.date(), as_of=tomorrow,
+                        art_observations=(observation,))
+    assert rotation_tick(later_day, output, root, state, now=tomorrow)["state"] == "rendered"
+    assert output.read_bytes() != original

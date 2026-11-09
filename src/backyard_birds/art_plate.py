@@ -68,6 +68,7 @@ class PlateMaster:
     image: Image.Image
     account: str
     credit: str
+    source_digest: str = ""
 
 
 def master_quality(image: Image.Image) -> dict:
@@ -103,7 +104,8 @@ class PlateCatalog:
             image = decode_image((directory / "generated.original").read_bytes())
             if master_quality(image)["colored_foreground_fraction"] < .12:
                 return None
-            return PlateMaster(image, "", "Unapproved original color candidate")
+            return PlateMaster(image, "", "Unapproved original color candidate",
+                               checked["original_sha256"])
         except (OSError, ValueError, KeyError, TypeError, IndexError):
             return None
 
@@ -155,7 +157,7 @@ class PlateCatalog:
             image = decode_image(master)
             if master_quality(image)["colored_foreground_fraction"] < .12:
                 return None
-            return PlateMaster(image, metadata["account"], metadata["credit"])
+            return PlateMaster(image, metadata["account"], metadata["credit"], metadata["sha256"])
         except (OSError, KeyError, ValueError, TypeError, AttributeError):
             return None
 

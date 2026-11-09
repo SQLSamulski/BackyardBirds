@@ -5,8 +5,9 @@ import json
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from backyard_birds.art_plate import PlateCatalog, render_art_plate
+from backyard_birds.art_plate import ART_STYLE, PlateCatalog, render_art_plate
 from backyard_birds.art_rotation import (
     RotationState,
     commit_rotation,
@@ -44,10 +45,8 @@ def rotation_tick(day: BackyardDay, output: Path, root: Path, state_path: Path, 
     if output.resolve() == state_path.resolve():
         raise ValueError("Image and state paths must be different")
     state = read_state(state_path)
+    previous_state = state
     colors.validate()
-    signature = digest(json.dumps(asdict(colors), sort_keys=True).encode())
-    if state.render_signature != signature:
-        state = replace(state, species="")  # Changed color settings can refresh at the next slot.
     if state.image_digest and (not output.exists()
                                or digest(output.read_bytes()) != state.image_digest):
         state = RotationState()  # Recover a lost/corrupt derivative from its reviewed master.
@@ -58,6 +57,14 @@ def rotation_tick(day: BackyardDay, output: Path, root: Path, state_path: Path, 
     catalog = PlateCatalog(root)
     masters = {identity(b.scientific_name): catalog.resolve(b.scientific_name) for b in pool}
     available = {key for key, value in masters.items() if value}
+    assets = [(identity(b.scientific_name), masters[identity(b.scientific_name)].source_digest,
+               b.latest.astimezone(ZoneInfo(day.timezone)).date().isoformat())
+              for b in pool if identity(b.scientific_name) in available]
+    signature = digest(json.dumps({"colors": asdict(colors), "style": ART_STYLE,
+                                   "assets_and_dates": assets}, sort_keys=True).encode())
+    if state.render_signature != signature:
+        # A new observation date/master/profile can refresh once at the next due slot.
+        state = replace(state, species="")
     if preview and preview_candidate:
         # Deliberate, identity/hash-checked color draft. No implicit OG artwork fallback.
         for bird in pool:
@@ -84,6 +91,10 @@ def rotation_tick(day: BackyardDay, output: Path, root: Path, state_path: Path, 
     image.save(buffer, format="PNG", optimize=False)
     value = buffer.getvalue()
     if not preview and digest(value) == state.image_digest and output.exists():
+        if previous_state.render_signature != signature:
+            saved = replace(previous_state, render_signature=signature)
+            data = asdict(saved) | {"schema": 1, "shown_at": saved.shown_at.isoformat()}
+            write_json(state_path, data)
         return result | {"state": "unchanged"}
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.name + ".tmp")
