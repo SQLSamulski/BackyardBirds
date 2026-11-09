@@ -6,6 +6,12 @@ a list of confirmed first-ever identifications. **First recorded** is the earlie
 record for that species; **Last heard** is its latest record. Deleted/absent older records prevent
 a lifetime-first conclusion. The five most recent additions by earliest available date are shown.
 
+A small star beside a register entry means **Uncommon here**, using the existing fresh
+backyard-history classification for the current 24-hour detections. The footer explains the
+symbol. It is not conservation rarity, a first-ever finding or a permanent label on historical
+species. Missing/stale assessments show no species stars; no thresholds were changed for this
+visual marker. Explicitly synthetic fixtures can illustrate the marked state.
+
 The wide register replaces the duplicate large bird portrait, and a compact **Species study**
 rotates daily among species with sourced notes, independently of the Backyard's bird when possible.
 The selection sorts recorded species that have `STUDY_NOTES`, excludes Backyard's latest

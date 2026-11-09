@@ -27,6 +27,20 @@ def register_entries(day: BackyardDay) -> tuple[CatalogEntry, ...]:
                         key=lambda e: (-e.recorded_since.toordinal(), e.bird.scientific_name))[:5])
 
 
+def uncommon_species(day: BackyardDay) -> set[str]:
+    """Use the existing fresh uncommon-here assessment, never infer rarity from a name/date."""
+    if day.stale or not (day.sample_data or day.rarity_assessed):
+        return set()
+    return {bird.scientific_name for bird in day.rare}
+
+
+def draw_star(draw: ImageDraw.ImageDraw, x: int, y: int) -> None:
+    """Native 12px ink star, independent of font glyph availability."""
+    points = [(0, -6), (2, -2), (6, -2), (3, 1), (4, 6),
+              (0, 3), (-4, 6), (-3, 1), (-6, -2), (-2, -2)]
+    draw.polygon([(x + dx, y + dy) for dx, dy in points], fill=0)
+
+
 def render_field_guide(day: BackyardDay) -> Image.Image:
     image = new_plate(day)
     draw = ImageDraw.Draw(image)
@@ -40,22 +54,27 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
     scope = "Our backyard records" if day.catalog_history or day.sample_data else "Past 24 hours"
     text(f"{scope} · {len(day.catalog)} species · {min(5, len(day.catalog))} latest additions",
          (28, 164, 604, 187), 15)
-    text("Species", (28, 194, 386, 215), 16)
+    text("Species", (46, 194, 386, 215), 16)
     text("First recorded", (398, 194, 500, 215), 14)
     text("Last heard", (512, 194, 604, 215), 14)
     draw.line((28, 217, 604, 217), fill=0)
     entries = register_entries(day)
+    uncommon = uncommon_species(day)
     if not entries:
         text("No species records available yet", (28, 256, 604, 302), 24, "serif")
     for i, entry in enumerate(entries):
         y = 220 + i * 43
-        text(entry.bird.common_name, (28, y, 386, y + 23), 20, "serif")
-        text(entry.bird.scientific_name, (28, y + 21, 386, y + 39), 14, "italic")
+        if entry.bird.scientific_name in uncommon:
+            draw_star(draw, 35, y + 9)
+        text(entry.bird.common_name, (46, y, 386, y + 23), 20, "serif")
+        text(entry.bird.scientific_name, (46, y + 21, 386, y + 39), 14, "italic")
         text(field_date(entry.recorded_since), (398, y + 4, 500, y + 25), 14)
         text(field_date(entry.last_recorded), (512, y + 4, 604, y + 25), 14)
     draw.line((28, 432, 604, 432), fill=0)
     text("First recorded: earliest available record, not first visit.", (28, 437, 604, 455), 14)
     text("All species included; rarity is assessed separately.", (28, 456, 604, 474), 14)
+    draw_star(draw, 458, 463)
+    text("Uncommon here", (472, 456, 604, 474), 12)
 
     entry = featured_entry(day)
     draw.rounded_rectangle((632, 114, 784, 478), radius=4, outline=0)
