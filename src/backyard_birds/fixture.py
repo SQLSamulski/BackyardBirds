@@ -35,6 +35,8 @@ class CatalogEntry:
     fact: str
     context: str
     qr_target: str
+    uncommon_here: bool | None = None
+    recorded_days: int | None = None
 
 
 @dataclass(frozen=True)
@@ -64,6 +66,8 @@ class BackyardDay:
     artwork_dir: Path | None = None
     artwork_ink_style: str = DEFAULT_INK_STYLE
     clock_activity_species: tuple[ActivitySpecies, ...] | None = None
+    first_observation: bool = False
+    historical_replay: bool = False
 
 
 def valid_url(target: str) -> str:
@@ -132,10 +136,13 @@ def collection_fields(data: dict, day: BackyardDay) -> BackyardDay:
             raise ValueError("catalog dates must be ordered and not later than the sample date")
         if type(events) is not int or events < 0:
             raise ValueError("catalog sound_events must be a nonnegative integer")
+        uncommon = b.get("uncommon_here")
+        if uncommon is not None and type(uncommon) is not bool:
+            raise ValueError("catalog uncommon_here must be boolean or null")
         catalog.append(CatalogEntry(
             read_bird(b), required_text(b["catalog_id"], "catalog_id"), first, last, events,
             required_text(b["fact"], "fact"), required_text(b["context"], "context"),
-            valid_url(b["qr_target"]),
+            valid_url(b["qr_target"]), uncommon_here=uncommon,
         ))
     if (len({e.bird.scientific_name for e in catalog}) != len(catalog)
             or len({e.catalog_id for e in catalog}) != len(catalog)):

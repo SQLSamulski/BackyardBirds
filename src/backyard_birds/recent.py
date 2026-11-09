@@ -44,6 +44,22 @@ def observation_label(bird: Bird) -> str:
     return f"{end} ×{bird.event_count}"
 
 
+def last_heard_label(bird: Bird) -> str:
+    """Main observation date/span/count, without timezone abbreviations."""
+    start = recent_time(bird.first_detail or bird.detail)
+    end = recent_time(bird.detail)
+    if end == "Time unavailable":
+        return end
+    start_prefix = (bird.first_detail or bird.detail).partition(start)[0]
+    end_prefix = bird.detail.partition(end)[0]
+    if bird.event_count <= 1:
+        return f"{end_prefix}{end}"
+    if start_prefix == end_prefix:
+        return f"{end_prefix}{observation_label(bird)}"
+    # Preserve both dates when a run crosses midnight; stored instants remain unchanged.
+    return f"{start_prefix}{start}–{end_prefix}{end} ×{bird.event_count}"
+
+
 def earlier_species(day: BackyardDay, limit: int = MAX_RECENT_SPECIES) -> tuple[Bird, ...]:
     """Next distinct species in event order, excluding the main portrait's bird."""
     return recent_species(day.recent, limit, exclude=day.featured.scientific_name)

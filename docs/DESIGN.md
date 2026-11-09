@@ -44,7 +44,14 @@ at the lower right beneath the chart.
 Consecutive same-species detections are grouped into a time span with an acoustic-event
 count (for example `5:21–5:24 PM ×6`). The list selects the most recent run per species;
 it never combines runs separated by another species. Counts describe sound events, not
-individual birds. The Backyard portrait's Last heard and all chart totals remain unchanged.
+individual birds. All chart totals remain unchanged.
+The portrait's Last heard now also shows its latest consecutive run's span/count without a
+timezone abbreviation, preserving both dates across midnight. UTC instants and DST grouping
+remain intact. Selection still follows the newest event. A reviewed,
+confirmed and unexpired discovery after the established baseline changes the heading to
+`First Observation`, with a fine double border outside the art plate. It means first in the
+available backyard record, never a lifetime-first claim. Stale/unreviewed/expired/known birds
+keep the ordinary heading and border; missing art retains the readable text composition.
 
 **Field Guide:** a distinct species register with earliest available and latest record dates,
 plus an independent daily species study and contextual QR. Date ordering does not imply rarity
@@ -77,6 +84,9 @@ The latest M5 labels are `Detection Details` on Backyard, `Go to Dashboard` on A
 and `Learn More` inside the full-height Species study panel on Field Guide. All retain
 the same QR dimensions and quiet zone; label changes do not alter destinations. Recently
 heard groups have sparse one-pixel dotted dividers, preserving native 1-bit output. Register
+entries with low historical backyard frequency have a star and an inline `Rare` legend.
+The header's `rare / 24h` card counts those historically rare species heard in the past 24 hours.
+Register
 rows use a 43px pitch, 20px common names and 14px italic scientific names for a clearer gap
 before the next species. Backyard engravings default to Floyd–Steinberg and fit their full
 subject more closely within 386×340, trimming only surrounding white paper with an 8px margin.

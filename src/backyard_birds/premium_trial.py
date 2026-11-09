@@ -23,6 +23,7 @@ def generate_sunburst_trial(studio: OpenRouterStudio, job: dict, key: str) -> st
             or job.get("size") != "1024x1024" or job.get("quality") != "high"
             or job.get(authorization) is not True
             or money(job["per_attempt_usd"]) != 250_000 or job["max_attempts"] != 1
+            or job.get("pose", "perched") not in {"perched", "standing-waterbird"}
             or job.get("reference_notes") or job.get("reference_sha256")):
         raise ValueError("Premium trial requires explicit single-attempt text-only authorization")
     name = job["scientific_name"]
@@ -68,6 +69,9 @@ def _submit(studio, client, job, key):
         raise ValueError("Premium endpoint rates/capabilities exceed the authorized trial")
     endpoint = min(eligible, key=lambda r: r["provider_tag"])
     prompt = TEXT_PROMPT.format(scientific_name=job["scientific_name"])
+    if job.get("pose") == "standing-waterbird":
+        prompt = prompt.replace("perched on a minimal branch", "standing naturally on a small "
+                                "patch of dry shoreline, with both webbed feet fully visible")
     SpendLedger(studio.ledger_path).reserve(job["budget_id"], total_usd=job["total_usd"],
                                           attempt_usd=job["per_attempt_usd"], max_attempts=1)
     result = studio._json(client, "POST", "/images", key=key, payload={
@@ -89,6 +93,7 @@ def _submit(studio, client, job, key):
                   "pricing_mode": job["pricing_mode"], "allocated_usd": job["per_attempt_usd"],
                   "reported_usd": actual, "budget_id": job["budget_id"],
                   "size": "1024x1024", "quality": "high",
+                  "pose": job.get("pose", "perched"),
                   "usage": {k: usage[k] for k in
                             ("prompt_tokens", "completion_tokens", "total_tokens")
                             if k in usage and type(usage[k]) is int},

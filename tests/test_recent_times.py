@@ -34,4 +34,4 @@ def test_recent_rows_drop_date_and_zone_without_changing_observation_labels(monk
     render(day)
     assert "4:50 PM" in labels
     if render is render_backyard:
-        assert "Nov 8, 5:22 PM EST" in labels  # Main Last heard stays explicit.
+        assert "Nov 8, 5:22 PM" in labels  # Main Last heard retains date, without zone.

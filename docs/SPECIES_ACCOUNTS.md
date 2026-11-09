@@ -6,11 +6,21 @@ a list of confirmed first-ever identifications. **First recorded** is the earlie
 record for that species; **Last heard** is its latest record. Deleted/absent older records prevent
 a lifetime-first conclusion. The five most recent additions by earliest available date are shown.
 
-A small star beside a register entry means **Uncommon here**, using the existing fresh
-backyard-history classification for the current 24-hour detections. The footer explains the
-symbol. It is not conservation rarity, a first-ever finding or a permanent label on historical
-species. Missing/stale assessments show no species stars; no thresholds were changed for this
-visual marker. Explicitly synthetic fixtures can illustrate the marked state.
+A small star beside a register entry means **Rare**, assessed across the complete
+retained backyard record, independently of detections today. Count local dates with at least
+one record meeting the configured confidence floor (currently 0.85). A species is marked rare
+when its qualifying dates are at most 10% of all qualifying recorded dates. At least one
+qualifying species record, 14 qualifying active dates, 30 days of qualifying history and
+continuous source history are required. These reuse existing confidence/frequency/evidence
+settings. The header counts historically rare species with at least one qualifying detection
+in the past 24 hours, labeled **rare / 24h**. It does not require a repeated burst today.
+The existing reviewed-discovery/confirmation rules remain separate.
+
+One qualifying historical record can therefore receive a frequency star without claiming
+independently confirmed identity, a distinct bird, first-ever presence or conservation rarity.
+The denominator describes retained observations, not assumed detector uptime. Missing/stale
+assessments and old caches without historical flags show no stars until a valid fresh history
+assessment. The footer explains the symbol. Explicitly synthetic fixtures can illustrate it.
 
 The wide register replaces the duplicate large bird portrait, and a compact **Species study**
 rotates daily among species with sourced notes, independently of the Backyard's bird when possible.
@@ -41,6 +51,7 @@ The notes are original short paraphrases, checked against these primary accounts
 
 | Species | Sources |
 | --- | --- |
+| Green-winged Teal | [Cornell life history](https://www.allaboutbirds.org/guide/green-winged_teal/lifehistory) — dabbling in shallow water; seeds and aquatic animals |
 | American Crow | [Cornell life history](https://www.allaboutbirds.org/guide/american_crow/lifehistory) — year-round family groups |
 | Fish Crow | [Cornell sounds](https://www.allaboutbirds.org/guide/Fish_Crow/sounds) — nasal, sometimes doubled calls |
 | Northern Flicker | [Cornell life history](https://www.allaboutbirds.org/guide/Northern_Flicker/lifehistory) — ants and ground foraging |

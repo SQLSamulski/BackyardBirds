@@ -62,9 +62,14 @@ call. Each species/model/prompt/size signature has one attempt, no fallback and 
 This mode retains the trial's capability/rate checks and shared-ledger reservations. The
 original one-off `token_trial` remains excluded from automatic sync.
 
-Choosing Sunburst does not authorize additional spending. The existing $1 ledger has $0.95
-reserved and cannot fit another $0.25 allocation. No new paid job ran for this promotion;
-further generation requires a separately approved budget. Keep the example disabled until then.
+Choosing Sunburst does not authorize additional spending. The owner later approved one $0.25
+Teal attempt for an October 28 historical replay and raised the shared cap to $1.25. The
+original ledger was retained, with the cap change recorded in its authorization audit table.
+That single 1024×1024/high attempt reported $0.05402. Conservative reservations now total
+$1.20, leaving $0.05; another $0.25 job requires new approval. Example authorization flags
+remain disabled. The Teal remains a generated/unreviewed candidate in the separate replay
+catalog, not an approved or bundled live asset. Its prompt uses the standing-waterbird pose
+(both webbed feet visible) instead of a perching branch; metadata records the pose and prompt.
 
 All PR handoffs now fetch current BirdNET data and freshly render all three pages. If the
 source is unavailable, report the failure instead of presenting stale results as the review.

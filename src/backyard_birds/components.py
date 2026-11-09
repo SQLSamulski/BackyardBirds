@@ -76,7 +76,8 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
         stamp = f"{field_date(local.date())} · {clock_time(local)} {local:%Z}"
         status = f"SAMPLE · {stamp}"
         if not day.sample_data:
-            label = "Last available · STALE" if day.stale else "Updated"
+            label = ("REPLAY" if day.historical_replay else
+                     "Last available · STALE" if day.stale else "Updated")
             status = f"{label} · {stamp}"
     text(status, (20, 86, 378, 104), 14)
     house = house_illustration((208, 104))
@@ -95,7 +96,7 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     for x, count, labels in [(600, sum(day.hourly), ("24h", "sounds")),
                               (664, day.species, ("species", "24h")),
                               (728, len(day.rare) if assessed else "—",
-                               ("rare", "here") if assessed else ("rarity", "unknown"))]:
+                               ("rare", "24h") if assessed else ("rarity", "unknown"))]:
         centered(str(count), x, x + 56, 12, 62, 46, "bold")
         for i, label in enumerate(labels):
             centered(label, x, x + 56, 62 + i * 20, 85 + i * 20, 18, "serif")

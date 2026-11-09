@@ -92,6 +92,16 @@ def test_selected_sunburst_generation_is_disabled_without_new_authorization(tmp_
     assert requests == []
 
 
+def test_waterbird_pose_keeps_full_body_and_avoids_perching(tmp_path):
+    client, requests = provider()
+    studio = OpenRouterStudio(IllustrationCatalog(tmp_path), client=client)
+    studio.generate(settings() | {"scientific_name": "Anas crecca",
+                                  "pose": "standing-waterbird"}, enabled=True, key="test")
+    prompt = json.loads(requests[-1].content)["prompt"]
+    assert "both webbed feet fully visible" in prompt and "perched" not in prompt
+    assert "every tail feather" in prompt
+
+
 def test_sunburst_cache_miss_can_generate_once_with_separate_authorization(tmp_path, monkeypatch):
     import backyard_birds.missing_art as missing
 

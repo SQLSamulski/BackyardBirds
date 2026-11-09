@@ -6,7 +6,7 @@ from backyard_birds.accounts import STUDY_NOTES
 from backyard_birds.components import draw_know_more, light_divider, new_plate
 from backyard_birds.fixture import BackyardDay, CatalogEntry
 from backyard_birds.presentation import field_date
-from backyard_birds.typography import text_box
+from backyard_birds.typography import font, text_box
 
 
 def featured_entry(day: BackyardDay) -> CatalogEntry | None:
@@ -28,10 +28,10 @@ def register_entries(day: BackyardDay) -> tuple[CatalogEntry, ...]:
 
 
 def uncommon_species(day: BackyardDay) -> set[str]:
-    """Use the existing fresh uncommon-here assessment, never infer rarity from a name/date."""
-    if day.stale or not (day.sample_data or day.rarity_assessed):
+    """Historical recorded frequency, independent of current-window rarity/confirmation."""
+    if day.stale:
         return set()
-    return {bird.scientific_name for bird in day.rare}
+    return {entry.bird.scientific_name for entry in day.catalog if entry.uncommon_here is True}
 
 
 def draw_star(draw: ImageDraw.ImageDraw, x: int, y: int) -> None:
@@ -73,8 +73,9 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
     draw.line((28, 432, 604, 432), fill=0)
     text("First recorded: earliest available record, not first visit.", (28, 437, 604, 455), 14)
     text("All species included; rarity is assessed separately.", (28, 456, 604, 474), 14)
-    draw_star(draw, 458, 463)
-    text("Uncommon here", (472, 456, 604, 474), 12)
+    legend_bounds = font(12).getbbox("Rare", anchor="lt")
+    draw_star(draw, 458, round(456 + (legend_bounds[1] + legend_bounds[3] - 1) / 2))
+    text("Rare", (472, 456, 604, 474), 12)
 
     entry = featured_entry(day)
     draw.rounded_rectangle((632, 114, 784, 478), radius=4, outline=0)
