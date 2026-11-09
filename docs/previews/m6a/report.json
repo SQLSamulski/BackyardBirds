@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "as_of": "2026-11-09T20:24:00+00:00",
+  "as_of": "2026-11-09T21:22:59+00:00",
   "images": [
     {
       "file": "trmnl_og-backyard.png",
@@ -9,8 +9,8 @@
         480
       ],
       "mode": "1",
-      "sha256": "8bf8117660130ebed18f19bc0abb97e4171c0c44d4db48c11e0d9aabcf2e0ece",
-      "artwork_status": "Cached original engraving; no new generation"
+      "sha256": "54d78314e379d93145f3101225cc467fbfdee88b47518ae16eda212b5af11429",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "trmnl_og-activity.png",
@@ -19,8 +19,8 @@
         480
       ],
       "mode": "1",
-      "sha256": "64cfc68831c4eaec90e8cb7a5fa2f9123b267c8b546709c132a72482bcb43d91",
-      "artwork_status": "Cached original engraving; no new generation"
+      "sha256": "1660acca005e3f3d8d13f501b1e63c1b142a2712f17a2b4d435a9d8b41ad4612",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "trmnl_og-field_guide.png",
@@ -29,8 +29,8 @@
         480
       ],
       "mode": "1",
-      "sha256": "cba8f142d1effa1fd41e25faa7b9a4b64fae456dd6edacea73d033d1647b46ef",
-      "artwork_status": "Cached original engraving; no new generation"
+      "sha256": "1762e08f2872985b9104c678c98182be9cf1a834cdc63e45e5cc8c1767aaef10",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1003-backyard.png",
@@ -39,8 +39,8 @@
         1404
       ],
       "mode": "L",
-      "sha256": "515e61fc2091fdb128d2e5c81d312dbe734eb545bc2cc20db55338ea3ea37e61",
-      "artwork_status": "Cached original engraving; no new generation"
+      "sha256": "1ba845313175f875a52eff8d5753253f61199212f0543a9e005837b246c0843d",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1003-activity.png",
@@ -49,8 +49,8 @@
         1404
       ],
       "mode": "L",
-      "sha256": "f4f2ea4b7d09cb709e9e46ea771ff73d76ae147e6fabc2e617ede9f7ce0871be",
-      "artwork_status": "Cached original engraving; no new generation"
+      "sha256": "a83a780b65a7bcc57fc0285cf2a2fd2d19a5dbf9a62b285caab9e08c18f483a0",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1003-field_guide.png",
@@ -59,8 +59,8 @@
         1404
       ],
       "mode": "L",
-      "sha256": "abb15954fa2541d84746fb99165027f218de00264714c75b4ec195e9778c534d",
-      "artwork_status": "Cached original engraving; no new generation"
+      "sha256": "2ca72c5b06d1d12304ea1c88e2fb6a418dea165f762edbf8fd0c9517fb7df756",
+      "artwork_status": "Cached original bird artwork"
     },
     {
       "file": "seeed_e1004-art_plate.preview.png",
@@ -76,11 +76,6 @@
   "expected_layouts": 7,
   "complete": true,
   "validation": "Seven native formats/palettes and six contextual QR targets passed",
-  "hardware_verified": false,
-  "qr_targets": {
-    "backyard": "http://192.168.1.249:8180/ui/detections/15332",
-    "activity": "http://192.168.1.249:8180/ui/dashboard",
-    "field_guide": "http://192.168.1.249:8180/ui/detections/15320"
-  },
-  "source_fetched_at": "2026-11-09T20:24:03.076040+00:00"
+  "source_fetched_at": "2026-11-09T21:23:01.638259+00:00",
+  "hardware_verified": false
 }

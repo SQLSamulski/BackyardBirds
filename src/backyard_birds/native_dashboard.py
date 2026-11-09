@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from backyard_birds.activity import clock_rows, date_band_labels, observation_counts
 from backyard_birds.artwork import HOUSE_ILLUSTRATION
+from backyard_birds.botanicals import draw_botanical
 from backyard_birds.field_guide import featured_entry, register_entries, uncommon_species
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.native_art import dashboard_master, fit_master
@@ -174,8 +175,7 @@ def backyard(page: NativePage, day: BackyardDay) -> None:
 def activity(page: NativePage, day: BackyardDay) -> None:
     page.frame((44, 290, 1416, 1360))
     page.text("Bird Activity", (80, 324, 1360, 430), 78, "serif")
-    page.text("Sound events in the rolling last 24 hours · * spans dates",
-              (80, 440, 1360, 490), 30)
+    page.text("Past 24 hours · * spans dates", (80, 440, 920, 490), 30)
     columns = [(570, 90, "Morning")] + [
         (670+i*43, 38, str(h if h <= 12 else h-12)) for i, h in enumerate(range(6, 20))
     ] + [(1282, 90, "Night")]
@@ -209,6 +209,7 @@ def activity(page: NativePage, day: BackyardDay) -> None:
     page.text("Morning: midnight–6 AM · Night: 8 PM–midnight",
               (80, 1320, 1380, 1356), 26)
     recent_panel(page, day, False)
+    draw_botanical(page.image, day, (980, 310, 1370, 490))
 
 
 def field_guide(page: NativePage, day: BackyardDay) -> None:
@@ -234,7 +235,8 @@ def field_guide(page: NativePage, day: BackyardDay) -> None:
         page.text(field_date(entry.recorded_since), (920, y+16, 1140, y+70), 30)
         page.text(field_date(entry.last_recorded), (1170, y+16, 1380, y+70), 30)
     page.star(94, 1305)
-    page.text("Rare in our backyard history", (122, 1290, 1380, 1340), 30)
+    page.text("Rare in our backyard history", (122, 1290, 900, 1340), 30)
+    draw_botanical(page.image, day, (960, 1184, 1370, 1340))
     page.frame((1456, 290, 1828, 1360))
     page.text("Species study", (1480, 324, 1804, 390), 46, "serif")
     entry = featured_entry(day)
