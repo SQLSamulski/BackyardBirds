@@ -2,15 +2,15 @@
 
 ## Design intent
 
-A maintainable read-only companion to BirdNET-Go that renders attractive, scientifically responsible bird field-guide screens for the kitchen TRMNL. Reliability and observability beat clever integrations.
+A maintainable read-only companion to BirdNET-Go that renders attractive, scientifically responsible bird field-guide screens for the kitchen and office e-ink displays (with the TRMNL OG as the guaranteed fallback). Reliability and observability beat clever integrations.
 
 ## Modules planned
 
 - **Client:** read BirdNET-Go API with timeouts; normalize its current v2 responses and detect schema changes. Verify real endpoint paths against installed version 20261031 before implementing.
 - **Domain:** immutable detection records, timezone-aware aggregation, novelty/rarity rules, approval states, and stable species IDs.
 - **Artwork:** locally approved/attributed catalog; reference-photo fallback; background OpenRouter generation with explicit permission, quota, and approval.
-- **Renderer:** deterministic Pillow layouts, text, QR via `qrcode`; final monochrome PNG at 800x480.
-- **Publisher:** send cached images to TRMNL private plugin(s) after successful validation. Image/webhook behavior must be tested on actual hardware.
+- **Renderer:** deterministic Pillow layouts, text and dashboard QR via `qrcode`; existing 800x480 1-bit OG dashboard is the default. M5.5 adds E1003 1872x1404 grayscale versions of the same dashboards, and a separate E1004 1200x1600 portrait six-color art plate with bottom bird information.
+- **Publisher:** M6A sends validated OG images to TRMNL private plugin(s); M6B validates optional Seeed local transport on real hardware. A publisher failure for one device must never block any other device.
 - **State:** local SQLite snapshots under `BACKYARD_BIRDS_DATA_DIR` (M3); asset persistence follows
   in the illustration milestone. Never opens BirdNET-Go's database.
 
@@ -59,6 +59,24 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
    Never display a generic bird or pending-art message. Generated display is not human approval.
 7. Generate 3 screens to temporary files; validate dimensions/mode, encoded QR, byte size, and status; atomically replace last-known-good images.
 8. Publish only validated images; expose health/freshness for troubleshooting.
+
+## Planned multi-display strategy (M5.5–M7)
+
+One collector/cache and approved illustration catalog feed one or many independently configured devices. Store a persistent display registry with id, friendly name, native render profile, transport/credential reference, enabled flag, playlist or pinned screen, refresh interval, preview and last-good/failure status. Deliver per-device native images using independently tested transport adapters. Device settings and status must be manageable via a LAN-restricted Docker-hosted configuration UI by M7; no such UI currently exists. The spare TRMNL OG alone remains a fully supported deployment, and optional Seeed delivery may not delay it.
+
+Keep original, licensed, reviewed artwork masters in persistent storage. All high-resolution and color variants must be derived from source masters, not scaled from 186x137 or 386x340 mode-1 thumbnails. Color artwork requires independent owner review. E1004 can use a reviewed monochrome art plate or retain its dated last-good plate; it does not fall back to a dashboard. Do not change BirdNET-Go or Home Assistant integrations to accommodate the display variants.
+
+E1004 has a distinct `art_plate` content mode rather than a dashboard playlist. Its selector
+deduplicates the current rolling 24-hour detections by scientific species key, prioritizes
+historically Rare species within that pool, and plans 20-minute slots (15 minutes configurable).
+Keep art selection, asset generation/review, native six-color rendering and physical scheduling
+separate. Use profile/style-specific master variants under each species so an E1004 art plate
+cannot replace the OG/E1003 engraving. Captions come from normalized observations and sourced
+species accounts, never text painted by the image model. No historical Audubon plate is an asset.
+Empty/stale inputs stop art rotation and preserve the dated last-good plate. A device-busy state
+cannot create overlapping refreshes, a generation loop or a failure on the dashboard devices.
+
+See [multi-display implementation and acceptance plan](MULTI_DISPLAY.md).
 
 ## TRMNL strategy
 

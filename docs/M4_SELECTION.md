@@ -49,8 +49,10 @@ Use the same policy override on later syncs. Do not delete state to manufacture 
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `confidence` | 0.85 | Minimum model confidence for confirmation/rarity evidence |
-| `confirmations` | 3 | Required distinct, separated detection events (2–20 configurable) |
+| `confidence` | 0.85 | Minimum model confidence for discovery/feature confirmation |
+| `confirmations` | 3 | Required discovery/feature events (2–20 configurable) |
+| `uncommon_confidence` | 0.75 | Minimum confidence for current and historical uncommon evidence |
+| `uncommon_confirmations` | 2 | Required distinct uncommon events (2–20 configurable) |
 | `separation_seconds` | 60 | Minimum elapsed time between confirmation events |
 | `confirmation_minutes` | 30 | Maximum span of a confirmation group |
 | `discovery_hours` | 24 | Highlight lifetime from the initial confirmation |
@@ -95,6 +97,12 @@ in scientific-name order at initial import and appended for later species, not n
 ## Uncommon at home
 
 The reference interval is `[as_of - 24h - rarity_days, as_of - 24h)`, avoiding the current window.
+At the owner's request, uncommon classification uses a gentler evidence threshold: two events
+at confidence >=75%, separated by at least 60 seconds within 30 minutes in the current window.
+Historical active dates use the same 75% confidence floor. Discovery confirmation remains three
+events at >=85%; manual discovery approval remains required. A single event, overlapping clips,
+or repeated polling of one detection cannot qualify as uncommon.
+
 It must be covered by retained history and contain at least 14 local dates with qualifying activity.
 A currently confirmed species is uncommon when its qualifying active-date fraction is at most 10%.
 The denominator is **dates with qualifying sounds**, not assumed recorder uptime. An elapsed-day
@@ -104,6 +112,12 @@ All arithmetic uses UTC instants; dates and display times use `America/New_York`
 This describes frequency in the backyard's retained acoustic record, not ecological abundance,
 threat status, a conservation designation or global rarity. Inadequate/discontinuous history
 shows a dash and **Rarity not assessed**, rather than a misleading zero.
+
+Changing only `uncommon_confidence` or `uncommon_confirmations` recalculates uncommon evidence
+on the next successful sync without resetting the discovery baseline, known IDs or approvals.
+Legacy stored policies without these fields remain readable. Other policy/timezone changes retain
+the existing continuity safeguards and require deliberate rebaselining. Cached renders retain
+their snapshot's result until sync; they do not invent a revised historical assessment offline.
 
 ## Acquisition, continuity and storage
 

@@ -5,7 +5,7 @@ import math
 import sqlite3
 from bisect import bisect_left
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,6 +17,8 @@ from backyard_birds.birdnet import Detection, Snapshot, base_url, utc_instant
 class SelectionPolicy:
     confidence: float = 0.85
     confirmations: int = 3
+    uncommon_confidence: float = 0.75
+    uncommon_confirmations: int = 2
     separation_seconds: int = 60
     confirmation_minutes: int = 30
     discovery_hours: int = 24
@@ -28,16 +30,21 @@ class SelectionPolicy:
 
     def __post_init__(self) -> None:
         if (not math.isfinite(self.confidence) or not 0 <= self.confidence <= 1
+                or not math.isfinite(self.uncommon_confidence)
+                or not 0 <= self.uncommon_confidence <= 1
                 or not math.isfinite(self.uncommon_fraction)
                 or not 0 <= self.uncommon_fraction <= 1):
             raise ValueError("Confidence and uncommon fraction must be between zero and one")
-        integers = (self.confirmations, self.separation_seconds, self.confirmation_minutes,
+        integers = (self.confirmations, self.uncommon_confirmations,
+                    self.separation_seconds, self.confirmation_minutes,
                     self.discovery_hours, self.hold_minutes, self.rarity_days,
                     self.minimum_active_days, self.maximum_gap_hours)
         if (any(type(n) is not int or n < 1 for n in integers)
                 or not 2 <= self.confirmations <= 20
+                or not 2 <= self.uncommon_confirmations <= 20
                 or self.minimum_active_days > self.rarity_days
-                or (self.confirmations - 1) * self.separation_seconds
+                or (max(self.confirmations, self.uncommon_confirmations) - 1)
+                * self.separation_seconds
                 > self.confirmation_minutes * 60):
             raise ValueError("Invalid selection confirmation/history bounds")
 
@@ -91,7 +98,12 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
                 continuous = False
         if now - utc_instant(previous["as_of"]) > timedelta(hours=policy.maximum_gap_hours):
             continuous = False
-        if previous["timezone"] != timezone or previous["policy"] != asdict(policy):
+        # Uncommon-only tuning does not change discovery confirmation or known IDs.
+        # Older snapshots lack these fields and can keep their existing baseline.
+        uncommon_fields = {"uncommon_confidence", "uncommon_confirmations"}
+        old_policy = {k: v for k, v in previous["policy"].items() if k not in uncommon_fields}
+        new_policy = {k: v for k, v in asdict(policy).items() if k not in uncommon_fields}
+        if previous["timezone"] != timezone or old_policy != new_policy:
             # Changing evidence thresholds requires a fresh baseline, never retroactive novelty.
             continuous = False
     if reset_baseline:
@@ -152,8 +164,10 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
 
     # Denominator: local dates with qualifying sound activity, not assumed recording uptime.
     rare_start = start - timedelta(days=policy.rarity_days)
+    uncommon_policy = replace(policy, confidence=policy.uncommon_confidence,
+                              confirmations=policy.uncommon_confirmations)
     past = [r for r in records if rare_start <= r.timestamp < start
-            and r.confidence >= policy.confidence]
+            and r.confidence >= policy.uncommon_confidence]
     active_dates = {r.timestamp.astimezone(zone).date() for r in past}
     species_dates: dict[str, set] = defaultdict(set)
     species_counts: dict[str, int] = defaultdict(int)
@@ -166,7 +180,7 @@ def evaluate(history: Snapshot, previous: dict | None, policy: SelectionPolicy,
     if assessed:
         for name, rows in recent_groups.items():
             days = species_dates[name]
-            if (confirmation(rows, policy) is not None
+            if (confirmation(rows, uncommon_policy) is not None
                     and len(days) / len(active_dates) <= policy.uncommon_fraction):
                 uncommon.append(name)
     uncommon.sort(key=lambda n: (species_counts[n], n))

@@ -4,9 +4,11 @@ A private, family-focused digital field guide to the birds heard around our home
 
 This is a real software project with a simple development process: documentation first, offline rendering, BirdNET-Go integration, artwork curation, then controlled deployment.
 
+**Device roles (planned, not yet implemented):** TRMNL OG remains the default dashboard and guaranteed fallback. E1003 adds high-resolution grayscale versions of the same three dashboards. E1004 becomes a separate six-color **portrait bird-art display**, with bottom captions and a rare-priority rotation of unique species from the last 24 hours every 15 or 20 minutes. Its original, scientifically accurate plates take aesthetic/compositional direction from John James Audubon's *Birds of America* without using the original art. The [multi-display roadmap](docs/MULTI_DISPLAY.md) also covers independent adapters and one local Docker admin page.
+
 ## Product
 
-Three rotating screens, each retaining a **Know More** QR code:
+Three rotating dashboard screens for OG and E1003, each retaining a contextual QR code:
 
 1. **The Backyard:** the latest bird heard, a large species illustration, last-heard time,
    concise field notes, recent detections, QR and a personal house study. Its former activity
@@ -121,6 +123,7 @@ sources](docs/SPECIES_ACCOUNTS.md) for the current presentation and its scientif
 - [Visual design](docs/DESIGN.md)
 - [OpenRouter illustration workflow](docs/ILLUSTRATIONS.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Multi-display renderer and device management plan](docs/MULTI_DISPLAY.md)
 - [Codex's first task](docs/CODEX_FIRST_TASK.md)
 - [Acceptance / testing](docs/ACCEPTANCE.md)
 - [Git basics](docs/GIT_WORKFLOW.md)
