@@ -15,6 +15,12 @@ from backyard_birds.sync import render_snapshot
 NAME = "Zonotrichia albicollis"
 
 
+@pytest.fixture(autouse=True)
+def force_runtime_catalog_lookup(monkeypatch):
+    # Exercise catalog misses independently of accepted bundled species.
+    monkeypatch.setattr("backyard_birds.missing_art.bundled_illustration", lambda _: None)
+
+
 def test_missing_engraving_is_generated_once_then_rendered_from_cache(tmp_path, monkeypatch):
     from test_illustrations import job, provider
 

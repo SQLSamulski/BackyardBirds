@@ -1,5 +1,15 @@
 # OpenRouter scientific illustration engine — M5
 
+## Current model and accepted artwork
+
+The owner selected **GPT Image 2.6 Sunburst** after comparing native threshold and diffusion
+renders. The accepted White-throated Sparrow is bundled with its full original and provenance
+and selected in the live catalog; its two older Seedream candidates were removed locally.
+The text-job example now uses Sunburst's `token_budget` mode, with a separate generation
+authorization flag disabled until a new budget is approved. Cached art requires neither a key
+nor a paid request. See [quality and budget details](INK_AND_MODEL_QUALITY.md). The historical
+Seedream/reference experiments below describe how the pipeline evolved, not today's model choice.
+
 ## Owner's text-only trial — November 8, 2026
 
 The owner requested bypassing the BirdNET-Go reference photograph and testing direct generation
@@ -42,8 +52,9 @@ python -m backyard_birds sync --base-url http://birdnet-host:8180 --data-dir dat
 ```
 
 Provide the API key through the environment or `--api-key-file`; use `--budget-ledger` when
-continuing an existing shared budget. The template supplies model, resolution, aspect ratio and
-budget caps. The actual latest bird's scientific name replaces its example species. The sync
+continuing an existing shared budget. The template supplies model, size/quality and
+budget caps. For Sunburst, explicitly authorize generation only after budget approval.
+The actual latest bird's scientific name replaces its example species. The sync
 uses a stable per-species/model/style budget ID and one paid attempt; repeated refreshes cannot
 turn a failed attempt into automatic paid retries. A new style/model creates another job within
 the same shared overall cap. No reference photo is retrieved or transmitted.

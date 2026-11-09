@@ -21,9 +21,10 @@ def house_illustration(size: tuple[int, int] = (208, 104)) -> Image.Image | None
         return None
 
 
-def bundled_illustration(scientific_name: str) -> tuple[Image.Image, str] | None:
+def bundled_illustration(scientific_name: str, *,
+                         ink_style: str = "threshold") -> tuple[Image.Image, str] | None:
     """Only the owner's approved native display assets ship with the application."""
-    from backyard_birds.illustrations import HERO_ART_SIZE, species_key
+    from backyard_birds.illustrations import HERO_ART_SIZE, derivative, species_key
 
     try:
         key = species_key(scientific_name)
@@ -37,6 +38,12 @@ def bundled_illustration(scientific_name: str) -> tuple[Image.Image, str] | None
             return None
         with Image.open(root / f"{key}.png") as image:
             if image.mode == "1" and image.size == HERO_ART_SIZE:
+                if ink_style != "threshold" and metadata.get("original_file"):
+                    original = (root / f"{key}.original.png").read_bytes()
+                    if hashlib.sha256(original).hexdigest() != metadata["original_sha256"]:
+                        return None
+                    return (derivative(original, size=HERO_ART_SIZE, ink_style=ink_style),
+                            "Reviewed illustration")
                 return image.copy(), "Reviewed illustration"
     except (OSError, ValueError, TypeError, KeyError):
         pass

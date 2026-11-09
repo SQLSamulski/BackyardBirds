@@ -1,5 +1,11 @@
 # Personal property engraving
 
+The `illustrations/` directory also contains the owner-selected Sunburst White-throated
+Sparrow, its 1024×1024 original, 386×340 threshold derivative and JSON provenance/review.
+This is a text-only generated engraving, with no reference photograph. The owner accepted
+the previously shown native comparison for normal display; that visual acceptance is not
+an independent scientific validation. Keep the original for both supported ink conversions.
+
 `property-engraving.png` is the owner's accepted standalone architectural line drawing,
 created with the built-in image tool from their supplied house photograph on November 8, 2026.
 The owner directed corrections to four windows behind the left tree (two upstairs and two

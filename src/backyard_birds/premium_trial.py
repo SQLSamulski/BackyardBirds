@@ -1,4 +1,4 @@
-"""Narrow owner-authorized token-priced experiment; not an automatic refresh model."""
+"""Bounded Sunburst jobs with separate trial and reusable-generation authorization."""
 
 import base64
 from datetime import UTC, datetime
@@ -17,9 +17,11 @@ MODEL = "openai/gpt-image-2.6-sunburst"
 
 def generate_sunburst_trial(studio: OpenRouterStudio, job: dict, key: str) -> str:
     """Reserve the approved $0.25 allocation; retain actual token billing for inspection."""
-    if (job.get("model") != MODEL or job.get("input_mode") != "text"
+    authorization = {"token_trial": "token_trial_authorized",
+                     "token_budget": "token_generation_authorized"}.get(job.get("pricing_mode"))
+    if (authorization is None or job.get("model") != MODEL or job.get("input_mode") != "text"
             or job.get("size") != "1024x1024" or job.get("quality") != "high"
-            or job.get("token_trial_authorized") is not True
+            or job.get(authorization) is not True
             or money(job["per_attempt_usd"]) != 250_000 or job["max_attempts"] != 1
             or job.get("reference_notes") or job.get("reference_sha256")):
         raise ValueError("Premium trial requires explicit single-attempt text-only authorization")
@@ -84,7 +86,7 @@ def _submit(studio, client, job, key):
         raise ValueError("Premium trial returned unexpected dimensions")
     generation = {"model": model, "provider": endpoint["provider_tag"], "input_mode": "text",
                   "prompt": prompt, "prompt_version": TEXT_PROMPT_VERSION,
-                  "pricing_mode": "token_trial", "allocated_usd": job["per_attempt_usd"],
+                  "pricing_mode": job["pricing_mode"], "allocated_usd": job["per_attempt_usd"],
                   "reported_usd": actual, "budget_id": job["budget_id"],
                   "size": "1024x1024", "quality": "high",
                   "usage": {k: usage[k] for k in
