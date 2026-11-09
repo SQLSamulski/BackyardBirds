@@ -71,6 +71,21 @@ remain disabled. The Teal remains a generated/unreviewed candidate in the separa
 catalog, not an approved or bundled live asset. Its prompt uses the standing-waterbird pose
 (both webbed feet visible) instead of a perching branch; metadata records the pose and prompt.
 
+On November 9 the owner superseded that cap with a **$5 shared studio authorization** for
+automatic missing-species Sunburst engravings, retaining **$0.25 per attempt and no retries**.
+The existing ledger and prior reservations remain; its authorization table records the cap
+increase. The Carolina Wren job reported **$0.05398** and reserves $0.25, bringing conservative
+reservations to **$1.45 of $5**. The locally enabled job is ignored, and checked-in examples
+remain disabled. Live previews must run the cache-first missing-art workflow, not plain sync
+that silently substitutes text-only output. A second Wren lookup reuses its generated cache
+without a paid call. The already-paid Teal was reused in the canonical cache too. These entries
+remain generated/unreviewed, separately from approved bundled artwork. The workspace helper
+also checks freshness and artwork preparation status before treating a preview as successful.
+During the next live refresh, Blue Jay became the latest species. Its missing engraving was
+automatically created once (reported $0.053965), bringing reservations to **$1.70 of $5**.
+Both Wren and Blue Jay originals, derivatives and generated-display pointers are in the same
+canonical cache; subsequent refreshes reuse them. They remain unreviewed in metadata.
+
 All PR handoffs now fetch current BirdNET data and freshly render all three pages. If the
 source is unavailable, report the failure instead of presenting stale results as the review.
 

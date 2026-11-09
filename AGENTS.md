@@ -77,6 +77,21 @@ Floyd–Steinberg is the default for render, sync and illustration preview. Hero
 trim surrounding white paper and fit the complete animal inside 386×340 with an 8px margin.
 Do not silently revert to threshold or shrink the bird by fitting the full blank square.
 
+## Live preview workflow (owner authorization, November 9)
+
+The owner raised the existing shared Sunburst studio cap to **$5**, with **$0.25 per attempt**,
+one attempt per missing-species/model/prompt signature and no paid retries. For live previews,
+always ensure missing engravings before rendering: use `sync --generate-missing-art` with the
+locally enabled Sunburst job, API-key file and **the existing shared budget ledger**. A plain
+sync that silently shows text-only content for a missing species does not fulfill this request.
+Reuse already generated assets without another charge; generated display remains separate from
+human approval. Never reset the ledger or exceed this cap. Report generation/budget failures.
+
+This workspace has an ignored helper `../refresh_live.py` and enabled job
+`../live-sunburst-job.json` (relative to this checkout), using `../pr10-live-data` as the canonical
+cache and `../m5-data/illustrations/spend.sqlite3` as the shared ledger. The helper checks fresh
+data and artwork preparation status so missing-art failure cannot be mistaken for success.
+
 ## First assigned task
 
 Implement only [docs/CODEX_FIRST_TASK.md](docs/CODEX_FIRST_TASK.md) unless the user explicitly changes scope.

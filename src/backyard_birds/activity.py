@@ -1,11 +1,12 @@
 """Offline per-species activity plate with a truly monochrome heatmap."""
 
 from dataclasses import replace
+from datetime import UTC, timedelta
 from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw
 
-from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
+from backyard_birds.components import draw_know_more, draw_recent_birds, light_divider, new_plate
 from backyard_birds.fixture import ActivitySpecies, BackyardDay
 from backyard_birds.presentation import clock_time, field_stamp
 from backyard_birds.recent import recent_species
@@ -25,6 +26,59 @@ def chart_columns() -> tuple[tuple[int, int, str, int], ...]:
     return ((226, 52, "Morning", 0),) + tuple(
         (281 + i * 19, 16, hour_number(hour), hour)
         for i, hour in enumerate(OBSERVATION_HOURS)) + ((550, 34, "Night", 20),)
+
+
+def date_band_labels(day: BackyardDay) -> tuple[str, ...]:
+    """Calendar context for each column's actual rolling-window coverage.
+
+    A partial cutoff hour may contain both dates. Summary columns can also span dates.
+    Partition in UTC minutes so local midnight and DST folds/gaps remain accurate.
+    """
+    if day.as_of is None:
+        return ("Sample" if day.sample_data else "Unknown",) * 16
+    zone = ZoneInfo(day.timezone)
+    end = day.as_of.astimezone(UTC)
+    today = end.astimezone(zone).date()
+    by_hour = [set() for _ in range(24)]
+    cursor = end - timedelta(hours=24)
+    while cursor < end:
+        local = cursor.astimezone(zone)
+        by_hour[local.hour].add(local.date())
+        cursor = min(end, (cursor + timedelta(minutes=1)).replace(second=0, microsecond=0))
+    coverage = [set().union(*by_hour[:6])]
+    coverage.extend(by_hour[h] for h in OBSERVATION_HOURS)
+    coverage.append(set().union(*by_hour[20:]))
+    labels = []
+    for dates in coverage:
+        if dates == {today}:
+            labels.append("Today")
+        elif dates == {today - timedelta(days=1)}:
+            labels.append("Yesterday")
+        elif not dates:
+            labels.append("—")  # A DST gap may remove a clock hour from this window.
+        else:
+            labels.append("*")
+    return tuple(labels)
+
+
+def draw_date_bands(draw: ImageDraw.ImageDraw, day: BackyardDay) -> None:
+    """Center a date label above each contiguous group, without shrinking hour text."""
+    columns, labels = chart_columns(), date_band_labels(day)
+    start = 0
+    while start < len(columns):
+        stop = start + 1
+        while stop < len(columns) and labels[stop] == labels[start]:
+            stop += 1
+        left, right = columns[start][0], columns[stop - 1][0] + columns[stop - 1][1]
+        label = labels[start]
+        width = font(12).getlength(label)
+        if width > right - left and label == "Yesterday":
+            label = "Yest."
+            width = font(12).getlength(label)
+        # A lone narrow hour still fits the star/dash marker at native size.
+        text_box(draw, label, (round(left + (right - left - width) / 2), 178, right, 192), 12)
+        light_divider(draw, left, right, 191)
+        start = stop
 
 
 def ranked_species(day: BackyardDay, limit: int = 6) -> tuple[ActivitySpecies, ...]:
@@ -113,17 +167,20 @@ def render_activity(day: BackyardDay) -> Image.Image:
         zone = ZoneInfo(day.timezone)
         start, end = day.bin_starts[0].astimezone(zone), day.as_of.astimezone(zone)
         caption = f"Past 24 hours · {field_stamp(start)} → {field_stamp(end)}"
+        if "*" in date_band_labels(day):
+            caption += " · * spans dates"
     else:
         caption = "Sample hourly observations · clock times unavailable"
     text(caption, (28, 164, 604, 187), 14)
-    text("Species", (28, 198, 180, 213), 12)
-    text("Sum", (193, 198, 221, 213), 12)
-    draw.line((187, 191, 187, 421), fill=0)
-    draw.line((222, 191, 222, 421), fill=0)
+    text("Species", (28, 206, 180, 222), 12)
+    text("Sum", (193, 206, 221, 222), 12)
+    draw.line((187, 191, 187, 430), fill=0)
+    draw.line((222, 191, 222, 430), fill=0)
+    draw_date_bands(draw, day)
     for x, width, label, hour in chart_columns():
-        draw_hour_icon(draw, x + width // 2, 185, hour)
+        draw_hour_icon(draw, x + width // 2, 193, hour)
         left = x + (width - int(font(12).getlength(label))) // 2
-        text(label, (left, 198, x + width, 213), 12)
+        text(label, (left, 206, x + width, 222), 12)
     rows = clock_rows(day)
     if not rows:
         message = (("No sound events in sample" if day.sample_data else "No sound events in 24h")
@@ -131,7 +188,7 @@ def render_activity(day: BackyardDay) -> Image.Image:
                    else "Per-species activity not supplied")
         text(message, (28, 256, 604, 302), 22, "serif")
     for row_index, row in enumerate(rows):
-        y = 218 + row_index * 35
+        y = 226 + row_index * 35
         text(row.bird.common_name, (28, y + 3, 182, y + 34), 12)
         total = str(sum(row.hourly))
         total_left = max(189, round(204.5 - font(12).getlength(total) / 2))

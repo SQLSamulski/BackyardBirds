@@ -44,6 +44,8 @@ instants are unchanged. Sparse axis ticks allow full minute and AM/PM labels at 
 The old missing-account sentence referred to our incomplete local editorial catalog, not missing
 BirdNET-Go data. Nine species now have brief sourced notes (with both API names for Downy
 Woodpecker supported). Unknown species read: “Field notes for this species are being prepared.”
+The fallback then says “Scan the QR code to explore its calls,” without referring to an older
+Know More label that is no longer on the screen.
 No refresh-time AI text or new scientific claims are fabricated.
 
 The notes are original short paraphrases, checked against these primary accounts on November
@@ -51,6 +53,7 @@ The notes are original short paraphrases, checked against these primary accounts
 
 | Species | Sources |
 | --- | --- |
+| Blue Jay | [Cornell life history](https://www.allaboutbirds.org/guide/Blue_Jay/lifehistory), checked November 9 — storing acorns and mimicking hawks |
 | Green-winged Teal | [Cornell life history](https://www.allaboutbirds.org/guide/green-winged_teal/lifehistory) — dabbling in shallow water; seeds and aquatic animals |
 | American Crow | [Cornell life history](https://www.allaboutbirds.org/guide/american_crow/lifehistory) — year-round family groups |
 | Fish Crow | [Cornell sounds](https://www.allaboutbirds.org/guide/Fish_Crow/sounds) — nasal, sometimes doubled calls |

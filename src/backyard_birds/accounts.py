@@ -1,7 +1,9 @@
 """Short editorial species notes; provenance in docs/SPECIES_ACCOUNTS.md."""
 
-# Manually paraphrased from the cited Cornell/government accounts, checked 2026-11-07.
+# Manually paraphrased from cited Cornell/government accounts; checks recorded in docs.
 SPECIES_FACTS = {
+    "Cyanocitta cristata": "Stores acorns for later meals. Its varied calls can include "
+                          "imitations of hawks.",
     "Anas crecca": "A small dabbling duck that feeds in shallow water, gathering seeds "
                    "and tiny aquatic animals.",
     "Corvus brachyrhynchos": "Crows often remain in family groups year-round. "
@@ -38,4 +40,4 @@ STUDY_NOTES = {
 }
 
 MISSING_ACCOUNT = ("Field notes for this species are being prepared. "
-                   "Explore its calls with Know More.")
+                   "Scan the QR code to explore its calls.")
