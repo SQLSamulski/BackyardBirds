@@ -6,10 +6,27 @@ from PIL import Image, ImageDraw
 
 from backyard_birds.artwork import house_illustration, house_study
 from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
-from backyard_birds.fixture import BackyardDay
-from backyard_birds.presentation import clock_time, field_date
+from backyard_birds.fixture import BackyardDay, Bird
+from backyard_birds.presentation import clock_time, field_date, recent_time
 from backyard_birds.qr import make_qr
 from backyard_birds.typography import font, text_box
+
+QR_TOP = 354
+
+
+def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
+                      empty: str = "No recent detections") -> None:
+    """Three readable name/time groups; time follows the actual wrapped name."""
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
+    text_box(draw, "Recently heard", (644, 124, 774, 151), 20, "serif")
+    if not birds:
+        text_box(draw, empty, (644, 166, 774, 236), 17)
+    for i, bird in enumerate(birds[:3]):
+        y = 151 + i * 54
+        name = text_box(draw, bird.common_name, (644, y, 774, y + 36), 16)
+        time_y = y + (19 if len(name) == 1 else 18 * len(name)) + 1
+        text_box(draw, recent_time(bird.detail), (644, time_y, 774, time_y + 17), 14)
 
 
 def new_plate(day: BackyardDay) -> Image.Image:
@@ -75,9 +92,12 @@ def draw_know_more(image: Image.Image, target: str) -> None:
     """Identical reserved space on every plate; no resampling or ornament in quiet zone."""
     qr = make_qr(target, available=124)
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((632, 328, 784, 478), radius=4, outline=0)
-    title = "Know More"
-    bounds = font(21, "serif").getbbox(title, anchor="lt")
+    draw.rounded_rectangle((632, 320, 784, 478), radius=4, outline=0)
+    title = "Detection Details"
+    size = 20
+    while font(size, "serif").getlength(title) > 140:
+        size -= 1
+    bounds = font(size, "serif").getbbox(title, anchor="lt")
     left = round(708 - (bounds[0] + bounds[2]) / 2)
-    text_box(draw, title, (left, 331, 774, 355), 21, "serif")
-    image.paste(qr, (708 - qr.width // 2, 353))
+    text_box(draw, title, (left, 326, 778, 350), size, "serif")
+    image.paste(qr, (708 - qr.width // 2, QR_TOP))

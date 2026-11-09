@@ -39,7 +39,7 @@ as first-ever after database resets or stale imports.
   Keep the calendar date, AM/PM update time and timezone together below the subtitle;
   explicitly mark stale/sample data.
   Summary species count covers the rolling 24 hours, not the calendar day.
-- QR always labeled `Know more`. M6 adds the owner's destination split: Backyard opens a
+- QR labeled `Detection Details`, centered above the code with a clear gap. M6 adds the owner's destination split: Backyard opens a
   species-specific learn-and-listen page; Activity and Field Guide open contextual BirdNET-Go
   pages. Validate species/audio identity, unavailable-audio copy and phone playback.
 - Clear `last updated` / `data unavailable` status and stale display indicator.

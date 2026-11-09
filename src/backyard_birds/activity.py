@@ -4,9 +4,9 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw
 
-from backyard_birds.components import draw_know_more, new_plate
+from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import ActivitySpecies, BackyardDay
-from backyard_birds.presentation import clock_time, field_stamp, recent_time
+from backyard_birds.presentation import clock_time, field_stamp
 from backyard_birds.typography import text_box
 
 
@@ -90,14 +90,6 @@ def render_activity(day: BackyardDay) -> Image.Image:
     text(f"Showing {len(rows)} of {day.species} species · sounds detected over 24 hours",
          (28, 460, 604, 477), 14)
 
-    draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
-    text("Recently heard", (644, 123, 774, 151), 22, "serif")
-    if not day.recent:
-        text("No recent detections", (644, 167, 774, 228), 17)
-    for i, bird in enumerate(day.recent[:3] if day.sample_data else day.recent[:2]):
-        y = 164 + i * (48 if day.sample_data else 72)
-        text(bird.common_name, (644, y, 774, y + (23 if day.sample_data else 39)), 16)
-        text(recent_time(bird.detail), (644, y + (24 if day.sample_data else 40),
-                           774, y + (44 if day.sample_data else 72)), 14)
+    draw_recent_birds(image, day.recent[:3])
     draw_know_more(image, day.activity_qr)
     return image

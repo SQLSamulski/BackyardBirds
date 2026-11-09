@@ -5,10 +5,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from backyard_birds.artwork import bundled_illustration, draw_placeholder
-from backyard_birds.components import draw_know_more, new_plate
+from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, IllustrationCatalog
-from backyard_birds.presentation import recent_time
 from backyard_birds.recent import earlier_species
 from backyard_birds.typography import text_box
 
@@ -41,16 +40,8 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     text("Field notes", (440, 333, 604, 360), 21, "serif")
     text(day.fact, (440, 365, 604, 469), 18)
 
-    draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
-    text("Recently heard", (644, 122, 774, 151), 22, "serif")
-    recent = earlier_species(day)
-    if not recent:
-        text("No earlier species heard" if day.recent else "No recent detections",
-             (644, 166, 774, 236), 17)
-    for i, bird in enumerate(recent):
-        y = 160 + i * 74
-        text(bird.common_name, (644, y, 774, y + 40), 16)
-        text(recent_time(bird.detail), (644, y + 41, 774, y + 75), 14)
+    draw_recent_birds(image, earlier_species(day),
+                      empty="No earlier species heard" if day.recent else "No recent detections")
     draw_know_more(image, day.qr_target)
     return image
 

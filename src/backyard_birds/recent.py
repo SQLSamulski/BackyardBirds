@@ -3,7 +3,7 @@
 from backyard_birds.fixture import BackyardDay, Bird
 
 
-def earlier_species(day: BackyardDay, limit: int = 2) -> tuple[Bird, ...]:
+def earlier_species(day: BackyardDay, limit: int = 3) -> tuple[Bird, ...]:
     """Next distinct species in event order, excluding the main portrait's bird."""
     seen = {day.featured.scientific_name}
     result = []
