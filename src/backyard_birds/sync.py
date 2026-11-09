@@ -1,5 +1,6 @@
 """Explicit acquisition and local delivery; no scheduling or device publishing."""
 
+import hashlib
 import json
 import sqlite3
 from collections.abc import Callable
@@ -51,7 +52,10 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "available" if day.selection_applied else "unavailable",
                   "history_continuous": selection["continuous"] if selection else None,
                   "rarity_assessed": day.rarity_assessed, "artwork": artwork_state,
-                  "ink_style": ink_style}
+                  "ink_style": ink_style,
+                  "images": {screen: hashlib.sha256(
+                      (stage / f"{screen}.png").read_bytes()).hexdigest()
+                      for screen in SCREEN_NAMES}}
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         for name in [*(f"{screen}.png" for screen in SCREEN_NAMES), "status.json"]:
             (stage / name).replace(directory / name)

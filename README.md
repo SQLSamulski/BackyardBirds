@@ -1,5 +1,8 @@
 # Our Backyard Birds
 
+M6A OG delivery setup and dry-run publishing: [instructions](docs/M6A_DELIVERY.md).
+Hardware acceptance is pending assembly of the project's separate OG; the existing device is untouched.
+
 A private, family-focused digital field guide to the birds heard around our home. Built for **BirdNET-Go on Unraid**, the **TRMNL OG 7.5-inch 800 × 480 black-and-white e-ink display**, and a future **OpenRouter-assisted scientific illustration catalog**.
 
 This is a real software project with a simple development process: documentation first, offline rendering, BirdNET-Go integration, artwork curation, then controlled deployment.
@@ -70,7 +73,9 @@ highlights to M3's read-only API and cache.** The first history import seeds a b
 announcing existing species as new. New candidates need repeated high-confidence evidence and
 local approval; screens say **New in this record**, without claiming a lifetime backyard first.
 `render --fixture` remains entirely offline, as does `render --data-dir` from an existing cache.
-Only the `sync` command connects. It renders three local PNGs without publishing to TRMNL.
+`sync` reads BirdNET-Go and renders three local PNGs without publishing to TRMNL.
+The separate `publish-og` command validates delivery offline by default; only `--execute`
+with an enabled local configuration uploads to the hosted TRMNL Webhook Image plugin.
 
 ```bash
 python -m backyard_birds sync --base-url http://192.168.1.249:8180 --data-dir data --output-dir output/live
@@ -90,8 +95,8 @@ fixture commands remain supported. Read [AGENTS.md](AGENTS.md) before later mile
 run an explicitly enabled, budgeted OpenRouter job, review the candidate, then reuse approved
 local artwork. [Illustration workflow and commands](docs/ILLUSTRATIONS.md) cover provenance,
 spend reservations, native previews and fallback behavior. Normal rendering never generates art.
-The roadmap now assigns Backyard's bird-specific learn/listen QR to M6; the other screens retain
-BirdNET-Go links.
+M6A routes live Backyard's curated species to Cornell learn/listen pages by scientific name;
+unmapped species and the other two screens retain contextual BirdNET-Go links.
 
 The owner's direct-generation workflow can ensure missing artwork before a fresh live render:
 add `--generate-missing-art --illustration-job config/illustration_text_job.example.json` to

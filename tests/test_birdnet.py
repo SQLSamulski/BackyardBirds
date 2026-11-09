@@ -69,7 +69,7 @@ def test_pagination_exact_window_false_positives_and_whitelist():
     day = to_day(snapshot)
     assert sum(day.hourly) == sum(sum(r.hourly) for r in day.activity_species) == 2
     assert day.species == 1 and not day.sample_data and not day.rare
-    assert day.qr_target == ORIGIN + "/ui/detections/3"
+    assert day.qr_target == "https://www.allaboutbirds.org/guide/Northern_Flicker/sounds"
     assert day.recent[0].detail == "Nov 7, 2:30 PM EST"
 
 
@@ -202,13 +202,14 @@ def test_minute_anchor_and_midnight_are_exact():
 def test_all_cached_outputs_and_contextual_qrs(tmp_path, empty):
     snapshot = api([] if empty else [row()])[0].fetch()
     render_snapshot(snapshot, tmp_path)
-    expected = {"backyard": "/ui/dashboard" if empty else "/ui/detections/1",
-                "field_guide": "/ui/dashboard" if empty else "/ui/detections/1",
-                "activity": "/ui/dashboard"}
-    for name, suffix in expected.items():
+    expected = {"backyard": ORIGIN + "/ui/dashboard" if empty else
+                "https://www.allaboutbirds.org/guide/Northern_Flicker/sounds",
+                "field_guide": ORIGIN + ("/ui/dashboard" if empty else "/ui/detections/1"),
+                "activity": ORIGIN + "/ui/dashboard"}
+    for name, target in expected.items():
         with Image.open(tmp_path / f"{name}.png") as image:
             assert image.size == (800, 480) and image.mode == "1" and image.format == "PNG"
-            assert zxingcpp.read_barcode(image.convert("L")).text == ORIGIN + suffix
+            assert zxingcpp.read_barcode(image.convert("L")).text == target
 
 
 def test_failure_uses_same_source_stale_cache_and_no_cache_preserves_files(tmp_path):

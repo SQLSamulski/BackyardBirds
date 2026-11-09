@@ -10,7 +10,7 @@ A maintainable read-only companion to BirdNET-Go that renders attractive, scient
 - **Domain:** immutable detection records, timezone-aware aggregation, novelty/rarity rules, approval states, and stable species IDs.
 - **Artwork:** locally approved/attributed catalog; reference-photo fallback; background OpenRouter generation with explicit permission, quota, and approval.
 - **Renderer:** deterministic Pillow layouts, text and dashboard QR via `qrcode`; existing 800x480 1-bit OG dashboard is the default. M5.5 adds E1003 1872x1404 grayscale versions of the same dashboards, and a separate E1004 1200x1600 portrait six-color art plate with bottom bird information.
-- **Publisher:** M6A sends validated OG images to TRMNL private plugin(s); M6B validates optional Seeed local transport on real hardware. A publisher failure for one device must never block any other device.
+- **Publisher:** M6A's separate `publish-og` command sends validated OG PNG bytes to hosted TRMNL Webhook Image instances; dry-run is the default, with explicit local configuration and `--execute` required for uploads. Manifest hashes/freshness, attempt cooldowns and per-endpoint last-good state gate delivery. Hardware acceptance is pending. M6B validates optional Seeed local transport. A publisher failure for one device must never block another. See [M6A setup](M6A_DELIVERY.md).
 - **State:** local SQLite snapshots under `BACKYARD_BIRDS_DATA_DIR` (M3); asset persistence follows
   in the illustration milestone. Never opens BirdNET-Go's database.
 

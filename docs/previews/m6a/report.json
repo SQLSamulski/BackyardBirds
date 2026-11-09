@@ -1,0 +1,86 @@
+{
+  "sample": false,
+  "as_of": "2026-11-09T20:08:53+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "717826a29bcf03bd91cdbf27f09a756a29c2f634424e417c317653cca70a1c95",
+      "artwork_status": "Cached original engraving; no new generation"
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "79609336b13dff770327c16436af1589dd23184f87f48812638bc37a5d5052a7",
+      "artwork_status": "Cached original engraving; no new generation"
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "41aee7d53d69d9afae9cb55bc09a998510ead1370f9bc736c7fbc06852b5a004",
+      "artwork_status": "Cached original engraving; no new generation"
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "34f9be87cb90b3304d3b08ba2d3db521f04ce5b450e268e9a1c7d26aef64aef9",
+      "artwork_status": "Cached original engraving; no new generation"
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "60660854e43feb993947faa431532395b7c534b1052959c47c3112c4c67dd92b",
+      "artwork_status": "Cached original engraving; no new generation"
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "1636639766a84181d205cd5830dcf9d9b5c6f2fec57eb3504d307882c8d1aff3",
+      "artwork_status": "Cached original engraving; no new generation"
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+      "artwork_status": "Unapproved explicit color candidate; review only"
+    }
+  ],
+  "expected_layouts": 7,
+  "complete": true,
+  "validation": "Seven native formats/palettes and six contextual QR targets passed",
+  "hardware_verified": false,
+  "qr_targets": {
+    "backyard": "https://www.allaboutbirds.org/guide/White-throated_Sparrow/sounds",
+    "activity": "http://192.168.1.249:8180/ui/dashboard",
+    "field_guide": "http://192.168.1.249:8180/ui/detections/15320"
+  },
+  "source_fetched_at": "2026-11-09T20:08:55.455646+00:00"
+}

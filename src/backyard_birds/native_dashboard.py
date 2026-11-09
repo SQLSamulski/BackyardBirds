@@ -9,6 +9,7 @@ from backyard_birds.activity import clock_rows, date_band_labels, observation_co
 from backyard_birds.artwork import HOUSE_ILLUSTRATION
 from backyard_birds.field_guide import featured_entry, register_entries, uncommon_species
 from backyard_birds.fixture import BackyardDay
+from backyard_birds.learning import backyard_qr_title
 from backyard_birds.native_art import dashboard_master, fit_master
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.profiles import grayscale
@@ -142,7 +143,7 @@ def recent_panel(page: NativePage, day: BackyardDay, backyard: bool) -> None:
                   (1480, 420, 1804, 570), 32)
     page.frame((1456, 942, 1828, 1360))
     page.qr(day.qr_target if backyard else day.activity_qr or day.qr_target,
-            "Detection Details" if backyard else "Go to Dashboard")
+            backyard_qr_title(day.qr_target) if backyard else "Go to Dashboard")
 
 
 def backyard(page: NativePage, day: BackyardDay) -> None:

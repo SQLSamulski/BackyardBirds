@@ -13,6 +13,7 @@ from backyard_birds.art_session import rotation_tick
 from backyard_birds.birdnet import BirdNETClient
 from backyard_birds.cache import SnapshotCache
 from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
+from backyard_birds.delivery_cli import add_delivery_commands, run_delivery
 from backyard_birds.fixture import load_fixture
 from backyard_birds.illustration_cli import add_commands
 from backyard_birds.illustration_cli import run as run_illustration
@@ -32,6 +33,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command")
     add_commands(commands)
     add_profile_commands(commands)
+    add_delivery_commands(commands)
     render = commands.add_parser("render", help="offline render from a fixture or local cache")
     render.add_argument("--screen", choices=(*SCREEN_NAMES, "art_plate"), default="backyard")
     render.add_argument("--profile", choices=PROFILES, default="trmnl_og")
@@ -85,7 +87,9 @@ def main() -> None:
         parser.print_help()
         return
     try:
-        if args.command in {"plate-prompt", "plate-import", "render-suite", "spectra-study"}:
+        if args.command == "publish-og":
+            run_delivery(args)
+        elif args.command in {"plate-prompt", "plate-import", "render-suite", "spectra-study"}:
             run_profile_command(args)
         elif args.command == "illustrate":
             run_illustration(args)

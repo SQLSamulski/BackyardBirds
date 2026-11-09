@@ -55,11 +55,11 @@ acceptance gates; the candidate has not been activated. Physical orientation, re
 
 ### Current review state
 
-M1 through M4 are merged. M5 illustration studio and the expanded latest-bird Backyard are ready
-for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout and
+M1 through M5.5 software is merged. The owner accepted the revised Northern Flicker artwork/layout and
 the full-body Sunburst White-throated Sparrow. Latest bird heard now uses the larger subject
 fit and defaults to Floyd–Steinberg. Other generated candidates remain unapproved
-until separately reviewed. Physical-display acceptance remains necessary; M6 has not started.
+until separately reviewed. M5/M5.5 software is consolidated into main through PR #17.
+M6A software implementation has started; physical-display acceptance remains necessary.
 
 ### Screen-specific QR destinations (owner request)
 
@@ -73,11 +73,15 @@ These destinations apply to the OG/E1003 dashboards, not the E1004 art plate.
 - **Activity:** BirdNET-Go's main `/ui/dashboard` page with its activity chart.
 - **Field Guide:** BirdNET-Go details for the study bird, with the dashboard as an empty-state fallback.
 
-Implement and verify this split in M6A alongside the TRMNL physical QR checks, then verify on other devices in M6B. The existing M4 routes
-remain in place during M5; artwork generation does not change QR destinations.
+M6A implements curated Backyard learn/listen links by scientific name, with exact BirdNET
+detection fallback for unmapped species; Activity and Field Guide retain their contextual routes.
+Verify phone playback/scanning alongside TRMNL physical checks, then verify other devices in M6B.
 
 ### Current action
 
-Review the M5.5 native previews and separately approve the first E1004 portrait-art master before hardware delivery. Keep the spare OG functional without Seeed hardware. Do not
-promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in
+Continue M6A on the consolidated baseline: dry-run-first Webhook Image publishing, last-good
+failure behavior and learn/listen QR. The owner is assembling a separate OG; do not change the
+existing paired device. Hardware/playlist/phone gates remain open. See [M6A setup and checks](M6A_DELIVERY.md).
+Separately review the first E1004 color master before M6B art activation; its unapproved state
+does not block OG work. Do not promote that candidate automatically. The original M1 assignment remains in
 [CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md) as historical setup guidance.

@@ -8,6 +8,7 @@ from backyard_birds.artwork import bundled_illustration
 from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, INK_STYLES, IllustrationCatalog
+from backyard_birds.learning import backyard_qr_title
 from backyard_birds.recent import earlier_species, last_heard_label, recent_species
 from backyard_birds.typography import text_box
 
@@ -51,7 +52,7 @@ def render_backyard(day: BackyardDay) -> Image.Image:
 
     draw_recent_birds(image, earlier_species(day),
                       empty="No earlier species heard" if day.recent else "No recent detections")
-    draw_know_more(image, day.qr_target)
+    draw_know_more(image, day.qr_target, title=backyard_qr_title(day.qr_target))
     return image
 
 
