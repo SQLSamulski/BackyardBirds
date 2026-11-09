@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "as_of": "2026-11-09T21:22:59+00:00",
+  "as_of": "2026-11-09T21:44:00+00:00",
   "images": [
     {
       "file": "trmnl_og-backyard.png",
@@ -9,7 +9,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "54d78314e379d93145f3101225cc467fbfdee88b47518ae16eda212b5af11429",
+      "sha256": "8ff61c69b01233793da7fa376c0e81d44e559209503fba9224052d1f2640f5eb",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -19,7 +19,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "1660acca005e3f3d8d13f501b1e63c1b142a2712f17a2b4d435a9d8b41ad4612",
+      "sha256": "f1c8e5364bfa9446f408f3af495364862b2298a67cff1881d42fff056872dd12",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -29,7 +29,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "1762e08f2872985b9104c678c98182be9cf1a834cdc63e45e5cc8c1767aaef10",
+      "sha256": "7067869f99352b14e306e35d0e5b3e419b9014d32f979fdebb37e8b2b5fd99b2",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -39,7 +39,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "1ba845313175f875a52eff8d5753253f61199212f0543a9e005837b246c0843d",
+      "sha256": "e95384db9aba22dbf253010038b3db28c31a4065f755f998770f497af0126635",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -49,7 +49,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "be3ddac709fe22701ae5730f069b844963b94ddbd7a01e89e277355072f113c0",
+      "sha256": "4bad5fc5e5b5aeb8b41e2623464e1427cb06340382448f858426870bf6c37c4c",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -59,7 +59,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "617f2663331f627053b14002522e27c8363441b28eda8325f309de09a36742d6",
+      "sha256": "15b9975c9d65a3e4ed39e755b5546541d62cdb376e7c4b8893ec87c03c0ed985",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -76,7 +76,7 @@
   "expected_layouts": 7,
   "complete": true,
   "validation": "Seven native formats/palettes and six contextual QR targets passed",
-  "source_fetched_at": "2026-11-09T21:23:01.638259+00:00",
+  "source_fetched_at": "2026-11-09T21:44:02.278929+00:00",
   "hardware_verified": false,
   "botanical_study": {
     "season": "autumn",
