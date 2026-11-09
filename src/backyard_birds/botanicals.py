@@ -65,9 +65,16 @@ def draw_botanical(image: Image.Image, day: BackyardDay,
                                   layout_engine=ImageFont.Layout.BASIC)
     if face.getlength(caption) > right-left:
         return False
+    ink = master.convert("L").point(lambda value: 255 if value < 245 else 0).getbbox()
+    if ink is None:
+        return False
+    master = master.crop(ink)
     ornament = ImageOps.contain(master, (right-left, bottom-top-34), Image.Resampling.LANCZOS)
-    image.paste(ornament, (left+(right-left-ornament.width)//2,
+    art_left = right-ornament.width
+    image.paste(ornament, (art_left,
                            top+(bottom-top-34-ornament.height)//2))
-    ImageDraw.Draw(image).text((left+(right-left-face.getlength(caption))/2, bottom-26),
+    caption_left = max(left, min(right-face.getlength(caption),
+                                art_left+(ornament.width-face.getlength(caption))/2))
+    ImageDraw.Draw(image).text((caption_left, bottom-26),
                                caption, font=face, fill="black", anchor="lt")
     return True
