@@ -15,11 +15,23 @@
 
 ## Planned M5.5 device-role acceptance
 
+- Every PR must present seven fresh renders in its description and user handoff: three OG,
+  three E1003 and one actual six-color E1004 art plate. Use the same newly fetched source
+  snapshot, identify timestamp/profile/artwork status, verify all native formats and six QR
+  codes, and link each native PNG when showing a contact sheet. Original art may be cached;
+  review PNGs must be newly rendered. Label candidate/fixture fallbacks outside the art and
+  report incomplete coverage explicitly. This also applies to documentation-only PR changes.
+
 - OG remains 800×480 mode `1`, with all three dashboards; E1003 has native 1872×1404,
   16-level grayscale versions of those same dashboards. Their contextual QR codes decode.
 - E1004 renders one **1200×1600 portrait art layout**, not the three dashboards. Verify the
   six-color palette, full scientifically reviewed artwork and readable bottom bird caption.
   No QR is required for this art-only profile; no actual Audubon plate is copied or reused.
+- E1004 color refinement: substantial hand-colored bird-and-seasonal-botanical art on white,
+  with only restrained names/date lettering. No dashboard divider, paragraph or status badges.
+  Independently review anatomy, botanical plausibility, color and native appearance. Verify
+  actual six-color indices, BMP palette/nibble/row round-trip and 960,000-byte packed payload.
+  Compare all five methods and the calibration plate; browser preview is not physical proof.
 - The layout matrix is three OG dashboards, three E1003 dashboards and one E1004 art plate.
   Test native previews, palette/mode, caption bounds, identity/provenance and dashboard QR.
 - Test deduplication by species, rolling-24h expiry, rare priority only within the eligible

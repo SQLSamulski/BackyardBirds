@@ -19,8 +19,11 @@ def generate_sunburst_trial(studio: OpenRouterStudio, job: dict, key: str) -> st
     """Reserve the approved $0.25 allocation; retain actual token billing for inspection."""
     authorization = {"token_trial": "token_trial_authorized",
                      "token_budget": "token_generation_authorized"}.get(job.get("pricing_mode"))
+    portrait = job.get("art_direction") == "audubon-botanical-watercolor-v2"
     if (authorization is None or job.get("model") != MODEL or job.get("input_mode") != "text"
-            or job.get("size") != "1024x1024" or job.get("quality") != "high"
+            or job.get("size") not in ({"1024x1536"} if portrait else {"1024x1024"})
+            or job.get("quality") != "high"
+            or (portrait and job.get("portrait_generation_authorized") is not True)
             or job.get(authorization) is not True
             or money(job["per_attempt_usd"]) != 250_000 or job["max_attempts"] != 1
             or job.get("pose", "perched") not in {"perched", "standing-waterbird"}
@@ -68,14 +71,23 @@ def _submit(studio, client, job, key):
     if not eligible:
         raise ValueError("Premium endpoint rates/capabilities exceed the authorized trial")
     endpoint = min(eligible, key=lambda r: r["provider_tag"])
-    prompt = TEXT_PROMPT.format(scientific_name=job["scientific_name"])
+    portrait = job.get("art_direction") == "audubon-botanical-watercolor-v2"
+    if portrait:
+        from backyard_birds.art_plate import art_prompt
+
+        if "2:3" not in endpoint.get("supported_parameters", {}).get(
+                "aspect_ratio", {}).get("values", []):
+            raise ValueError("Portrait model endpoint must explicitly support 2:3")
+        prompt = art_prompt(job["scientific_name"])
+    else:
+        prompt = TEXT_PROMPT.format(scientific_name=job["scientific_name"])
     if job.get("pose") == "standing-waterbird":
         prompt = prompt.replace("perched on a minimal branch", "standing naturally on a small "
                                 "patch of dry shoreline, with both webbed feet fully visible")
     SpendLedger(studio.ledger_path).reserve(job["budget_id"], total_usd=job["total_usd"],
                                           attempt_usd=job["per_attempt_usd"], max_attempts=1)
     result = studio._json(client, "POST", "/images", key=key, payload={
-        "model": model, "prompt": prompt, "size": "1024x1024", "quality": "high", "n": 1,
+        "model": model, "prompt": prompt, "size": job["size"], "quality": "high", "n": 1,
         "output_format": "png", "background": "opaque",
         "provider": {"only": [endpoint["provider_tag"]], "allow_fallbacks": False}})
     usage = result.get("usage", {})
@@ -86,13 +98,14 @@ def _submit(studio, client, job, key):
     if len(data) != 1 or not isinstance(data[0].get("b64_json"), str):
         raise ValueError("Premium trial did not return exactly one image")
     value = base64.b64decode(data[0]["b64_json"], validate=True)
-    if decode_image(value).size != (1024, 1024):
+    if decode_image(value).size != tuple(map(int, job["size"].split("x"))):
         raise ValueError("Premium trial returned unexpected dimensions")
     generation = {"model": model, "provider": endpoint["provider_tag"], "input_mode": "text",
-                  "prompt": prompt, "prompt_version": TEXT_PROMPT_VERSION,
+                  "prompt": prompt, "prompt_version": (
+                      "audubon-botanical-watercolor-v2" if portrait else TEXT_PROMPT_VERSION),
                   "pricing_mode": job["pricing_mode"], "allocated_usd": job["per_attempt_usd"],
                   "reported_usd": actual, "budget_id": job["budget_id"],
-                  "size": "1024x1024", "quality": "high",
+                  "size": job["size"], "quality": "high",
                   "pose": job.get("pose", "perched"),
                   "usage": {k: usage[k] for k in
                             ("prompt_tokens", "completion_tokens", "total_tokens")

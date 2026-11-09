@@ -10,7 +10,7 @@
 
 1. Pull/sync `main` and start a named `feat/...` branch.
 2. Give Codex one bounded task and tell it to read `AGENTS.md`.
-3. Codex edits/tests on its branch and opens a PR with a preview if visual.
+3. Codex edits/tests on its branch and opens a PR with all seven fresh native renders, even for documentation changes: three OG dashboards, three E1003 dashboards and the E1004 art plate. Include the renders in both the PR description and the user handoff; a labeled contact sheet must link to each native PNG. Use one fresh BirdNET-Go snapshot, record its timestamp and identify any unapproved E1004 review candidate. Follow the validation/fallback rules in `AGENTS.md`; missing outputs mean an incomplete rendering check.
 4. Review PR's `Files changed`, screenshots and green checks. Ask for corrections on the same PR.
 5. **Squash and merge** when the change is acceptable. Then sync `main` in VS Code/GitHub Desktop.
 

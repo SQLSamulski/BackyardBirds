@@ -4,9 +4,18 @@ A private, family-focused digital field guide to the birds heard around our home
 
 This is a real software project with a simple development process: documentation first, offline rendering, BirdNET-Go integration, artwork curation, then controlled deployment.
 
-**Device roles (planned, not yet implemented):** TRMNL OG remains the default dashboard and guaranteed fallback. E1003 adds high-resolution grayscale versions of the same three dashboards. E1004 becomes a separate six-color **portrait bird-art display**, with bottom captions and a rare-priority rotation of unique species from the last 24 hours every 15 or 20 minutes. Its original, scientifically accurate plates take aesthetic/compositional direction from John James Audubon's *Birds of America* without using the original art. The [multi-display roadmap](docs/MULTI_DISPLAY.md) also covers independent adapters and one local Docker admin page.
+**Device roles (offline rendering available; hardware delivery planned):** TRMNL OG remains the default dashboard and guaranteed fallback. E1003 adds high-resolution grayscale versions of the same three dashboards. E1004 becomes a separate six-color **portrait bird-art display**, with bottom captions and a rare-priority rotation of unique species from the last 24 hours every 15 or 20 minutes. Its original, scientifically accurate plates take aesthetic/compositional direction from John James Audubon's *Birds of America* without using the original art. The [multi-display roadmap](docs/MULTI_DISPLAY.md) also covers independent adapters and one local Docker admin page.
 
 ## Product
+
+M5.5 now provides offline native E1003 dashboards and an E1004 portrait art renderer with a
+testable rare-first rotation selector. See [commands, review gates and limitations](docs/M5_5_RENDERING.md).
+The existing OG renderer stays the default; hardware delivery remains M6.
+
+The E1004 [color-art study](docs/SPECTRA_COLOR.md) adds an original hand-colored botanical
+Sparrow candidate, actual six-color dithering comparisons, native 4bpp BMP export and an offline
+review page. It preserves white paper and uses a small species/date inscription. Candidate
+approval and physical calibration remain separate gates; E1003/OG dashboards are unchanged.
 
 Three rotating dashboard screens for OG and E1003, each retaining a contextual QR code:
 
@@ -96,7 +105,9 @@ The selected model is now GPT Image 2.6 Sunburst. The accepted White-throated Sp
 with its full original and native derivative, so it no longer depends on a trial cache. The
 text-job example selects Sunburst but leaves new-generation authorization disabled; additional
 paid jobs require an approved allocation in the existing shared ledger. PR handoffs freshly
-fetch BirdNET data and render all three pages rather than reuse stale review images.
+fetch BirdNET data once and freshly render all seven outputs: three OG dashboards, three
+E1003 dashboards and the actual six-color E1004 art plate. Show all seven in the PR and user
+handoff, with native PNG links and explicit candidate/fixture labels; never reuse stale review PNGs.
 
 Illustration conversion defaults to `--ink-style floyd-steinberg` for finer grayscale detail;
 `--ink-style threshold` remains available for comparison. Both render from full originals when present;

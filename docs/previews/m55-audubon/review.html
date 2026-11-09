@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><title>Spectra 6 Preview</title>
+<style>body{font:16px Georgia;margin:24px;background:#fff;color:#222}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:18px}
+img{width:100%;border:1px solid #ddd}label{display:inline-block;margin:8px}input{width:65px}
+pre{white-space:pre-wrap}h2{font-size:18px}table{border-collapse:collapse}
+td{padding:5px 15px}</style>
+<h1>Spectra 6 Preview</h1><p>Unapproved artwork candidate. These PNGs show actual quantized
+pixels, not an RGB filter. Browser swatches are not calibrated to the physical panel.</p>
+<div class="grid"><div><h2>RGB master plate</h2><img src="master-rgb.png"></div>
+<div><h2>Floyd–Steinberg</h2><img src="floyd-steinberg.png"></div>
+<div><h2>Jarvis</h2><img src="jarvis.png"></div><div><h2>Bayer 8×8</h2><img src="bayer8.png"></div>
+<div><h2>Selected output</h2><img id="selected" src="floyd-steinberg.png"></div>
+<div><h2>Calibration</h2><img src="calibration-preview.png"></div></div>
+<p>Method <select id="method"><option value="none">none</option><option value="bayer8">bayer8</option><option value="floyd-steinberg">floyd-steinberg</option><option value="jarvis">jarvis</option><option value="atkinson">atkinson</option></select></p><label>gamma<input id="gamma" type="number" step="0.05" value="1.0"></label><label>brightness<input id="brightness" type="number" step="0.05" value="1.0"></label><label>contrast<input id="contrast" type="number" step="0.05" value="1.0"></label><label>saturation<input id="saturation" type="number" step="0.05" value="1.0"></label><label>strength<input id="strength" type="number" step="0.05" value="1.0"></label><label>white_point<input id="white_point" type="number" step="1" value="245"></label><label>neutral_chroma<input id="neutral_chroma" type="number" step="1" value="36"></label><p id="changed"></p>
+<p>Adjustments produce a server-side regeneration command; they do not apply a misleading
+CSS filter to the displayed output. Run it locally, then reload this review file.</p>
+<pre id="command"></pre><h2>Palette coverage</h2><pre>{
+  &quot;none&quot;: {
+    &quot;white&quot;: 0.775897,
+    &quot;green&quot;: 0.001677,
+    &quot;red&quot;: 0.195206,
+    &quot;yellow&quot;: 0.005511,
+    &quot;blue&quot;: 0.0,
+    &quot;black&quot;: 0.021709
+  },
+  &quot;bayer8&quot;: {
+    &quot;white&quot;: 0.776464,
+    &quot;green&quot;: 0.00126,
+    &quot;red&quot;: 0.185751,
+    &quot;yellow&quot;: 0.007512,
+    &quot;blue&quot;: 0.0,
+    &quot;black&quot;: 0.029014
+  },
+  &quot;floyd-steinberg&quot;: {
+    &quot;white&quot;: 0.784504,
+    &quot;green&quot;: 0.053587,
+    &quot;red&quot;: 0.11586,
+    &quot;yellow&quot;: 0.007623,
+    &quot;blue&quot;: 0.007986,
+    &quot;black&quot;: 0.03044
+  },
+  &quot;jarvis&quot;: {
+    &quot;white&quot;: 0.782591,
+    &quot;green&quot;: 0.053757,
+    &quot;red&quot;: 0.119508,
+    &quot;yellow&quot;: 0.009518,
+    &quot;blue&quot;: 0.004931,
+    &quot;black&quot;: 0.029695
+  },
+  &quot;atkinson&quot;: {
+    &quot;white&quot;: 0.779736,
+    &quot;green&quot;: 0.054561,
+    &quot;red&quot;: 0.127619,
+    &quot;yellow&quot;: 0.009208,
+    &quot;blue&quot;: 0.000342,
+    &quot;black&quot;: 0.028534
+  }
+}</pre>
+<p>Full export settings, source hashes, raw pixel codes and BMP memory sizes are in report.json.
+Hardware delivery and physical calibration remain M6B; this is an offline review artifact.</p>
+<script>const method=document.querySelector('#method');method.value='floyd-steinberg';
+const input={"scientific_name": "Zonotrichia albicollis", "common_name": "White-throated Sparrow", "observed": "2026-11-07", "og_crop": [64, 350, 958, 1140]};
+function ps(v){return "'"+v.replaceAll("'","''")+"'";}
+function update(changed=false){document.querySelector('#selected').src=method.value+'.png';
+let s='python -m backyard_birds spectra-study --master master.original --scientific-name '
++ps(input.scientific_name)+' --common-name '+ps(input.common_name)+' --observed '+input.observed
++' --output-dir converted --method '+method.value;
+const names=['gamma','brightness','contrast','saturation','strength',
+'white_point','neutral_chroma'];
+for(const n of names)
+s+=' --'+n.replaceAll('_','-')+' '+document.querySelector('#'+n).value;
+if(false)s+=' --seeed-compatible';
+if(input.og_crop)s+=' --og-crop '+input.og_crop.join(' ');
+document.querySelector('#command').textContent=s;
+document.querySelector('#changed').textContent=changed?
+'Images still use report.json settings. Run the command and reload to see adjusted pixels.':'';}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('change',()=>update(true)));
+update();</script>

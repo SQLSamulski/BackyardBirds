@@ -1,0 +1,97 @@
+{
+  "status": "pending-human-review",
+  "source_sha256": "4521a7dfb37bc34fed638fd5b2aaea53c69aca8763a4d383a4124ad89cb3bb26",
+  "master_quality": {
+    "colored_foreground_fraction": 0.8579182245808709,
+    "foreground_fraction": 0.50604248046875
+  },
+  "settings": {
+    "method": "floyd-steinberg",
+    "brightness": 1.0,
+    "gamma": 1.0,
+    "saturation": 1.0,
+    "contrast": 1.0,
+    "white_point": 245,
+    "strength": 1.0,
+    "protect_neutrals": true,
+    "neutral_chroma": 36,
+    "seeed_compatible": false
+  },
+  "variants": {
+    "none": {
+      "coverage": {
+        "white": 0.775897,
+        "green": 0.001677,
+        "red": 0.195206,
+        "yellow": 0.005511,
+        "blue": 0.0,
+        "black": 0.021709
+      },
+      "bmp_bytes": 960118
+    },
+    "bayer8": {
+      "coverage": {
+        "white": 0.776464,
+        "green": 0.00126,
+        "red": 0.185751,
+        "yellow": 0.007512,
+        "blue": 0.0,
+        "black": 0.029014
+      },
+      "bmp_bytes": 960118
+    },
+    "floyd-steinberg": {
+      "coverage": {
+        "white": 0.784504,
+        "green": 0.053587,
+        "red": 0.11586,
+        "yellow": 0.007623,
+        "blue": 0.007986,
+        "black": 0.03044
+      },
+      "bmp_bytes": 960118
+    },
+    "jarvis": {
+      "coverage": {
+        "white": 0.782591,
+        "green": 0.053757,
+        "red": 0.119508,
+        "yellow": 0.009518,
+        "blue": 0.004931,
+        "black": 0.029695
+      },
+      "bmp_bytes": 960118
+    },
+    "atkinson": {
+      "coverage": {
+        "white": 0.779736,
+        "green": 0.054561,
+        "red": 0.127619,
+        "yellow": 0.009208,
+        "blue": 0.000342,
+        "black": 0.028534
+      },
+      "bmp_bytes": 960118
+    }
+  },
+  "physical_calibrated": false,
+  "panel_bytes": 960000,
+  "hardware_delivery_verified": false,
+  "scientific_name": "Zonotrichia albicollis",
+  "common_name": "White-throated Sparrow",
+  "observed": "2026-11-07",
+  "og_crop": [
+    64,
+    350,
+    958,
+    1140
+  ],
+  "memory": {
+    "packed_payload_bytes": 960000,
+    "psram_bytes": 8388608,
+    "reference_rgb_index_sprite_bytes": 8640000,
+    "reference_error_buffer_bytes": 11520000,
+    "reference_full_rgb_path_fits_psram": false,
+    "requires_streaming_or_verified_receiver": true
+  }
+}
