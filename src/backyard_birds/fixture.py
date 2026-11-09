@@ -58,6 +58,7 @@ class BackyardDay:
     catalog_history: bool = False
     history_status: str = ""
     artwork_dir: Path | None = None
+    artwork_ink_style: str = "threshold"
 
 
 def valid_url(target: str) -> str:

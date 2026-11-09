@@ -16,7 +16,7 @@ from backyard_birds.fixture import load_fixture
 from backyard_birds.illustration_cli import add_commands
 from backyard_birds.illustration_cli import run as run_illustration
 from backyard_birds.illustration_jobs import StudioError
-from backyard_birds.illustrations import IllustrationCatalog
+from backyard_birds.illustrations import INK_STYLES, IllustrationCatalog
 from backyard_birds.live import to_day
 from backyard_birds.missing_art import ensure_engraving
 from backyard_birds.renderer import save_png
@@ -53,6 +53,9 @@ def main() -> None:
     acquire.add_argument("--illustration-job", type=Path, help="model and explicit budget template")
     acquire.add_argument("--api-key-file", type=Path)
     acquire.add_argument("--budget-ledger", type=Path)
+    for screen_command in (render, acquire):
+        screen_command.add_argument("--ink-style", choices=INK_STYLES, default="threshold",
+                                    help="illustration conversion only; text/QR remain crisp")
     approve = commands.add_parser("approve-discovery", help="approve a confirmed local candidate")
     approve.add_argument("scientific_name")
     status = commands.add_parser("selection-status", help="inspect local discovery candidates")
@@ -104,7 +107,7 @@ def main() -> None:
                                       timeout=args.timeout, page_size=args.page_size),
                          SnapshotCache(args.data_dir), args.output_dir, policy=policy,
                          reset_baseline=args.reset_selection_baseline,
-                         prepare_artwork=prepare_artwork)
+                         prepare_artwork=prepare_artwork, ink_style=args.ink_style)
             print(f"Rendered three 800x480 mode-1 PNGs ({'fresh' if fresh else 'STALE CACHE'})")
         else:
             if args.fixture:
@@ -120,7 +123,8 @@ def main() -> None:
                              clock=datetime.now(UTC))
             artwork_dir = args.artwork_dir or (
                 args.data_dir / "illustrations" if args.data_dir else None)
-            save_png(replace(day, artwork_dir=artwork_dir), args.output, args.screen)
+            save_png(replace(day, artwork_dir=artwork_dir, artwork_ink_style=args.ink_style),
+                     args.output, args.screen)
             print(f"Rendered 800x480 mode-1 PNG: {args.output}")
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ZoneInfoNotFoundError) as exc:
         if args.command == "render" and args.fixture:

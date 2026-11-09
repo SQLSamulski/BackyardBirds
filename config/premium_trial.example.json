@@ -1,0 +1,13 @@
+{
+  "scientific_name": "Zonotrichia albicollis",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "input_mode": "text",
+  "pricing_mode": "token_trial",
+  "token_trial_authorized": false,
+  "size": "1024x1024",
+  "quality": "high",
+  "budget_id": "sunburst-single-comparison",
+  "total_usd": "1.00",
+  "per_attempt_usd": "0.25",
+  "max_attempts": 1
+}

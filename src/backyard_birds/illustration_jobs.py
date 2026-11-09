@@ -21,7 +21,17 @@ class StudioError(ValueError):
     """Controlled diagnostic with no request headers or upstream response body."""
 
 
-PROMPT_VERSION = "ornithological-plate-v2-full-body"
+PROMPT_VERSION = "ornithological-plate-v3-feather-full-body"
+TEXT_PROMPT_VERSION = "owner-text-386x340-v3-feather-full-body"
+FINE_DETAIL = (
+    " Use fine directional feather-barb lines, separated hatching and restrained stippling "
+    "for soft form shadows. Preserve small white gaps between feather groups and clear species "
+    "field marks. Avoid large featureless black masses except naturally black markings. "
+    "Make the bird large within the composition with modest white margins, keeping its complete "
+    "silhouette visible. Preserve subtle grayscale antialiasing in the master; do not apply "
+    "digital dithering, a halftone screen or paper texture. "
+    "Native conversion is handled separately."
+)
 FULL_BODY = (
     " Show one whole bird in a full-body side or three-quarter view perched on a minimal branch. "
     "The entire animal must be visible: head, bill tip, body, both legs and feet, and every "
@@ -38,13 +48,13 @@ STYLE_PROMPT = (
     "One whole bird, completely visible, in a natural side or three-quarter pose on a minimal "
     "branch. Pure white background. No labels, text, borders, logos or watermarks. "
     "No extra toes, wings, legs or tail feathers. Do not create a dashboard."
-) + FULL_BODY
+) + FULL_BODY + FINE_DETAIL
 TEXT_PROMPT = (
     "Create a lineart black and white image of {scientific_name} in the style of a field "
     "guide engraving optimized for an e-ink display optimized for a 386 x 340. "
     "The engraving instructions: black ink, white background, readable contours, "
     "controlled feather hatching, and no labels."
-) + FULL_BODY
+) + FULL_BODY + FINE_DETAIL
 
 
 def money(value: object) -> int:
@@ -158,6 +168,10 @@ class OpenRouterStudio:
         species_key(name)
         if not re.fullmatch(r"[a-z0-9.-]+/[a-z0-9._-]+", model):
             raise ValueError("Invalid model identifier")
+        if job.get("pricing_mode") == "token_trial":
+            from backyard_birds.premium_trial import generate_sunburst_trial
+
+            return generate_sunburst_trial(self, job, credential)
         if model == "bytedance-seed/seedream-4.5" and job["resolution"] not in {"2K", "4K"}:
             # OpenRouter currently advertises 1K, but the provider's documented minimum is 2K.
             raise ValueError("Seedream 4.5 requires 2K or 4K; reject unsupported 1K before billing")
@@ -258,8 +272,7 @@ class OpenRouterStudio:
             raise ValueError("Reported cost exceeded the cap; stop and inspect provider billing")
         generation = {"model": model, "provider": endpoint["provider_tag"],
                       "prompt": prompt,
-                      "prompt_version": ("owner-text-386x340-v2-full-body"
-                                         if text_only else PROMPT_VERSION),
+                      "prompt_version": TEXT_PROMPT_VERSION if text_only else PROMPT_VERSION,
                       "input_mode": "text" if text_only else "reference",
                       "quoted_usd": str(Decimal(quote) / 1_000_000), "reported_usd": actual,
                       "budget_id": job["budget_id"],

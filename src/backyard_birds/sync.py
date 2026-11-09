@@ -24,10 +24,11 @@ def is_stale(snapshot: Snapshot, now: datetime | None = None) -> bool:
 def render_snapshot(snapshot: Snapshot, directory: Path, *,
                     timezone: str = "America/New_York", stale: bool = False,
                     selection: dict | None = None, artwork_dir: Path | None = None,
-                    prepare_artwork: Callable[[str], str] | None = None) -> None:
+                    prepare_artwork: Callable[[str], str] | None = None,
+                    ink_style: str = "threshold") -> None:
     day = to_day(snapshot, timezone, stale=stale or is_stale(snapshot), selection=selection,
                  clock=datetime.now(UTC))
-    day = replace(day, artwork_dir=artwork_dir)
+    day = replace(day, artwork_dir=artwork_dir, artwork_ink_style=ink_style)
     artwork_state = "local"
     if prepare_artwork is not None and not day.stale and day.featured.scientific_name:
         try:
@@ -49,7 +50,8 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "selection": "cached" if day.stale and day.selection_applied else
                   "available" if day.selection_applied else "unavailable",
                   "history_continuous": selection["continuous"] if selection else None,
-                  "rarity_assessed": day.rarity_assessed, "artwork": artwork_state}
+                  "rarity_assessed": day.rarity_assessed, "artwork": artwork_state,
+                  "ink_style": ink_style}
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         for name in [*(f"{screen}.png" for screen in SCREEN_NAMES), "status.json"]:
             (stage / name).replace(directory / name)
@@ -57,7 +59,8 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
 
 def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
          policy: SelectionPolicy | None = None, reset_baseline: bool = False,
-         prepare_artwork: Callable[[str], str] | None = None) -> bool:
+         prepare_artwork: Callable[[str], str] | None = None,
+         ink_style: str = "threshold") -> bool:
     """Return fresh=False after source failure; never substitute synthetic data."""
     store = SelectionStore(cache.path.parent)
     selection = None
@@ -83,17 +86,19 @@ def sync(client: BirdNETClient, cache: SnapshotCache, directory: Path, *,
             raise BirdNETError("BirdNET unavailable; no cache; existing images kept") from None
         selection = store.load(client.source) if policy else None
         render_snapshot(snapshot, directory, timezone=client.zone.key, stale=True,
-                        selection=selection, artwork_dir=cache.path.parent / "illustrations")
+                        selection=selection, artwork_dir=cache.path.parent / "illustrations",
+                        ink_style=ink_style)
         return False
     if is_stale(snapshot):
         newer = cache.load(client.source)
         if newer and newer.as_of > snapshot.as_of:
             selection = store.load(client.source) if policy else None
             render_snapshot(newer, directory, timezone=client.zone.key, stale=True,
-                            selection=selection, artwork_dir=cache.path.parent / "illustrations")
+                            selection=selection, artwork_dir=cache.path.parent / "illustrations",
+                            ink_style=ink_style)
             return False
     cache.save(snapshot)
     render_snapshot(snapshot, directory, timezone=client.zone.key, selection=selection,
                     artwork_dir=cache.path.parent / "illustrations",
-                    prepare_artwork=prepare_artwork)
+                    prepare_artwork=prepare_artwork, ink_style=ink_style)
     return not is_stale(snapshot)

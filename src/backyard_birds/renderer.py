@@ -7,12 +7,14 @@ from PIL import Image, ImageDraw
 from backyard_birds.artwork import bundled_illustration
 from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import BackyardDay
-from backyard_birds.illustrations import HERO_ART_SIZE, IllustrationCatalog
+from backyard_birds.illustrations import HERO_ART_SIZE, INK_STYLES, IllustrationCatalog
 from backyard_birds.recent import earlier_species
 from backyard_birds.typography import text_box
 
 
 def render_backyard(day: BackyardDay) -> Image.Image:
+    if day.artwork_ink_style not in INK_STYLES:
+        raise ValueError("Unknown illustration ink style")
     image = new_plate(day)
     draw = ImageDraw.Draw(image)
 
@@ -22,7 +24,8 @@ def render_backyard(day: BackyardDay) -> Image.Image:
 
     draw.rounded_rectangle((16, 114, 616, 478), radius=4, outline=0)
     artwork = (IllustrationCatalog(day.artwork_dir).resolve(
-        day.featured.scientific_name, size=HERO_ART_SIZE) if day.artwork_dir else None)
+        day.featured.scientific_name, size=HERO_ART_SIZE,
+        ink_style=day.artwork_ink_style) if day.artwork_dir else None)
     if not artwork or artwork[1] != "Reviewed illustration":
         artwork = bundled_illustration(day.featured.scientific_name) or artwork
     if artwork:

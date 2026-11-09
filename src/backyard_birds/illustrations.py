@@ -13,6 +13,7 @@ from PIL import Image, ImageOps
 
 ART_SIZE = (186, 137)
 HERO_ART_SIZE = (386, 340)
+INK_STYLES = ("threshold", "floyd-steinberg")
 LICENSES = {"Public Domain", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 
@@ -60,11 +61,18 @@ def decode_image(value: bytes) -> Image.Image:
 
 
 def derivative(value: bytes, *, photo: bool = False,
-               size: tuple[int, int] = ART_SIZE) -> Image.Image:
+               size: tuple[int, int] = ART_SIZE, ink_style: str = "threshold") -> Image.Image:
+    if ink_style not in INK_STYLES:
+        raise ValueError("Unknown illustration ink style")
     fitted = ImageOps.contain(decode_image(value), size, Image.Resampling.LANCZOS).convert("L")
     fitted = ImageOps.autocontrast(fitted)
-    ink = (fitted.convert("1", dither=Image.Dither.FLOYDSTEINBERG) if photo else
-           fitted.point(lambda p: 255 if p >= 190 else 0, mode="1"))
+    if photo or ink_style == "floyd-steinberg":
+        # Preserve white paper: near-white resampling noise should not diffuse into stray dots.
+        if not photo:
+            fitted = fitted.point(lambda p: 255 if p >= 245 else p)
+        ink = fitted.convert("1", dither=Image.Dither.FLOYDSTEINBERG)
+    else:
+        ink = fitted.point(lambda p: 255 if p >= 190 else 0, mode="1")
     plate = Image.new("1", size, 1)
     plate.paste(ink, ((size[0]-ink.width)//2, (size[1]-ink.height)//2))
     return plate
@@ -186,7 +194,8 @@ class IllustrationCatalog:
             write_json(self.directory(scientific_name) / "approved.json", {"id": identifier})
 
     def resolve(self, scientific_name: str, *,
-                size: tuple[int, int] = ART_SIZE) -> tuple[Image.Image, str] | None:
+                size: tuple[int, int] = ART_SIZE,
+                ink_style: str = "threshold") -> tuple[Image.Image, str] | None:
         """Offline lookup: reviewed art, owner-enabled generated art, then licensed reference."""
         try:
             directory = self.directory(scientific_name)
@@ -198,9 +207,10 @@ class IllustrationCatalog:
             if metadata["status"] == "approved" and metadata["review"]:
                 with Image.open(path / "display-1bit.png") as image:
                     if image.mode == "1" and image.size == ART_SIZE:
-                        if size != ART_SIZE:
+                        if size != ART_SIZE or ink_style != "threshold":
                             original = (path / "generated.original").read_bytes()
-                            return derivative(original, size=size), "Reviewed illustration"
+                            return (derivative(original, size=size, ink_style=ink_style),
+                                    "Reviewed illustration")
                         return image.copy(), "Reviewed illustration"
         except (OSError, ValueError, KeyError, TypeError):
             pass
@@ -211,8 +221,8 @@ class IllustrationCatalog:
                     and metadata["status"] != "rejected"
                     and metadata["generation"].get("input_mode") == "text"
                     and metadata["generation"].get("prompt_version", "").endswith("full-body")):
-                return derivative((path / "generated.original").read_bytes(), size=size), \
-                    "Generated engraving"
+                return (derivative((path / "generated.original").read_bytes(), size=size,
+                                   ink_style=ink_style), "Generated engraving")
         except (OSError, ValueError, KeyError, TypeError):
             pass
         try:
