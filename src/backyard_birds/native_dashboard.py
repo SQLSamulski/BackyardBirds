@@ -209,15 +209,16 @@ def activity(page: NativePage, day: BackyardDay) -> None:
     page.text("Morning: midnight–6 AM · Night: 8 PM–midnight",
               (80, 1320, 1380, 1356), 26)
     recent_panel(page, day, False)
-    draw_botanical(page.image, day, (980, 310, 1370, 490))
+    draw_botanical(page.image, day, (980, 310, 1372, 490))
 
 
 def field_guide(page: NativePage, day: BackyardDay) -> None:
     page.frame((44, 290, 1416, 1360))
-    page.text("Field Guide · Species Register", (80, 324, 1380, 430), 72, "serif")
+    page.text("Field Guide · Species Register", (80, 324, 1040, 430), 72, "serif")
     scope = "Our backyard records" if day.catalog_history or day.sample_data else "Past 24 hours"
-    page.text(f"{scope} · earliest available dates, not first visits",
-              (80, 444, 1380, 498), 30)
+    page.text(scope, (80, 444, 1040, 484), 30)
+    page.text("Earliest available dates, not first visits", (80, 488, 1040, 526), 26)
+    draw_botanical(page.image, day, (1080, 310, 1380, 520))
     page.text("Species", (92, 542, 880, 600), 32)
     page.text("First recorded", (920, 542, 1140, 600), 30)
     page.text("Last heard", (1170, 542, 1380, 600), 30)
@@ -236,7 +237,6 @@ def field_guide(page: NativePage, day: BackyardDay) -> None:
         page.text(field_date(entry.last_recorded), (1170, y+16, 1380, y+70), 30)
     page.star(94, 1305)
     page.text("Rare in our backyard history", (122, 1290, 900, 1340), 30)
-    draw_botanical(page.image, day, (960, 1184, 1370, 1340))
     page.frame((1456, 290, 1828, 1360))
     page.text("Species study", (1480, 324, 1804, 390), 46, "serif")
     entry = featured_entry(day)

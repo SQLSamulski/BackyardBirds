@@ -34,11 +34,12 @@ draw summer crape myrtle flowers in November, or promise winter banana foliage.
 - Backyard / Latest Bird Heard: no added botanical decoration.
 - Activity: a small botanical study in the open right side of the title area, above all
   chart columns and data. Never decorate empty chart cells.
-- Field Guide: the open right end of the footer, clear of species rows and the Rare legend.
+- Field Guide: above the table, beside the title and scope, aligned with the table's right edge.
 
 Every placement requires the whole destination and an eight-pixel clearance to be white.
 Existing bird outlines, text, chart data, dividers, frames and QR codes are never overwritten.
-The plant master is contained without distortion or cropping, then the page is quantized to
+Blank paper is trimmed around the complete specimen; the plant is contained without distortion
+and right-aligned with the chart/table content. The page is then quantized to
 the normal sixteen allowed gray values. Small footer studies lose some fine hatching; they
 are visual accents rather than a replacement for the large bird engraving.
 Common plant names are typeset below each study in a small italic serif caption; **Musa basjoo**
