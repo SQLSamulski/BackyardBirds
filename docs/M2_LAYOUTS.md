@@ -34,6 +34,13 @@ a stable tie breaker. M5 refinements now show 14 local clock hours (6 AM through
 Morning column for midnight–6 AM and Night for 8 PM–midnight. Every record in the rolling
 24-hour window remains represented; Sum includes both summaries. Each hourly column has
 its own number and sun/moon guide icon.
+Date bands above those icons identify **Today** and **Yesterday**, so later clock hours
+cannot be mistaken for future detections. `*` marks the partial cutoff hour or a summary
+column covering multiple calendar dates; the range caption explains it. `Yest.` is used
+only when a lone narrow summary cannot fit the full word. A dash marks a clock hour absent
+from the actual window during a DST transition. Counts and the rolling 24-hour window are
+unchanged. Date coverage follows UTC instants, including minute offsets and DST, rather
+than guessing from hour numbers alone.
 Sun denotes 6 AM–6 PM as a visual convention, not computed sunrise/sunset. Bird names, totals
 and axis numbers all use native TRMNL12. Dividers separate names, sums and cells. The QR opens
 BirdNET-Go's main `/ui/dashboard` page. The chart explicitly says how many species are shown.

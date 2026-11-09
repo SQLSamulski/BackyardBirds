@@ -51,6 +51,7 @@ The notes are original short paraphrases, checked against these primary accounts
 
 | Species | Sources |
 | --- | --- |
+| Blue Jay | [Cornell life history](https://www.allaboutbirds.org/guide/Blue_Jay/lifehistory), checked November 9 — storing acorns and mimicking hawks |
 | Green-winged Teal | [Cornell life history](https://www.allaboutbirds.org/guide/green-winged_teal/lifehistory) — dabbling in shallow water; seeds and aquatic animals |
 | American Crow | [Cornell life history](https://www.allaboutbirds.org/guide/american_crow/lifehistory) — year-round family groups |
 | Fish Crow | [Cornell sounds](https://www.allaboutbirds.org/guide/Fish_Crow/sounds) — nasal, sometimes doubled calls |
