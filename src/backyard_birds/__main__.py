@@ -89,7 +89,8 @@ def main() -> None:
     try:
         if args.command == "publish-og":
             run_delivery(args)
-        elif args.command in {"plate-prompt", "plate-import", "render-suite", "spectra-study"}:
+        elif args.command in {"plate-prompt", "plate-import", "render-suite", "spectra-study",
+                              "export-seeed"}:
             run_profile_command(args)
         elif args.command == "illustrate":
             run_illustration(args)

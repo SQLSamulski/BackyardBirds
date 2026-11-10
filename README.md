@@ -2,6 +2,7 @@
 
 M6A OG delivery setup and dry-run publishing: [instructions](docs/M6A_DELIVERY.md).
 Hardware acceptance is pending assembly of the project's separate OG; the existing device is untouched.
+M6B Seeed native file handoff and pending hardware checks: [instructions](docs/M6B_DELIVERY.md).
 Offline art library planning/prewarming: [commands, budget and review boundaries](docs/ART_LIBRARY.md).
 E1003-only seasonal garden engravings: [plant choices, provenance and placement](docs/E1003_BOTANICALS.md).
 

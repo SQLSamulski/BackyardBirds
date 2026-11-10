@@ -16,6 +16,11 @@ from backyard_birds.typography import font
 
 
 def add_profile_commands(commands) -> None:
+    export = commands.add_parser("export-seeed", help="validate local BMP handoff; dry-run default")
+    export.add_argument("--input", type=Path, required=True)
+    export.add_argument("--profile", choices=("seeed_e1003", "seeed_e1004"), required=True)
+    export.add_argument("--output-dir", type=Path, required=True)
+    export.add_argument("--execute", action="store_true", help="write local handoff files only")
     prompt = commands.add_parser("plate-prompt",
                                  help="prepare an original portrait prompt; no API call")
     prompt.add_argument("scientific_name")
@@ -57,7 +62,12 @@ def run_profile_command(args) -> None:
 
     from backyard_birds.fixture import load_fixture
 
-    if args.command == "plate-prompt":
+    if args.command == "export-seeed":
+        from backyard_birds.seeed_export import export_seeed
+
+        print(json.dumps(export_seeed(args.input, args.profile, args.output_dir,
+                                     execute=args.execute), indent=2))
+    elif args.command == "plate-prompt":
         value = {"scientific_name": args.scientific_name, "profile": "seeed_e1004",
                  "generation_enabled": False, "prompt": art_prompt(args.scientific_name)}
         args.output.parent.mkdir(parents=True, exist_ok=True)
