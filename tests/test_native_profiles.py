@@ -45,11 +45,11 @@ def test_legacy_default_pixels_unchanged(day, tmp_path, screen, renderer):
         assert image.tobytes() == renderer(day).tobytes()
 
 
-# Captured with the pre-M5.5 renderer at 6a2e4e1, from the new synthetic portrait fixture.
+# Updated for the location-based Notable header, using the synthetic portrait fixture.
 @pytest.mark.parametrize("screen,expected", (
-    ("backyard", "7925e3a46913206922d1735b873040eebfc8218d9dbb09e4e7f417fb173cdbea"),
-    ("activity", "1b49098ac813693407f3b9a1d929c66ff7580525c1f2be36e34bb6cbcca59f72"),
-    ("field_guide", "b18c89897667e818ecb142e87c5c03bd1917878ae52c84b4091a1029e38fb8b8"),
+    ("backyard", "6e9393c2b5ef4c1b99ee3be1f7e3a85528efbd02aa6c254b91f6d85883c04d5a"),
+    ("activity", "533ab3d26a04cb594d03dcb7eb29196c2a99e972c3d2c2e6eb4dbcb9dff6cc4a"),
+    ("field_guide", "2e53b1d3a04a646e40489eeaa533bc82d44e947bdc0b01d6ba095692aaeb2d39"),
 ))
 def test_og_pixel_goldens_match_approved_renderer(tmp_path, screen, expected):
     day = load_fixture(Path("fixtures/sample_portrait_day.json"))

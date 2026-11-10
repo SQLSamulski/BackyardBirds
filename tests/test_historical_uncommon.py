@@ -30,7 +30,7 @@ def test_historical_single_record_gets_star_without_detection_or_confirmation_to
     assert entries[OLD]["historical_uncommon"] is False
     assert state["decision"]["uncommon"] == []  # Today's classification is unchanged.
     day = to_day(window(history), selection=state)
-    assert NEW in uncommon_species(day)
+    assert NEW not in uncommon_species(day)  # Yard history is not a local rating.
     assert not day.rare and NEW not in {b.scientific_name for b in day.recent}
     assert uncommon_species(replace(day, stale=True)) == set()
 

@@ -61,6 +61,7 @@ def to_day(snapshot: Snapshot, timezone: str = "America/New_York", *,
         as_of=snapshot.as_of, bin_starts=bins, activity_species=tuple(rows),
         activity_qr=f"{snapshot.public_url}/ui/dashboard", catalog=tuple(catalog),
         clock_activity_species=tuple(clock_rows),
+        species_ratings=dict(snapshot.species_rarity) if not stale else {},
         species_rarity=(snapshot.species_rarity.get(latest_entry.bird.scientific_name)
                         if latest_entry and not stale else None),
         sample_data=False, stale=stale)

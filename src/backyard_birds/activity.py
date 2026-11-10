@@ -191,8 +191,6 @@ def render_activity(day: BackyardDay, page: int = 1) -> Image.Image:
         caption = "Sample hourly observations · clock times unavailable"
     text(caption, (28, 164, 604, 187), 14)
     text("Species", (28, 206, 180, 222), 12)
-    draw_star(draw, 92, 213)
-    text("Rare", (104, 206, 180, 222), 12)
     text("Sum", (193, 206, 221, 222), 12)
     draw.line((187, 191, 187, 430), fill=0)
     draw.line((222, 191, 222, 430), fill=0)
@@ -208,9 +206,14 @@ def render_activity(day: BackyardDay, page: int = 1) -> Image.Image:
         text(message, (28, 256, 604, 302), 22, "serif")
     for row_index, row in enumerate(rows):
         y = 226 + row_index * 35
-        if row.bird.scientific_name in rare_species(day):
-            draw_star(draw, 33, y + 10)
-        text(row.bird.common_name, (44, y + 3, 182, y + 34), 12)
+        rare = row.bird.scientific_name in rare_species(day)
+        name = text_box(draw, row.bird.common_name,
+                        (28, y + 3, 166 if rare else 182, y + 34), 12)
+        if rare and name:
+            # Align with the letters' cap height rather than the line box/descenders.
+            bounds = font(12).getbbox("H", anchor="lt")
+            draw_star(draw, round(28 + font(12).getlength(name[-1]) + 9),
+                      y + 3 + round((bounds[1]+bounds[3]-1)/2) + (len(name)-1)*14)
         total = str(sum(row.hourly))
         total_left = max(189, round(204.5 - font(12).getlength(total) / 2))
         text(total, (total_left, y + 3, 221, y + 27), 12)
@@ -229,6 +232,6 @@ def render_activity(day: BackyardDay, page: int = 1) -> Image.Image:
                f" of {total}" if len(pages) > 1 else f"Showing {len(rows)} of {total} species")
     text(summary, (28, 460, 408, 477), 12)
 
-    draw_recent_birds(image, recent_species(day.recent))
+    draw_recent_birds(image, recent_species(day.recent), day=day)
     draw_know_more(image, day.activity_qr, title="Go to Dashboard")
     return image

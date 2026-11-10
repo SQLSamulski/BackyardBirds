@@ -15,6 +15,7 @@ def test_assessed_uncommon_species_gets_star_and_common_species_does_not():
     day = replace(load_fixture(FIXTURE), sample_data=False, rarity_assessed=False, rare=())
     day = replace(day, catalog=(replace(day.catalog[0], uncommon_here=True),) + day.catalog[1:])
     entries = register_entries(day)
+    day = replace(day, species_ratings={entries[0].bird.scientific_name: 'uncommon'})
     assert entries[0].bird.scientific_name in uncommon_species(day)
     image = render_field_guide(day).convert("L")
     assert image.crop((28, 220, 43, 240)).getextrema() == (0, 255)

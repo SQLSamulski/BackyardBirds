@@ -9,7 +9,7 @@ from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay, Bird
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.qr import make_qr
-from backyard_birds.rarity import rare_species
+from backyard_birds.rarity import notable_count, notable_species, rating_label
 from backyard_birds.recent import MAX_RECENT_SPECIES, observation_label
 from backyard_birds.typography import font, lines, text_box
 
@@ -23,7 +23,7 @@ def light_divider(draw: ImageDraw.ImageDraw, left: int, right: int, y: int) -> N
 
 
 def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
-                      empty: str = "No recent detections") -> None:
+                      empty: str = "No recent detections", day: BackyardDay | None = None) -> None:
     """Up to five complete 12px name/time groups, packed by actual wrapped height."""
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((632, 114, 784, 316), radius=4, outline=0)
@@ -32,8 +32,13 @@ def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
         text_box(draw, empty, (644, 166, 774, 236), 12)
     y = 151
     for i, bird in enumerate(birds[:MAX_RECENT_SPECIES]):
-        name_rows = min(2, max(1, len(lines(bird.common_name, font(12), 130))))
+        marked = day is not None and bird.scientific_name in notable_species(day)
+        name_width = 116 if marked else 130
+        name_rows = min(2, max(1, len(lines(bird.common_name, font(12), name_width))))
         label = observation_label(bird)
+        category = rating_label(day, bird.scientific_name) if day else None
+        if category:
+            label = f"{category} · {label}"
         time_rows = min(2, max(1, len(lines(label, font(12), 130))))
         time_y = y + name_rows * 14
         bottom = time_y + time_rows * 14
@@ -41,7 +46,10 @@ def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
             break  # Never paint a partial name/time group or intrude on the QR panel.
         if i:
             light_divider(draw, 644, 774, y - 2)
-        text_box(draw, bird.common_name, (644, y, 774, time_y), 12)
+        text_box(draw, bird.common_name, (644, y, 644 + name_width, time_y), 12)
+        if marked:
+            from backyard_birds.field_guide import draw_star
+            draw_star(draw, 768, y + 6)
         text_box(draw, label, (644, time_y, 774, bottom), 12)
         y = bottom + 1
 
@@ -93,11 +101,9 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
             draw.rectangle((382, 8, 590, 81), outline=0)
             centered("HOUSE ART", 382, 590, 24, 45, 14, "sans")
             centered("placeholder", 382, 590, 51, 72, 14, "sans")
-    assessed = day.sample_data or day.rarity_assessed
     for x, count, labels in [(600, sum(day.hourly), ("24h", "sounds")),
                               (664, day.species, ("species", "24h")),
-                              (728, len(rare_species(day)) if assessed else "—",
-                               ("rare", "24h") if assessed else ("rarity", "unknown"))]:
+                              (728, notable_count(day), ("notable", "24h"))]:
         centered(str(count), x, x + 56, 12, 62, 46, "bold")
         for i, label in enumerate(labels):
             centered(label, x, x + 56, 62 + i * 20, 85 + i * 20, 18, "serif")

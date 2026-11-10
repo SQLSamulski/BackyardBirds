@@ -1,7 +1,7 @@
 """Synthetic display data, independent of acquisition and integrations."""
 
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -71,6 +71,7 @@ class BackyardDay:
     historical_replay: bool = False
     art_observations: tuple[Detection, ...] = ()
     species_rarity: str | None = None
+    species_ratings: dict[str, str] = field(default_factory=dict)
 
 
 def valid_url(target: str) -> str:

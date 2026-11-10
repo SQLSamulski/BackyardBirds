@@ -145,10 +145,11 @@ class BirdNETClient:
             return self._fetch(client, full_history=True)
 
     def fetch_species_rarity(self, scientific_name: str, as_of: datetime, *,
-                            client: httpx.Client | None = None) -> dict[str, str]:
+                            client: httpx.Client | None = None,
+                            deadline: float | None = None) -> dict[str, str]:
         """Optional current local-date geomodel rating; never infer rarity from an error."""
         def read(client):
-            result = self._get(client, "/api/v2/species", time.monotonic() + 10,
+            result = self._get(client, "/api/v2/species", deadline or time.monotonic() + 10,
                                {"scientific_name": scientific_name})
             if not isinstance(result, dict):
                 return {}
@@ -216,7 +217,16 @@ class BirdNETClient:
         else:
             raise BirdNETError("BirdNET page budget exhausted")
         ordered = tuple(sorted(detections, key=lambda d: (d.timestamp, d.id)))
-        rating = (self.fetch_species_rarity(ordered[-1].scientific_name, as_of, client=client)
-                  if ordered and ordered[-1].timestamp >= start else {})
+        # Each species is queried once per snapshot, including register species on history
+        # imports. One shared time budget prevents optional ratings delaying collection.
+        rating = {}
+        rarity_deadline = time.monotonic() + 20
+        recent_names = {r.scientific_name for r in ordered if r.timestamp >= start}
+        names = sorted(recent_names) + sorted({r.scientific_name for r in ordered} - recent_names)
+        for name in names:
+            if time.monotonic() >= rarity_deadline:
+                break
+            rating.update(self.fetch_species_rarity(name, as_of, client=client,
+                                                   deadline=rarity_deadline))
         return Snapshot(self.source, self.public_url, as_of, datetime.now(UTC), "20261031",
                         ordered, rating)
