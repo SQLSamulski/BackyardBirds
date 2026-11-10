@@ -2,6 +2,10 @@
 
 You are implementing a reliable, maintainable Python application that produces a personal scientific bird field guide for a family. **Read this file first**, then the linked project docs.
 
+## Active owner priority — November 9
+
+Commission the assembled Seeed TRMNL 7.5-inch OG DIY Kit with an existing local BYOS server on Unraid first. Show a basic test image, then a clearly dated existing Backyard PNG. Defer custom BYOS implementation and further Bird app development until the owner resumes it. Follow M6A.1–M6A.5 in docs/ROADMAP.md; earlier cloud-first sequencing is superseded. This owner-requested milestone-only documentation merge does not require fresh renders or software test runs; preserve normal checks for subsequent software/visual changes.
+
 ## Product invariants
 
 - TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks. **This legacy output must remain backward-compatible and independently deployable without Seeed hardware.**
