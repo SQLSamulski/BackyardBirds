@@ -227,8 +227,12 @@ def activity(page: NativePage, day: BackyardDay, number: int = 1) -> None:
         total = sum(len(part) for part in pages)
         page.text(f"Page {number}/{len(pages)} · Species {(number-1)*6+1}–"
                   f"{(number-1)*6+len(rows)} of {total}", (80, 1210, 1380, 1256), 28)
-    page.text("Sounds/hour: white 0 · pale 1 · medium 2 · dark 3 · black 4+",
-              (80, 1270, 1380, 1316), 28)
+    page.text("Sounds/hour", (80, 1270, 290, 1316), 28)
+    for index, (label, shade) in enumerate(zip(("0", "1", "2", "3", "4+"),
+                                               (255, 204, 136, 68, 0), strict=True)):
+        x = 310+index*125
+        page.draw.rectangle((x, 1268, x+64, 1304), fill=(shade,)*3, outline="black", width=2)
+        page.text(label, (x+76, 1270, x+116, 1316), 28)
     page.text("Morning: midnight–6 AM · Night: 8 PM–midnight",
               (80, 1320, 1380, 1356), 26)
     recent_panel(page, day, False)

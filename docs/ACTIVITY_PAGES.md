@@ -12,6 +12,8 @@ Every multi-page screen shows its page number, total pages and species range. Th
 can contain fewer than six rows; no smaller fonts or compressed chart cells are needed.
 All pages use the same snapshot, clock-hour/date bands, Morning/Night summaries, legend,
 recently-heard sidebar and BirdNET dashboard QR. E1003 retains its one seasonal plant study.
+Its graphical legend shows five bordered swatches from white to black, labeled 0, 1, 2, 3
+and 4+ sound events per hour, using the same gray values as the chart cells on every page.
 Backyard, Field Guide and E1004 are unchanged. Empty data produces one normal empty page.
 
 ## Render and export

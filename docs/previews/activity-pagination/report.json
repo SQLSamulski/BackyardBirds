@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "as_of": "2026-11-10T04:37:17+00:00",
+  "as_of": "2026-11-10T04:44:09+00:00",
   "images": [
     {
       "file": "trmnl_og-backyard.png",
@@ -9,7 +9,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "d81f5571ad7f31aecfe5f7f62e4ba51469cbdcadfbda201fe85cf528fe9ddb3d",
+      "sha256": "778af7304e2b06d7c50d0a38c4f96843b660594b68f1bf72c95076edfac8a0a0",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -19,7 +19,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "cf3594b5495ec0cac61044d0574686f3269d6223d46a632aa2166ef01ffb2f40",
+      "sha256": "14272e402c1a28e75e5348353f574fcda4a5c73ed64833aed402a6523cb7f246",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -29,7 +29,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "0b190a74c3ebb807eadb3ed3696631fd75de0e25342088ad12c26138e0dd051d",
+      "sha256": "8df6d4c6718bf27605c29e202f945e94456fdb8d9df78f941412e5ea928afdc1",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -39,7 +39,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "f2ec6f2afcdbc7c1582f98796b4af9711af40101d975c815045168215335d124",
+      "sha256": "c737fe7fe45c4139fe48281e129d9d2e01ec1dfa6b237538d2427114c9d37c01",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -49,7 +49,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "d4e1aa5c7c8e23d6f4bc08d441e5d264e32dbdb6613a5506309a532a464cb591",
+      "sha256": "09ad1214bd5c98bbe0c1d323f75ceaae32a5f95916f700020611490d42b2dd2d",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -59,7 +59,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "f0abe50e77641f4351ba90b938e853e888441c10147665c2677f7c94ab957387",
+      "sha256": "3c40e086f50aa63176aba3abbea505cfaedddc969a3c1745cd99e00e076fb0c2",
       "artwork_status": "Cached original bird artwork"
     },
     {
@@ -81,7 +81,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "af065d85cdf62d768758468239d9cd2ad8fa7613ad85c8b088d61ed44b96374b",
+      "sha256": "9e2eea949be874bc608a3d5ea2cf9d92eb5342ed06afb9690097daaa2df4d721",
       "profile": "trmnl_og",
       "page": 2,
       "pages": 3
@@ -93,7 +93,7 @@
         480
       ],
       "mode": "1",
-      "sha256": "51bcb807e207c04486be0fcc5b8ece2f106f6a94dbca6091fbb5cc259461ce40",
+      "sha256": "15047cb8e127f618fabe7df34668a380e5a61ab292f43c7abda37e578bc42028",
       "profile": "trmnl_og",
       "page": 3,
       "pages": 3
@@ -105,7 +105,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "47a7cd40251e07361ed589711549297b60478233304995090d54db2ab660a983",
+      "sha256": "75aa8fcdc491f836a68569dec970c4411b8c32a4d781640ecd0c6216d6837f01",
       "profile": "seeed_e1003",
       "page": 2,
       "pages": 3
@@ -117,7 +117,7 @@
         1404
       ],
       "mode": "L",
-      "sha256": "f59ff4ee1f1a0821d0eab0caa25ed38fee2bcb3518fb308cf0b799228de30f49",
+      "sha256": "4f191ad26d7b1b362dc9c41fae028aa476caed2200a685a9d485962976931900",
       "profile": "seeed_e1003",
       "page": 3,
       "pages": 3
@@ -142,7 +142,7 @@
   "expected_layouts": 7,
   "complete": true,
   "validation": "Seven native formats/palettes and six contextual QR targets passed",
-  "source_fetched_at": "2026-11-10T04:37:21.783017+00:00",
+  "source_fetched_at": "2026-11-10T04:44:13.906353+00:00",
   "hardware_verified": false,
   "botanical_study": {
     "season": "autumn",
@@ -152,5 +152,5 @@
     "screens": "E1003 Activity and Field Guide only; no Backyard decoration",
     "status": "Generated decorative study; unidentified cultivars remain representative"
   },
-  "continuation_validation": "All 4 extra native PNGs and contextual QR targets passed"
+  "continuation_validation": "All 4 extra native PNGs and QR targets passed"
 }
