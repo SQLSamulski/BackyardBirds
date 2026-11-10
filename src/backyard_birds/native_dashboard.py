@@ -228,11 +228,14 @@ def activity(page: NativePage, day: BackyardDay, number: int = 1) -> None:
         page.text(f"Page {number}/{len(pages)} · Species {(number-1)*6+1}–"
                   f"{(number-1)*6+len(rows)} of {total}", (80, 1210, 1380, 1256), 28)
     page.text("Sounds/hour", (80, 1270, 290, 1316), 28)
+    legend_face = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 28,
+                                     layout_engine=ImageFont.Layout.BASIC)
     for index, (label, shade) in enumerate(zip(("0", "1", "2", "3", "4+"),
                                                (255, 204, 136, 68, 0), strict=True)):
-        x = 310+index*125
+        x = 310+index*76
         page.draw.rectangle((x, 1268, x+64, 1304), fill=(shade,)*3, outline="black", width=2)
-        page.text(label, (x+76, 1270, x+116, 1316), 28)
+        page.draw.text((x+32, 1286), label, font=legend_face, anchor="mm",
+                       fill="black" if shade >= 136 else "white")
     page.text("Morning: midnight–6 AM · Night: 8 PM–midnight",
               (80, 1320, 1380, 1356), 26)
     recent_panel(page, day, False)
