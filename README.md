@@ -1,5 +1,7 @@
 # Our Backyard Birds
 
+**Current priority:** get the assembled Seeed TRMNL 7.5-inch OG DIY Kit running through an existing local BYOS server on Unraid, then display a dated Backyard image. Resume Bird app development afterward. See [active milestones](docs/ROADMAP.md). No cloud license or custom server implementation is required for the first hardware test.
+
 A private, family-focused digital field guide to the birds heard around our home. Built for **BirdNET-Go on Unraid**, the **TRMNL OG 7.5-inch 800 × 480 black-and-white e-ink display**, and a future **OpenRouter-assisted scientific illustration catalog**.
 
 This is a real software project with a simple development process: documentation first, offline rendering, BirdNET-Go integration, artwork curation, then controlled deployment.
