@@ -9,9 +9,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from backyard_birds.activity import activity_screens
 from backyard_birds.birdnet import BirdNETClient, BirdNETError, Snapshot
 from backyard_birds.cache import SnapshotCache
-from backyard_birds.config import DEFAULT_INK_STYLE, SCREEN_NAMES
+from backyard_birds.config import DEFAULT_INK_STYLE
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
@@ -41,8 +42,11 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
     # Complete every plate before replacing any last-known-good image.
     with TemporaryDirectory(prefix=".birdnet-", dir=directory) as temporary:
         stage = Path(temporary)
-        for screen in SCREEN_NAMES:
-            save_png(day, stage / f"{screen}.png", screen)
+        screens = ("backyard", *activity_screens(day), "field_guide")
+        for screen in screens:
+            page = int(screen.removeprefix("activity_")) if screen.startswith("activity_") else 1
+            save_png(day, stage / f"{screen}.png",
+                     "activity" if screen.startswith("activity") else screen, activity_page=page)
         status = {"state": "stale" if day.stale else "fresh",
                   "as_of": snapshot.as_of.isoformat(),
                   "fetched_at": snapshot.fetched_at.isoformat(),
@@ -53,11 +57,13 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "history_continuous": selection["continuous"] if selection else None,
                   "rarity_assessed": day.rarity_assessed, "artwork": artwork_state,
                   "ink_style": ink_style,
+                  "playlist": list(screens),
+                  "activity_pages": len(screens)-2,
                   "images": {screen: hashlib.sha256(
                       (stage / f"{screen}.png").read_bytes()).hexdigest()
-                      for screen in SCREEN_NAMES}}
+                      for screen in screens}}
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-        for name in [*(f"{screen}.png" for screen in SCREEN_NAMES), "status.json"]:
+        for name in [*(f"{screen}.png" for screen in screens), "status.json"]:
             (stage / name).replace(directory / name)
 
 

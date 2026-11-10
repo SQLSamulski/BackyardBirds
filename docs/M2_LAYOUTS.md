@@ -29,8 +29,10 @@ View each image at 100%, with no enlargement, before judging native readability.
 
 ![800 × 480 Activity](previews/activity.png)
 
-The top six species are ranked by supplied 24-hour sound-event counts, with scientific name as
-a stable tie breaker. M5 refinements now show 14 local clock hours (6 AM through 7 PM), plus a
+All observed species are now [paginated six per screen](ACTIVITY_PAGES.md), ranked by supplied
+24-hour sound-event counts with scientific name as a stable tie breaker. Additional screens
+say **continued** and identify their page and species range. Even a one-event species is
+included. M5 refinements show 14 local clock hours (6 AM through 7 PM), plus a
 Morning column for midnight–6 AM and Night for 8 PM–midnight. Every record in the rolling
 24-hour window remains represented; Sum includes both summaries. Each hourly column has
 its own number and sun/moon guide icon.

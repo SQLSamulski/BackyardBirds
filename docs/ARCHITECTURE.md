@@ -57,7 +57,9 @@ preserves all known-species IDs. See [M4 selection rules](M4_SELECTION.md).
    missing-art sync may generate one budgeted full-body text engraving before rendering. A cached
    licensed photo remains a legacy fallback; with no usable art, use a readable text-only panel.
    Never display a generic bird or pending-art message. Generated display is not human approval.
-7. Generate 3 screens to temporary files; validate dimensions/mode, encoded QR, byte size, and status; atomically replace last-known-good images.
+7. Generate the three dashboard families and all Activity continuation pages to temporary files;
+   validate dimensions/mode, encoded QR, byte size and status. Replace images and then the
+   current manifest, whose dynamic playlist lists every eligible page. See [Activity pages](ACTIVITY_PAGES.md).
 8. Publish only validated images; expose health/freshness for troubleshooting.
 
 ## Planned multi-display strategy (M5.5–M7)

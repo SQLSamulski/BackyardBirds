@@ -30,7 +30,10 @@ last-heard time, concise field notes, recently heard and QR. The owner removed i
 in M5 to enlarge the art. The portrait uses the most recent non-false-positive event by UTC
 timestamp/event ID, not the most-heard species or historical feature suggestion.
 
-**Activity:** top six species in a monochrome heatmap, with 14 local observation hours
+**Activity:** all observed species, paginated six per screen, in a monochrome heatmap,
+with **continued** headings and page/range labels on additional screens. Preserve descending
+event counts with scientific-name ties; even a one-event species appears. See
+[pagination and playlist contract](ACTIVITY_PAGES.md). The chart uses 14 local observation hours
 (6 AM–7 PM), Morning (midnight–6 AM) and Night (8 PM–midnight). These retain every event
 in the rolling 24-hour window.
 Use uniform TRMNL12 names/data, separate names/totals/chart with rules, and label each hour
