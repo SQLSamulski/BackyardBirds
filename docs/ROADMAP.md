@@ -1,5 +1,33 @@
 # Milestone roadmap
 
+## Active priority — get the OG DIY device running (owner update, November 9)
+
+The owner has assembled the **Seeed TRMNL 7.5-inch OG DIY Kit (800x480 monochrome)**
+and selected **local BYOS**. Pause new Bird app feature development while bringing this
+device online. Use an existing BYOS server for hardware commissioning; a custom server
+inside BackyardBirds is deferred until software development resumes. Cloud registration,
+a paid BYOD license and Webhook Image configuration are not prerequisites for this path.
+The current firmware reaches the cloud's unregistered-MAC screen; its exact version is
+still to be recorded. Do not assume a firmware replacement is necessary.
+
+| Order | Milestone | Acceptance gate |
+| --- | --- | --- |
+| Now: M6A.1 Local server commissioning | Select and deploy an existing compatible BYOS server on Unraid; assess Terminus first. Persist configuration/device state and record the LAN URL. | Local management page opens; service survives a restart; no public exposure or changes to BirdNET-Go/MQTT/HA. |
+| M6A.2 Connect this kit | Record firmware version and MAC locally; configure the kit's API server address through its Wi-Fi setup portal; register/provision it on our server. | Local server reports the device checking in; a basic test image displays after a wake cycle. No cloud license required. |
+| M6A.3 First bird screen | Manually load one existing, clearly dated Backyard PNG through the selected server's supported image workflow. No live integration or new art generation required. | Correct 800x480 orientation, readable text/artwork, phone QR works on LAN; repeat refresh succeeds. Record physical result. |
+| M6A.4 Hardware reliability | Test power cycle, server restart, unavailable server and recovery; then manually configure the three-screen playlist if supported. | Device recovers and rotates correctly; record refresh timing and retained-screen behavior rather than assuming them. |
+| Resume development: M6A.5 Bird app to BYOS | Implement the selected server's image handoff or a dedicated app adapter, based on the commissioned hardware. | Fresh BirdNET data reaches the device automatically; unchanged skips, source staleness and last-good recovery pass. |
+| Later: M6B / M7 / M8 | Optional E1003/E1004 delivery, integrated Unraid admin/deployment, seasonal jobs and gift finish. | Preserve existing profile-specific gates below; none blocks this kit's first working screen. |
+
+Do not make building a custom BYOS implementation, the multi-device admin UI, MQTT integration,
+new artwork, or seven fresh review renders prerequisites for **hardware commissioning**.
+This sequencing update preserves the existing application/rendering review requirements when
+software development and PR handoffs resume. Existing rendered images used for commissioning
+must be identified as dated snapshots, not presented as fresh live previews.
+
+The M0–M8 table below retains the broader development roadmap. This active sequence supersedes
+the earlier cloud-first M6A setup and the previous request to prioritize M6B software next.
+
 | Milestone | Scope | Acceptance gate |
 | --- | --- | --- |
 | M0 Foundation | This repo, Codex instructions, sample fixture, CI scaffold | Docs readable, lint + smoke tests run |
@@ -9,12 +37,12 @@
 | M4 Selection engine | Recent/rare/first-ever, confidence thresholds, daylight saving handling | Edge-case tests for false discoveries and stale data |
 | M5 Illustration studio | BirdNET-Go reference images → opt-in OpenRouter line art; licensing, manual review, catalog; larger latest-bird Backyard portrait | One owner-approved Northern Flicker illustration, fallback and latest-event identity |
 | M5.5 Dashboard profiles + portrait bird art | Preserve default OG 800x480 1-bit dashboard; add E1003 1872x1404 16-gray versions of the same three dashboard screens; E1004 becomes a separate 1200x1600 portrait, six-color natural-history art plate with bottom bird information | Three dashboard layouts on OG and E1003, plus the E1004 art plate; native format/palette, dashboard QR, scientific review, rare-priority rolling-24h unique-species queue and simulated 15/20-minute rotation; no device required |
-| M6A TRMNL OG + learn/listen QR (Christmas minimum) | Verify OG publishing, private-plugin/playlist behavior and refresh; Backyard QR learns/listens to featured bird, other QR targets stay contextual | Working OG hardware, species/audio correct, phone QR opens, last-good fallback; independent of Seeed availability |
+| M6A OG DIY device-first BYOS | Commission local server, pair assembled kit, show static Backyard image and verify hardware before resuming automatic Bird app delivery | M6A.1–M6A.5 above; readable screen, working LAN QR, refresh and recovery |
 | M6B Seeed transport adapters (optional hardware) | E1003 high-resolution dashboard delivery and E1004 portrait art delivery; verify orientation, six-color fidelity, independent refresh and failure isolation | On-device dashboard QR/readability and art/caption accuracy; E1004 15/20-minute rotation and busy-refresh checks; missing Seeed hardware does not delay OG |
 | M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health; separate dashboard playlists and rare-priority portrait art rotation | Configure one, two or all three displays, including E1004 rolling-24h species queue and 15/20-minute cadence; fault-isolated publish/last-good/backup and reboot/security/rollback tests |
 | M8 Christmas finish | Print/mount enclosure or fridge bracket only for devices available; power, kitchen and office readability | Stable, delightful family-ready gift even when only the spare OG is available |
 
-Rule: each milestone should be a small reviewable PR; split further if necessary. No skipping directly to Unraid deployment. See [multi-display design and Docker admin UI requirements](MULTI_DISPLAY.md). The existing TRMNL OG is a non-negotiable fallback; the E1003/E1004 must be optional, independently configurable additions.
+Rule: each milestone should be a small reviewable PR; split further if necessary. Deploying an existing BYOS server on Unraid for hardware commissioning is now the immediate priority; full Bird app deployment remains M7. See [multi-display design and Docker admin UI requirements](MULTI_DISPLAY.md). The existing TRMNL OG is a non-negotiable fallback; the E1003/E1004 must be optional, independently configurable additions.
 
 ### Device roles and E1004 art direction (owner update, November 9)
 
@@ -77,6 +105,10 @@ Implement and verify this split in M6A alongside the TRMNL physical QR checks, t
 remain in place during M5; artwork generation does not change QR destinations.
 
 ### Current action
+
+The earlier action below is superseded by the device-first M6A.1–M6A.5 sequence above. E1004 art approval does not block commissioning this OG DIY kit.
+
+### Earlier software review gate
 
 Review the M5.5 native previews and separately approve the first E1004 portrait-art master before hardware delivery. Keep the spare OG functional without Seeed hardware. Do not
 promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in
