@@ -51,4 +51,9 @@ class SnapshotCache:
                         public_url=base_url(metadata["public_url"]),
                         as_of=utc_instant(metadata["as_of"]),
                         fetched_at=utc_instant(metadata["fetched_at"]),
-                        version=metadata["version"], detections=parsed)
+                        version=metadata["version"], detections=parsed,
+                        species_rarity={name: status for name, status in
+                            metadata.get("species_rarity", {}).items()
+                            if name in {r.scientific_name for r in parsed}
+                            and status in {"very_common", "common", "uncommon", "rare",
+                                           "very_rare"}})

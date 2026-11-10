@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-11-10T15:37:11.3317441Z",
+  "first_backyard_owner_confirmed": true,
+  "current_frame_physical_confirmation": false,
+  "server_native_pixel_round_trip_passed": true,
+  "firmware": "1.8.18",
+  "device_refresh_seconds": 900,
+  "worker_host": "Windows development computer; must remain awake",
+  "persistent_unraid_worker_installed": false,
+  "managed_image_slots": 2,
+  "source": "BirdNET-Go read-only API",
+  "test_result": "517 passed",
+  "lint": "Ruff passed"
+}

@@ -47,6 +47,24 @@ Use the same policy override on later syncs. Do not delete state to manufacture 
 
 ## Policy and precedence
 
+### Displayed rarity
+
+The header's **Rare · 24h** counts distinct historically rare-at-home species with a
+qualifying detection in the rolling last 24 hours. Activity uses this exact same set for
+stars beside species names, including continued pages; a single qualifying current event
+is sufficient. This does not require a first observation. Field Guide stars describe the
+retained historical record rather than just today's detections.
+
+Latest Bird Heard also shows **BirdNET rarity** below the scientific name. This separate
+rating comes directly from BirdNET-Go's location-based `/api/v2/species` response for the
+current local date. Its labels include Very rare; they are not inferred from recording
+gaps or our backyard-frequency threshold. Only that rating is cached, not coordinates or
+the full response. Failed, unknown, mismatched-date or non-location-based responses show
+unavailable; stale snapshots do not assert a current rating. Existing caches remain readable.
+
+A return after 98 days can be rare without being a first observation. An absence alone
+does not manufacture a first-observation highlight or change the rarity threshold.
+
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `confidence` | 0.85 | Minimum model confidence for discovery/feature confirmation |

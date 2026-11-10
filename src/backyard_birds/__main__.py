@@ -26,6 +26,7 @@ from backyard_birds.profiles import PROFILES
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
 from backyard_birds.sync import is_stale, sync
+from backyard_birds.terminus_cli import add_terminus_commands, run_terminus
 
 
 def main() -> None:
@@ -34,6 +35,7 @@ def main() -> None:
     add_commands(commands)
     add_profile_commands(commands)
     add_delivery_commands(commands)
+    add_terminus_commands(commands)
     render = commands.add_parser("render", help="offline render from a fixture or local cache")
     render.add_argument("--screen", choices=(*SCREEN_NAMES, "art_plate"), default="backyard")
     render.add_argument("--activity-page", type=int, default=1,
@@ -89,7 +91,9 @@ def main() -> None:
         parser.print_help()
         return
     try:
-        if args.command == "publish-og":
+        if args.command in {"terminus-check", "terminus-run", "terminus-restore"}:
+            run_terminus(args)
+        elif args.command == "publish-og":
             run_delivery(args)
         elif args.command in {"plate-prompt", "plate-import", "render-suite", "spectra-study",
                               "export-seeed"}:

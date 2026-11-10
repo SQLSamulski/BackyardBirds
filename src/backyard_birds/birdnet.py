@@ -3,7 +3,7 @@
 import json
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
@@ -54,6 +54,7 @@ class Snapshot:
     fetched_at: datetime
     version: str
     detections: tuple[Detection, ...]
+    species_rarity: dict[str, str] = field(default_factory=dict)
 
 
 def normalize(item: dict) -> Detection | None:
@@ -143,6 +144,34 @@ class BirdNETClient:
         with httpx.Client(trust_env=False, follow_redirects=False) as client:
             return self._fetch(client, full_history=True)
 
+    def fetch_species_rarity(self, scientific_name: str, as_of: datetime, *,
+                            client: httpx.Client | None = None) -> dict[str, str]:
+        """Optional current local-date geomodel rating; never infer rarity from an error."""
+        def read(client):
+            result = self._get(client, "/api/v2/species", time.monotonic() + 10,
+                               {"scientific_name": scientific_name})
+            if not isinstance(result, dict):
+                return {}
+            rarity = result.get("rarity")
+            if (result.get("scientific_name") != scientific_name
+                    or not isinstance(rarity, dict)
+                    or rarity.get("location_based") is not True
+                    or rarity.get("date") != as_of.astimezone(self.zone).date().isoformat()
+                    or not isinstance(rarity.get("status"), str)
+                    or rarity.get("status") not in {
+                        "very_common", "common", "uncommon", "rare", "very_rare"}):
+                return {}
+            return {scientific_name: rarity["status"]}
+        try:
+            if client is not None:
+                return read(client)
+            if self.client is not None:
+                return read(self.client)
+            with httpx.Client(trust_env=False, follow_redirects=False) as client:
+                return read(client)
+        except BirdNETError:
+            return {}
+
     def _fetch(self, client: httpx.Client, *, full_history: bool = False) -> Snapshot:
         deadline = time.monotonic() + 60
         health = self._get(client, "/api/v2/health", deadline)
@@ -186,5 +215,8 @@ class BirdNETClient:
                 break
         else:
             raise BirdNETError("BirdNET page budget exhausted")
+        ordered = tuple(sorted(detections, key=lambda d: (d.timestamp, d.id)))
+        rating = (self.fetch_species_rarity(ordered[-1].scientific_name, as_of, client=client)
+                  if ordered and ordered[-1].timestamp >= start else {})
         return Snapshot(self.source, self.public_url, as_of, datetime.now(UTC), "20261031",
-                        tuple(sorted(detections, key=lambda d: (d.timestamp, d.id))))
+                        ordered, rating)
