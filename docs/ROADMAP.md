@@ -110,9 +110,13 @@ Verify phone playback/scanning alongside TRMNL physical checks, then verify othe
 
 ### Current action
 
-Continue M6A on the consolidated baseline: dry-run-first Webhook Image publishing, last-good
-failure behavior and learn/listen QR. The owner is assembling a separate OG; do not change the
-existing paired device. Hardware/playlist/phone gates remain open. See [M6A setup and checks](M6A_DELIVERY.md).
+M6A software is available; the owner is assembling a separate OG, so hardware/playlist/phone
+gates remain open. Do not change the existing paired device. See [M6A setup](M6A_DELIVERY.md).
+The owner requested M6B next and confirmed neither Seeed device is ready. M6B's first bounded
+software slice adds dry-run-first, lossless native BMP handoff bundles for E1003/E1004.
+Firmware-specific transport and physical acceptance remain open; exporting is not delivery.
+See [M6B handoff and remaining gates](M6B_DELIVERY.md). M7 deployment/admin and on-demand
+seasonal E1004 jobs remain later work.
 Separately review the first E1004 color master before M6B art activation; its unapproved state
 does not block OG work. Do not promote that candidate automatically. The original M1 assignment remains in
 [CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md) as historical setup guidance.
