@@ -2,11 +2,16 @@
 
 You are implementing a reliable, maintainable Python application that produces a personal scientific bird field guide for a family. **Read this file first**, then the linked project docs.
 
+## Active owner priority — November 9
+
+Commission the assembled Seeed TRMNL 7.5-inch OG DIY Kit with an existing local BYOS server on Unraid first. Show a basic test image, then a clearly dated existing Backyard PNG. Defer custom BYOS implementation and further Bird app development until the owner resumes it. Follow M6A.1–M6A.5 in docs/ROADMAP.md; earlier cloud-first sequencing is superseded. This owner-requested milestone-only documentation merge does not require fresh renders or software test runs; preserve normal checks for subsequent software/visual changes.
+
 ## Product invariants
 
 - TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks. **This legacy output must remain backward-compatible and independently deployable without Seeed hardware.**
 - Owner-approved next milestone M5.5: **E1003 1872 × 1404, 16-level grayscale** implements high-resolution versions of the three OG dashboards. **E1004 1200 × 1600, six-color portrait** is a separate art-only natural-history plate with bird information at the bottom. Use full-resolution masters. M6A ships OG first; M6B adds optional adapters; M7 requires one local Docker admin UI with independently configurable dashboard/art modes. See `docs/MULTI_DISPLAY.md`.
 - Backyard, Activity and Field Guide are dashboard layouts for **OG and E1003**, each with a real contextual QR. E1004 does not inherit dashboard chrome or the three-screen/QR requirement.
+- Activity shows all observed species, six rows per page, with continued headings and page/range labels. Include every current continuation in fresh OG/E1003 rendering and QR checks alongside the seven base layouts. Consumers use the current manifest's playlist, never old files found by directory globbing.
 - Do not add decorative flora to Backyard / Latest Bird Heard. Seasonal plant studies belong only on E1003 Activity and Field Guide, one named plant per screen, in its seasonal state.
 - E1004 uses original, scientifically accurate art inspired by the aesthetic/composition of John James Audubon's *Birds of America*, never the original plates or traced/recolored copies. Rotate unique species from the rolling last 24 hours, prioritize historically Rare species within that window, and use 20-minute rotation by default or 15 minutes configured. Caption text is deterministic and artwork remains separately cached/reviewed; do not generate art on every rotation.
 - Draw text, charts, QR codes, and layout **deterministically in Python**, not in an image model.

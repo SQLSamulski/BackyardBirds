@@ -36,6 +36,8 @@ def main() -> None:
     add_delivery_commands(commands)
     render = commands.add_parser("render", help="offline render from a fixture or local cache")
     render.add_argument("--screen", choices=(*SCREEN_NAMES, "art_plate"), default="backyard")
+    render.add_argument("--activity-page", type=int, default=1,
+                        help="one-based Bird Activity page; six species per page")
     render.add_argument("--profile", choices=PROFILES, default="trmnl_og")
     render.add_argument("--plate-catalog", type=Path, default=Path("data/portrait-art"))
     render.add_argument("--rotation-state", type=Path)
@@ -130,7 +132,8 @@ def main() -> None:
                          SnapshotCache(args.data_dir), args.output_dir, policy=policy,
                          reset_baseline=args.reset_selection_baseline,
                          prepare_artwork=prepare_artwork, ink_style=args.ink_style)
-            print(f"Rendered three 800x480 mode-1 PNGs ({'fresh' if fresh else 'STALE CACHE'})")
+            print("Rendered OG dashboards and all Activity pages "
+                  f"({'fresh' if fresh else 'STALE CACHE'})")
         else:
             if args.fixture:
                 day = load_fixture(args.fixture)
@@ -149,6 +152,8 @@ def main() -> None:
             if args.screen not in PROFILES[args.profile].screens:
                 raise ValueError("Unsupported profile/screen combination")
             if args.profile == "seeed_e1004":
+                if args.activity_page != 1:
+                    raise ValueError("Page selection is only supported for Activity")
                 from backyard_birds.spectra import ColorSettings
 
                 if args.art_preview and args.rotation_state:
@@ -163,7 +168,8 @@ def main() -> None:
                     preview_candidate=args.preview_candidate)
                 print(json.dumps(result))
             else:
-                save_png(day, args.output, args.screen, profile=args.profile)
+                save_png(day, args.output, args.screen, profile=args.profile,
+                         activity_page=args.activity_page)
                 print(f"Rendered {args.profile} PNG: {args.output}")
     except (OSError, ValueError, sqlite3.Error, KeyError, TypeError, ZoneInfoNotFoundError) as exc:
         if args.command == "render" and args.fixture:

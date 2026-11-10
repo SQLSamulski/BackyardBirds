@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from backyard_birds.activity import clock_rows, date_band_labels, observation_counts
+from backyard_birds.activity import activity_pages, date_band_labels, observation_counts
 from backyard_birds.artwork import HOUSE_ILLUSTRATION
 from backyard_birds.botanicals import draw_botanical
 from backyard_birds.field_guide import featured_entry, register_entries, uncommon_species
@@ -173,9 +173,14 @@ def backyard(page: NativePage, day: BackyardDay) -> None:
     recent_panel(page, day, True)
 
 
-def activity(page: NativePage, day: BackyardDay) -> None:
+def activity(page: NativePage, day: BackyardDay, number: int = 1) -> None:
+    pages = activity_pages(day)
+    if not 1 <= number <= len(pages):
+        raise ValueError("Activity page is outside the current species list")
+    rows = pages[number-1]
     page.frame((44, 290, 1416, 1360))
-    page.text("Bird Activity", (80, 324, 1360, 430), 78, "serif")
+    page.text("Bird Activity" if number == 1 else "Bird Activity · continued",
+              (80, 324, 940, 430), 78, "serif")
     page.text("Past 24 hours · * spans dates", (80, 440, 920, 490), 30)
     columns = [(570, 90, "Morning")] + [
         (670+i*43, 38, str(h if h <= 12 else h-12)) for i, h in enumerate(range(6, 20))
@@ -207,7 +212,6 @@ def activity(page: NativePage, day: BackyardDay) -> None:
     page.text("Sum", (464, 574, 550, 620), 28, center=True)
     page.rule((456, 510, 456, 1190))
     page.rule((558, 510, 558, 1190))
-    rows = clock_rows(day)
     if not rows:
         page.text("No sound events in this 24-hour window" if not sum(day.hourly)
                   else "Per-species activity not supplied", (80, 680, 1380, 780), 42, "serif")
@@ -219,8 +223,19 @@ def activity(page: NativePage, day: BackyardDay) -> None:
             shade = (255, 204, 136, 68, 0)[min(count, 4)]
             page.draw.rectangle((x, y, x+width, y+62), fill=(shade,)*3,
                                 outline="black", width=2)
-    page.text("Sounds/hour: white 0 · pale 1 · medium 2 · dark 3 · black 4+",
-              (80, 1270, 1380, 1316), 28)
+    if len(pages) > 1:
+        total = sum(len(part) for part in pages)
+        page.text(f"Page {number}/{len(pages)} · Species {(number-1)*6+1}–"
+                  f"{(number-1)*6+len(rows)} of {total}", (80, 1210, 1380, 1256), 28)
+    page.text("Sounds/hour", (80, 1270, 290, 1316), 28)
+    legend_face = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 28,
+                                     layout_engine=ImageFont.Layout.BASIC)
+    for index, (label, shade) in enumerate(zip(("0", "1", "2", "3", "4+"),
+                                               (255, 204, 136, 68, 0), strict=True)):
+        x = 310+index*76
+        page.draw.rectangle((x, 1268, x+64, 1304), fill=(shade,)*3, outline="black", width=2)
+        page.draw.text((x+32, 1286), label, font=legend_face, anchor="mm",
+                       fill="black" if shade >= 136 else "white")
     page.text("Morning: midnight–6 AM · Night: 8 PM–midnight",
               (80, 1320, 1380, 1356), 26)
     recent_panel(page, day, False)
@@ -265,8 +280,14 @@ def field_guide(page: NativePage, day: BackyardDay) -> None:
     page.qr(entry.qr_target if entry else day.qr_target, "Learn More")
 
 
-def render_native_dashboard(day: BackyardDay, screen: str) -> Image.Image:
+def render_native_dashboard(day: BackyardDay, screen: str, *,
+                            activity_page: int = 1) -> Image.Image:
+    if screen != "activity" and activity_page != 1:
+        raise ValueError("Page selection is only supported for Activity")
     page = NativePage((1872, 1404))
     header(page, day)
-    {"backyard": backyard, "activity": activity, "field_guide": field_guide}[screen](page, day)
+    if screen == "activity":
+        activity(page, day, activity_page)
+    else:
+        {"backyard": backyard, "field_guide": field_guide}[screen](page, day)
     return grayscale(page.image)
