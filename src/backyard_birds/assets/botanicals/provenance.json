@@ -1,0 +1,124 @@
+{
+  "version": 3,
+  "generated_at": "2026-11-09",
+  "tool": "built-in image_gen",
+  "model": "Not exposed by the built-in tool",
+  "status": "generated decorative studies; not human-approved botanical identifications",
+  "property_inventory": {
+    "owner_reported": [
+      "crape myrtle",
+      "Southern magnolia",
+      "Musa basjoo",
+      "azalea",
+      "dogwood",
+      "hydrangea",
+      "viburnum",
+      "butterfly bush",
+      "ferns",
+      "Colocasia",
+      "canna lily",
+      "Fatsia japonica"
+    ],
+    "exact_identity_confirmed": [
+      "Magnolia grandiflora",
+      "Musa basjoo",
+      "Fatsia japonica"
+    ],
+    "note": "Other species/cultivars are representative assumptions, not verified identifications."
+  },
+  "assumptions": "Calendar phenology, not observed frost/bloom state. Unknown fern type is represented by a generic frond in autumn and a regional evergreen Christmas fern in winter. Regional wax myrtle/holly draft was discarded after owner supplied the property inventory.",
+  "sources": [
+    "https://www.pubs.ext.vt.edu/2901/2901-1040/2901-1040.html",
+    "https://www.srs.fs.usda.gov/pubs/misc/ag_654/volume_2/magnolia/grandiflora.htm",
+    "https://plants.ces.ncsu.edu/plants/musa-basjoo/",
+    "https://plants.ces.ncsu.edu/plants/cornus-florida/",
+    "https://plants.ces.ncsu.edu/plants/viburnum-dentatum/",
+    "https://plants.ces.ncsu.edu/plants/buddleja-davidii/",
+    "https://extension.rutgers.edu/fs1152",
+    "https://plants.ces.ncsu.edu/plants/polystichum-acrostichoides/",
+    "https://plants.ces.ncsu.edu/plants/colocasia-esculenta/",
+    "https://plants.ces.ncsu.edu/plants/canna/",
+    "https://plants.ces.ncsu.edu/plants/fatsia-japonica/"
+  ],
+  "seasons": {
+    "spring": {
+      "variants": [
+        {
+          "file": "spring-focus.png",
+          "caption": "Dogwood",
+          "plants": [
+            "Cornus florida (representative dogwood)"
+          ],
+          "phase": "Spring bloom: four bracts and tiny central true flowers",
+          "prompt": "Create ONE single, complete botanical branch study, one plant species only, in the style of a refined 19th-century scientific field-guide copperplate engraving. Black ink, controlled fine hatching and sparse stippling, pure white paper, no wash or color or sepia. Compact horizontal 3:2 composition suitable for a 440 by 280 pixel e-ink panel. Full branch, leaves, flowers or seed structures inside the image, with generous white margins. No text, labels, borders, birds, insects, pots, scene or extra cut specimens. Botanical morphology and seasonal state take priority over decorative symmetry. SPRING, coastal Virginia: a single flowering dogwood (Cornus florida representative, actual garden cultivar unconfirmed) branch with two inflorescences. Each has FOUR broad notched petal-like bracts around a tight central cluster of tiny true flowers. A few young opposite leaves with characteristic arcuate veins. Spring flowering, no autumn fruit and no bare winter branch.",
+          "sha256": "d65efd07a045428dc8c13fd0e28502772e75e9f1c3ae5d03ac4f1f1e7e962620"
+        }
+      ]
+    },
+    "summer": {
+      "variants": [
+        {
+          "file": "summer-focus.png",
+          "caption": "Crape myrtle",
+          "plants": [
+            "Lagerstroemia indica (representative garden crape myrtle)"
+          ],
+          "phase": "Summer flowers and leaves",
+          "prompt": "Create ONE single, complete botanical branch study, one plant species only, in the style of a refined 19th-century scientific field-guide copperplate engraving. Black ink, controlled fine hatching and sparse stippling, pure white paper, no wash or color or sepia. Compact horizontal 3:2 composition suitable for a 440 by 280 pixel e-ink panel. Full branch, leaves, flowers or seed structures inside the image, with generous white margins. No text, labels, borders, birds, insects, pots, scene or extra cut specimens. Botanical morphology and seasonal state take priority over decorative symmetry. SUMMER, coastal Virginia: ONE crape myrtle (Lagerstroemia indica representative garden form) flowering branch, simple oval leaves and ONE terminal panicle with small crinkled six-petalled flowers and buds. Summer bloom state. Not a lilac, hibiscus or large hydrangea mophead. Keep the flowers delicate and leaf venation clear.",
+          "sha256": "a2470f0543242f9a407d1dfcb8d85f7dd9db4b5a240a3ef1842a3c5309dae14a"
+        }
+      ]
+    },
+    "autumn": {
+      "variants": [
+        {
+          "file": "autumn-focus.png",
+          "caption": "Crape myrtle",
+          "plants": [
+            "Lagerstroemia indica (representative garden crape myrtle)"
+          ],
+          "phase": "Autumn aging leaves, bare branchlets and dry seed capsules; no flowers",
+          "prompt": "Create ONE single, complete botanical branch study, one plant species only, in the style of a refined 19th-century scientific field-guide copperplate engraving. Black ink, controlled fine hatching and sparse stippling, pure white paper, no wash or color or sepia. Compact horizontal 3:2 composition suitable for a 440 by 280 pixel e-ink panel. Full branch, leaves, flowers or seed structures inside the image, with generous white margins. No text, labels, borders, birds, insects, pots, scene or extra cut specimens. Botanical morphology and seasonal state take priority over decorative symmetry. LATE AUTUMN, coastal Virginia in November: ONE crape myrtle (Lagerstroemia indica representative) branch with several aging oval leaves, some sparse bare branchlets and small round dry woody seed capsules at the tips. No flowers. Deciduous autumn state: a mixture of retained aging leaves and revealed woody structure, not a lush summer bloom. Restrained readable anatomy.",
+          "sha256": "1250089384b602f9416a8140eba725662b51118e691db24ddd50a85fcd32c59b"
+        }
+      ]
+    },
+    "winter": {
+      "variants": [
+        {
+          "file": "winter-focus.png",
+          "caption": "Fatsia japonica",
+          "plants": [
+            "Fatsia japonica (owner-confirmed)"
+          ],
+          "phase": "Evergreen winter foliage; no invented snow or frost",
+          "prompt": "Create ONE single, complete botanical branch study, one plant species only, in the style of a refined 19th-century scientific field-guide copperplate engraving. Black ink, controlled fine hatching and sparse stippling, pure white paper, no wash or color or sepia. Compact horizontal 3:2 composition suitable for a 440 by 280 pixel e-ink panel. Full branch, leaves, flowers or seed structures inside the image, with generous white margins. No text, labels, borders, birds, insects, pots, scene or extra cut specimens. Botanical morphology and seasonal state take priority over decorative symmetry. WINTER, sheltered coastal Virginia: ONE Fatsia japonica evergreen branch cutting bearing two or three characteristic leathery palmately lobed leaves, each divided into 7 to 9 pointed lobes, strong radiating veins. Winter foliage remains evergreen; do not make it deciduous or add snow, flowers, berries or frost. A single cohesive specimen, not two paired cuttings.",
+          "sha256": "a62c1c85089965cc814d2eda7ef87ae0b7d22376a69c1feb40d2db1afaa5e6ba"
+        }
+      ]
+    }
+  },
+  "selection": "One single-plant focus per season; one study per rendered screen, not paired specimens.",
+  "alternative_plans": {
+    "spring": [
+      "Blooming azalea",
+      "Flowering viburnum"
+    ],
+    "summer": [
+      "Hydrangea blooms",
+      "Canna blooms",
+      "Musa basjoo foliage",
+      "Colocasia foliage",
+      "Butterfly bush flowers",
+      "Fern frond"
+    ],
+    "autumn": [
+      "Southern magnolia seed cone",
+      "Dry hydrangea head"
+    ],
+    "winter": [
+      "Southern magnolia evergreen leaves",
+      "Bare crape myrtle branches and retained capsules"
+    ]
+  }
+}

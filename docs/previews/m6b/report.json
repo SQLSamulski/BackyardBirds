@@ -1,0 +1,89 @@
+{
+  "sample": false,
+  "as_of": "2026-11-10T02:42:29+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "fc851be521930e42e333cae973a7639b322a057ee3dee91a3a92e15a17c2fb8a",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "357af6ca8b4d3f7b5b43966f186b0414e0df906f990f61926df55945aaf8ada7",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "4e299ec3c3306ab194a822e8723d338e134766a0ffd073978d1c14e2894c3209",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "c75bed7c147b107cd410bd15e28271dfd81f97f330f3b202834c4fb925748286",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "88fd08e355ee3ae43e1c5e6d0dde1237635e8fed5df42cca7fce413e73ac770e",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "99ba0344636dd2c8bed9089c71feb40752e1fbd71dcd149730f91c33ee6a0e4e",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+      "artwork_status": "Unapproved explicit color candidate; review only"
+    }
+  ],
+  "expected_layouts": 7,
+  "complete": true,
+  "validation": "Seven native formats/palettes and six contextual QR targets passed",
+  "source_fetched_at": "2026-11-10T02:42:32.874550+00:00",
+  "hardware_verified": false,
+  "botanical_study": {
+    "season": "autumn",
+    "file": "autumn-focus.png",
+    "caption": "Crape myrtle",
+    "phase": "Autumn aging leaves, bare branchlets and dry seed capsules; no flowers",
+    "screens": "E1003 Activity and Field Guide only; no Backyard decoration",
+    "status": "Generated decorative study; unidentified cultivars remain representative"
+  }
+}

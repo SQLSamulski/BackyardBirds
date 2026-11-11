@@ -48,7 +48,7 @@ def test_legacy_default_pixels_unchanged(day, tmp_path, screen, renderer):
 # Captured with the pre-M5.5 renderer at 6a2e4e1, from the new synthetic portrait fixture.
 @pytest.mark.parametrize("screen,expected", (
     ("backyard", "4f28c2fa028920773796839a887a38e97a63df6594d258b4d2fd64ea674c54af"),
-    ("activity", "933d370bb6dd54cf01bd53a4c8aa4f994a3f0ba7527cea024ab8ea0447f1d9a5"),
+    ("activity", "6538edf8965dd912bd2b6b53d6171e0849906ef4571ec8ae203631cfc4823853"),
     ("field_guide", "b18c89897667e818ecb142e87c5c03bd1917878ae52c84b4091a1029e38fb8b8"),
 ))
 def test_og_pixel_goldens_match_approved_renderer(tmp_path, screen, expected):

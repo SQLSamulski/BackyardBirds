@@ -11,6 +11,8 @@ Commission the assembled Seeed TRMNL 7.5-inch OG DIY Kit with an existing local 
 - TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks. **This legacy output must remain backward-compatible and independently deployable without Seeed hardware.**
 - Owner-approved next milestone M5.5: **E1003 1872 × 1404, 16-level grayscale** implements high-resolution versions of the three OG dashboards. **E1004 1200 × 1600, six-color portrait** is a separate art-only natural-history plate with bird information at the bottom. Use full-resolution masters. M6A ships OG first; M6B adds optional adapters; M7 requires one local Docker admin UI with independently configurable dashboard/art modes. See `docs/MULTI_DISPLAY.md`.
 - Backyard, Activity and Field Guide are dashboard layouts for **OG and E1003**, each with a real contextual QR. E1004 does not inherit dashboard chrome or the three-screen/QR requirement.
+- Activity shows all observed species, six rows per page, with continued headings and page/range labels. Include every current continuation in fresh OG/E1003 rendering and QR checks alongside the seven base layouts. Consumers use the current manifest's playlist, never old files found by directory globbing.
+- Do not add decorative flora to Backyard / Latest Bird Heard. Seasonal plant studies belong only on E1003 Activity and Field Guide, one named plant per screen, in its seasonal state.
 - E1004 uses original, scientifically accurate art inspired by the aesthetic/composition of John James Audubon's *Birds of America*, never the original plates or traced/recolored copies. Rotate unique species from the rolling last 24 hours, prioritize historically Rare species within that window, and use 20-minute rotation by default or 15 minutes configured. Caption text is deterministic and artwork remains separately cached/reviewed; do not generate art on every rotation.
 - Draw text, charts, QR codes, and layout **deterministically in Python**, not in an image model.
 - A species illustration is separate from the dashboard and keyed by **scientific name**.
@@ -94,8 +96,12 @@ Do not silently revert to threshold or shrink the bird by fitting the full blank
 
 ## Live preview workflow (owner authorization, November 9)
 
-The owner raised the existing shared Sunburst studio cap to **$5**, with **$0.25 per attempt**,
-one attempt per missing-species/model/prompt signature and no paid retries. For live previews,
+The owner raised the existing shared Sunburst studio cap to **$30** on November 9 for the
+initial engraving and E1004 color library, retaining **$0.25 per attempt**, the existing ledger,
+one attempt per missing-species/model/prompt signature and no automatic paid retries. Color
+candidates remain separate and unapproved until human review; prewarming cannot activate them.
+The 51 source register labels include Siren and Common True Katydid, which are excluded from
+bird-art generation, leaving 49 bird labels and 98 profile-specific variants. For live previews,
 always ensure missing engravings before rendering: use `sync --generate-missing-art` with the
 locally enabled Sunburst job, API-key file and **the existing shared budget ledger**. A plain
 sync that silently shows text-only content for a missing species does not fulfill this request.

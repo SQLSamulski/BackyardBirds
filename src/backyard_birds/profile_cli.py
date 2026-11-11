@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
+from backyard_birds.activity import activity_pages
 from backyard_birds.art_plate import PlateCatalog, art_prompt
 from backyard_birds.art_session import rotation_tick
 from backyard_birds.fixture import BackyardDay
@@ -16,6 +17,11 @@ from backyard_birds.typography import font
 
 
 def add_profile_commands(commands) -> None:
+    export = commands.add_parser("export-seeed", help="validate local BMP handoff; dry-run default")
+    export.add_argument("--input", type=Path, required=True)
+    export.add_argument("--profile", choices=("seeed_e1003", "seeed_e1004"), required=True)
+    export.add_argument("--output-dir", type=Path, required=True)
+    export.add_argument("--execute", action="store_true", help="write local handoff files only")
     prompt = commands.add_parser("plate-prompt",
                                  help="prepare an original portrait prompt; no API call")
     prompt.add_argument("scientific_name")
@@ -57,7 +63,12 @@ def run_profile_command(args) -> None:
 
     from backyard_birds.fixture import load_fixture
 
-    if args.command == "plate-prompt":
+    if args.command == "export-seeed":
+        from backyard_birds.seeed_export import export_seeed
+
+        print(json.dumps(export_seeed(args.input, args.profile, args.output_dir,
+                                     execute=args.execute), indent=2))
+    elif args.command == "plate-prompt":
         value = {"scientific_name": args.scientific_name, "profile": "seeed_e1004",
                  "generation_enabled": False, "prompt": art_prompt(args.scientific_name)}
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -91,7 +102,8 @@ def render_suite(day: BackyardDay, output: Path, catalog: Path, *, preview: bool
     if day.as_of is None:
         raise ValueError("Profile suite needs an explicit fixture as_of")
     output.mkdir(parents=True, exist_ok=True)
-    report = {"sample": day.sample_data, "as_of": day.as_of.isoformat(), "images": []}
+    report = {"sample": day.sample_data, "as_of": day.as_of.isoformat(), "images": [],
+              "additional_activity_images": [], "playlists": {}}
     contact = Image.new("RGB", (1200, 4*510), "#eeeeee")
     draw = ImageDraw.Draw(contact)
     index = 0
@@ -117,6 +129,20 @@ def render_suite(day: BackyardDay, output: Path, catalog: Path, *, preview: bool
                 report["images"].append({"file": path.name, "size": image.size, "mode": image.mode,
                                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
             index += 1
+        if profile.name != "seeed_e1004":
+            total_pages = len(activity_pages(day))
+            playlist = [f"{profile.name}-backyard.png", f"{profile.name}-activity.png"]
+            for number in range(2, total_pages+1):
+                path = output / f"{profile.name}-activity_{number}.png"
+                save_png(day, path, "activity", profile=profile.name, activity_page=number)
+                with Image.open(path) as image:
+                    report["additional_activity_images"].append({
+                        "file": path.name, "size": image.size, "mode": image.mode,
+                        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                        "profile": profile.name, "page": number, "pages": total_pages})
+                playlist.append(path.name)
+            playlist.append(f"{profile.name}-field_guide.png")
+            report["playlists"][profile.name] = playlist
     contact.crop((0, 0, 1200, ((index+1)//2)*510)).save(output / "contact-sheet.png")
     report["expected_layouts"] = 7
     report["complete"] = index == 7

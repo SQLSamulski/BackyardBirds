@@ -81,7 +81,7 @@ def draw_date_bands(draw: ImageDraw.ImageDraw, day: BackyardDay) -> None:
         start = stop
 
 
-def ranked_species(day: BackyardDay, limit: int = 6) -> tuple[ActivitySpecies, ...]:
+def ranked_species(day: BackyardDay, limit: int | None = 6) -> tuple[ActivitySpecies, ...]:
     """Rank supplied totals with a stable scientific-name tie break; no novelty rules."""
     ordered = sorted((r for r in day.activity_species if sum(r.hourly)),
                      key=lambda r: (-sum(r.hourly), r.bird.scientific_name))
@@ -96,7 +96,7 @@ def hour_labels(day: BackyardDay) -> tuple[str, ...]:
     return tuple("Earlier" if i == 0 else "Later" if i == 18 else "" for i in range(24))
 
 
-def clock_rows(day: BackyardDay) -> tuple[ActivitySpecies, ...]:
+def clock_rows(day: BackyardDay, limit: int | None = 6) -> tuple[ActivitySpecies, ...]:
     """Keep rolling-window totals, grouping actual detections by local clock hour.
 
     Live data supplies exact clock counts, independent of refresh minutes. Synthetic
@@ -104,16 +104,27 @@ def clock_rows(day: BackyardDay) -> tuple[ActivitySpecies, ...]:
     DST's repeated hour is combined, and its missing hour remains empty.
     """
     if day.clock_activity_species is not None:
-        return ranked_species(replace(day, activity_species=day.clock_activity_species))
+        return ranked_species(replace(day, activity_species=day.clock_activity_species), limit)
     zone = ZoneInfo(day.timezone)
     rows = []
-    for row in ranked_species(day):
+    for row in ranked_species(day, limit):
         counts = [0] * 24
         for i, count in enumerate(row.hourly):
             hour = day.bin_starts[i].astimezone(zone).hour if day.bin_starts else i
             counts[hour] += count
         rows.append(ActivitySpecies(row.bird, tuple(counts)))
     return tuple(rows)
+
+
+def activity_pages(day: BackyardDay) -> tuple[tuple[ActivitySpecies, ...], ...]:
+    """Every observed species once, six per page; empty data still has a first page."""
+    rows = clock_rows(day, limit=None)
+    return tuple(rows[start:start+6] for start in range(0, len(rows), 6)) or ((),)
+
+
+def activity_screens(day: BackyardDay) -> tuple[str, ...]:
+    return tuple("activity" if i == 0 else f"activity_{i+1}"
+                 for i in range(len(activity_pages(day))))
 
 
 def hour_number(hour: int) -> str:
@@ -134,7 +145,7 @@ def draw_hour_icon(draw: ImageDraw.ImageDraw, center: int, top: int, hour: int) 
 
 
 def draw_cell(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], count: int) -> None:
-    """Absolute event-count levels: blank, one dot, two dots, stripes, solid."""
+    """Absolute event-count levels: blank, one/two/three dots, solid."""
     x, y, right, bottom = box
     draw.rectangle(box, fill=1, outline=0)
     middle = (x + right) // 2
@@ -145,15 +156,19 @@ def draw_cell(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], count: 
         for cy in (y + 7, bottom - 7):
             draw.rectangle((middle - 1, cy - 1, middle + 1, cy + 1), fill=0)
     elif count == 3:
-        for stripe in range(x + 3, right - 1, 4):
-            draw.line((stripe, y + 3, stripe, bottom - 3), fill=0)
+        for cy in (y + 6, (y + bottom) // 2, bottom - 6):
+            draw.rectangle((middle - 1, cy - 1, middle + 1, cy + 1), fill=0)
     elif count >= 4:
         draw.rectangle((x + 2, y + 2, right - 2, bottom - 2), fill=0)
 
 
-def render_activity(day: BackyardDay) -> Image.Image:
+def render_activity(day: BackyardDay, page: int = 1) -> Image.Image:
     if day.activity_qr is None:
         raise ValueError("Activity needs qr_targets.activity; use sample_collection.json")
+    pages = activity_pages(day)
+    if not 1 <= page <= len(pages):
+        raise ValueError("Activity page is outside the current species list")
+    rows = pages[page-1]
     image = new_plate(day)
     draw = ImageDraw.Draw(image)
 
@@ -162,7 +177,8 @@ def render_activity(day: BackyardDay) -> Image.Image:
         text_box(draw, value, box, size, style)
 
     draw.rounded_rectangle((16, 114, 616, 478), radius=4, outline=0)
-    text("Bird Activity", (28, 123, 604, 161), 31, "serif")
+    text("Bird Activity" if page == 1 else "Bird Activity · continued",
+         (28, 123, 604, 161), 31, "serif")
     if day.bin_starts and day.as_of:
         zone = ZoneInfo(day.timezone)
         start, end = day.bin_starts[0].astimezone(zone), day.as_of.astimezone(zone)
@@ -181,7 +197,6 @@ def render_activity(day: BackyardDay) -> Image.Image:
         draw_hour_icon(draw, x + width // 2, 193, hour)
         left = x + (width - int(font(12).getlength(label))) // 2
         text(label, (left, 206, x + width, 222), 12)
-    rows = clock_rows(day)
     if not rows:
         message = (("No sound events in sample" if day.sample_data else "No sound events in 24h")
                    if not sum(day.hourly)
@@ -203,7 +218,10 @@ def render_activity(day: BackyardDay) -> Image.Image:
         text(label, (x + 18, 439, x + 52, 459), 14)
     text("Morning: midnight–6 AM", (426, 437, 604, 454), 12)
     text("Night: 8 PM–midnight", (426, 456, 604, 473), 12)
-    text(f"Showing {len(rows)} of {day.species} species", (28, 460, 408, 477), 12)
+    total = sum(len(part) for part in pages)
+    summary = (f"Page {page}/{len(pages)} · Species {(page-1)*6+1}–{(page-1)*6+len(rows)}"
+               f" of {total}" if len(pages) > 1 else f"Showing {len(rows)} of {total} species")
+    text(summary, (28, 460, 408, 477), 12)
 
     draw_recent_birds(image, recent_species(day.recent))
     draw_know_more(image, day.activity_qr, title="Go to Dashboard")

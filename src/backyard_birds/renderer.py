@@ -26,7 +26,9 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     artwork = (IllustrationCatalog(day.artwork_dir).resolve(
         day.featured.scientific_name, size=HERO_ART_SIZE,
         ink_style=day.artwork_ink_style) if day.artwork_dir else None)
-    if not artwork or artwork[1] != "Reviewed illustration":
+    selected = (IllustrationCatalog(day.artwork_dir).selected_sunburst(
+        day.featured.scientific_name) if day.artwork_dir else None)
+    if selected is None and (not artwork or artwork[1] != "Reviewed illustration"):
         artwork = bundled_illustration(day.featured.scientific_name,
                                        ink_style=day.artwork_ink_style) or artwork
     if artwork:
@@ -56,7 +58,7 @@ def render_backyard(day: BackyardDay) -> Image.Image:
 
 
 def save_png(day: BackyardDay, output: Path, screen: str = "backyard", *,
-             profile: str = "trmnl_og") -> None:
+             profile: str = "trmnl_og", activity_page: int = 1) -> None:
     """Render completely before touching the requested output file."""
     from backyard_birds.activity import render_activity
     from backyard_birds.field_guide import render_field_guide
@@ -67,8 +69,13 @@ def save_png(day: BackyardDay, output: Path, screen: str = "backyard", *,
                  "field_guide": render_field_guide}
     if profile not in PROFILES or screen not in PROFILES[profile].screens or screen == "art_plate":
         raise ValueError("Unsupported dashboard profile/screen combination")
-    image = (renderers[screen](day) if profile == "trmnl_og"
-             else render_native_dashboard(day, screen))
+    if screen != "activity" and activity_page != 1:
+        raise ValueError("Page selection is only supported for Activity")
+    if profile == "trmnl_og":
+        image = (render_activity(day, activity_page) if screen == "activity"
+                 else renderers[screen](day))
+    else:
+        image = render_native_dashboard(day, screen, activity_page=activity_page)
     validate_output(image, profile)
     output.parent.mkdir(parents=True, exist_ok=True)
     image.save(output, format="PNG", optimize=False)

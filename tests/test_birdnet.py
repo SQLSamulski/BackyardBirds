@@ -239,10 +239,10 @@ def test_render_failure_does_not_replace_any_plate(tmp_path, monkeypatch):
     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
     original = module.save_png
 
-    def fail(day, output, screen):
+    def fail(day, output, screen, **kwargs):
         if screen == "field_guide":
             raise ValueError("invalid artwork")
-        original(day, output, screen)
+        original(day, output, screen, **kwargs)
     monkeypatch.setattr(module, "save_png", fail)
     with pytest.raises(ValueError):
         render_snapshot(snapshot, tmp_path)

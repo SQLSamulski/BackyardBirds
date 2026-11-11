@@ -1,0 +1,86 @@
+{
+  "source_as_of": "2026-11-10T02:42:29+00:00",
+  "purpose": "Local format review only; E1004 explicit unapproved candidate; no hardware writes",
+  "bundles": [
+    {
+      "schema": 1,
+      "profile": "seeed_e1003",
+      "source_sha256": "c75bed7c147b107cd410bd15e28271dfd81f97f330f3b202834c4fb925748286",
+      "size": [
+        1872,
+        1404
+      ],
+      "orientation": "landscape",
+      "format": "4bpp BI_RGB indexed BMP",
+      "device_tested": false,
+      "delivery_ready": false,
+      "approval": "not assessed by export",
+      "state": "exported",
+      "bundle": "..\\..\\outputs\\m6b-handoff\\seeed_e1003-c75bed7c147b107cd410bd15e28271dfd81f97f330f3b202834c4fb925748286",
+      "files": {
+        "image.png": "c75bed7c147b107cd410bd15e28271dfd81f97f330f3b202834c4fb925748286",
+        "image.bmp": "d32f653a3c3e9d3c6abbcb46c7b095a28f0a2580f1ff41b762777af56c6233bf"
+      }
+    },
+    {
+      "schema": 1,
+      "profile": "seeed_e1003",
+      "source_sha256": "88fd08e355ee3ae43e1c5e6d0dde1237635e8fed5df42cca7fce413e73ac770e",
+      "size": [
+        1872,
+        1404
+      ],
+      "orientation": "landscape",
+      "format": "4bpp BI_RGB indexed BMP",
+      "device_tested": false,
+      "delivery_ready": false,
+      "approval": "not assessed by export",
+      "state": "exported",
+      "bundle": "..\\..\\outputs\\m6b-handoff\\seeed_e1003-88fd08e355ee3ae43e1c5e6d0dde1237635e8fed5df42cca7fce413e73ac770e",
+      "files": {
+        "image.png": "88fd08e355ee3ae43e1c5e6d0dde1237635e8fed5df42cca7fce413e73ac770e",
+        "image.bmp": "964fd4bed7072f328c53d8187fe614e79a668be12d8cb5e9656ff3e5b11bde2e"
+      }
+    },
+    {
+      "schema": 1,
+      "profile": "seeed_e1003",
+      "source_sha256": "99ba0344636dd2c8bed9089c71feb40752e1fbd71dcd149730f91c33ee6a0e4e",
+      "size": [
+        1872,
+        1404
+      ],
+      "orientation": "landscape",
+      "format": "4bpp BI_RGB indexed BMP",
+      "device_tested": false,
+      "delivery_ready": false,
+      "approval": "not assessed by export",
+      "state": "exported",
+      "bundle": "..\\..\\outputs\\m6b-handoff\\seeed_e1003-99ba0344636dd2c8bed9089c71feb40752e1fbd71dcd149730f91c33ee6a0e4e",
+      "files": {
+        "image.png": "99ba0344636dd2c8bed9089c71feb40752e1fbd71dcd149730f91c33ee6a0e4e",
+        "image.bmp": "93b07ac9b505d579f931c759c7b54377435a187a8c1670f95f83e448be2af830"
+      }
+    },
+    {
+      "schema": 1,
+      "profile": "seeed_e1004",
+      "source_sha256": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+      "size": [
+        1200,
+        1600
+      ],
+      "orientation": "portrait",
+      "format": "4bpp BI_RGB indexed BMP",
+      "device_tested": false,
+      "delivery_ready": false,
+      "approval": "not assessed by export",
+      "state": "exported",
+      "bundle": "..\\..\\outputs\\m6b-handoff\\seeed_e1004-4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+      "files": {
+        "image.png": "4ea5c680682e4f10a71a0c73f5d385fcb1bd6538814efc43f74852c95b378a20",
+        "image.bmp": "da7770279b6044bb2a0b91c5cdf9d0520e999e565c827fdfbb4b790c23cc8c06"
+      }
+    }
+  ]
+}
