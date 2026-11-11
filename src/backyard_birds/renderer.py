@@ -8,6 +8,7 @@ from backyard_birds.artwork import bundled_illustration
 from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, INK_STYLES, IllustrationCatalog
+from backyard_birds.rarity import species_rarity_label
 from backyard_birds.recent import earlier_species, last_heard_label, recent_species
 from backyard_birds.typography import text_box
 
@@ -44,12 +45,13 @@ def render_backyard(day: BackyardDay) -> Image.Image:
          (left, 124, 604, 151), 20, "serif")
     text(day.featured.common_name, (left, 157, 604, 221), 29 if artwork else 34, "serif")
     text(day.featured.scientific_name, (left, 226, 604, 261), 18, "italic")
+    text(species_rarity_label(day), (left, 264, 604, 295), 12)
     if day.recent:
-        text("Recorded" if first_observation else "Last heard", (left, 266, 604, 286), 14)
+        text("Recorded" if first_observation else "Last heard", (left, 299, 604, 319), 14)
         latest_run = recent_species(day.recent, limit=1)[0]
-        text(last_heard_label(latest_run), (left, 286, 604, 328), 12)
-    text("Field notes", (left, 329, 604, 356), 21, "serif")
-    text(day.fact, (left, 359, 604, 469), 16)
+        text(last_heard_label(latest_run), (left, 319, 604, 361), 12)
+    text("Field notes", (left, 365, 604, 392), 21, "serif")
+    text(day.fact, (left, 396, 604, 469), 16)
 
     draw_recent_birds(image, earlier_species(day),
                       empty="No earlier species heard" if day.recent else "No recent detections")

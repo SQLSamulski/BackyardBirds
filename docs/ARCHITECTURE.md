@@ -14,6 +14,13 @@ A maintainable read-only companion to BirdNET-Go that renders attractive, scient
 - **State:** local SQLite snapshots under `BACKYARD_BIRDS_DATA_DIR` (M3); asset persistence follows
   in the illustration milestone. Never opens BirdNET-Go's database.
 
+The owner-resumed **M6A.5 local path** uses `terminus-run`: read-only BirdNET polling,
+latest-event priority, dynamic continued Activity pages and Field Guide rotation. Two owned
+native-image slots and a manual playlist provide verified, reversible Terminus handoff without
+replacing BYOS or firmware. The first physical Backyard refresh passed; the foreground Windows
+trial still needs long-run hardware acceptance and M7 persistent Unraid packaging. See
+[Terminus integration](M6A5_TERMINUS.md).
+
 ## M3 implementation boundary
 
 `birdnet.py` handles the verified v20261031 HTTP contract and minimal normalized records;

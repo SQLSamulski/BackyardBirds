@@ -57,6 +57,11 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "history_continuous": selection["continuous"] if selection else None,
                   "rarity_assessed": day.rarity_assessed, "artwork": artwork_state,
                   "ink_style": ink_style,
+                  "latest_observation": ({"id": latest.id,
+                                           "timestamp": latest.timestamp.isoformat()}
+                                          if (latest := max(snapshot.detections,
+                                              key=lambda row: (row.timestamp, row.id),
+                                              default=None)) else None),
                   "playlist": list(screens),
                   "activity_pages": len(screens)-2,
                   "images": {screen: hashlib.sha256(

@@ -9,6 +9,7 @@ from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay, Bird
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.qr import make_qr
+from backyard_birds.rarity import rare_species
 from backyard_birds.recent import MAX_RECENT_SPECIES, observation_label
 from backyard_birds.typography import font, lines, text_box
 
@@ -95,7 +96,7 @@ def draw_header(image: Image.Image, day: BackyardDay) -> None:
     assessed = day.sample_data or day.rarity_assessed
     for x, count, labels in [(600, sum(day.hourly), ("24h", "sounds")),
                               (664, day.species, ("species", "24h")),
-                              (728, len(day.rare) if assessed else "—",
+                              (728, len(rare_species(day)) if assessed else "—",
                                ("rare", "24h") if assessed else ("rarity", "unknown"))]:
         centered(str(count), x, x + 56, 12, 62, 46, "bold")
         for i, label in enumerate(labels):

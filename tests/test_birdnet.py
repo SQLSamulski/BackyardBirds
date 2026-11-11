@@ -33,8 +33,10 @@ def api(rows=None, *, as_of=AS_OF, page_size=2, transform=None):
     requests = []
 
     def handler(request):
-        requests.append(request)
         assert request.method == "GET"
+        if request.url.path == "/api/v2/species":
+            return httpx.Response(404)  # Optional metadata absent on this synthetic source.
+        requests.append(request)
         if request.url.path == "/api/v2/health":
             payload = {"version": "20261031", "database_status": "connected", "timestamp": as_of}
         else:
@@ -325,7 +327,8 @@ def test_transient_retry_recovers_and_fresh_sync_saves_cache(tmp_path, monkeypat
     attempts = []
 
     def handler(request):
-        attempts.append(request)
+        if request.url.path != "/api/v2/species":
+            attempts.append(request)
         if len(attempts) == 1:
             return httpx.Response(503)
         return transport.handle_request(request)

@@ -46,7 +46,7 @@ continuation on OG and E1003 in `additional_activity_images`, with page/profile/
 
 No BYOS/TRMNL device, server or playlist is configured by this change. The active device-first
 commissioning plan is preserved; the owner's request resumes only this bounded renderer
-feature. The upcoming M6A.5 adapter must consume the current manifest's dynamic playlist,
+feature. The M6A.5 adapter now consumes the current manifest's dynamic playlist,
 rather than assume three fixed files. The legacy optional cloud `publish-og` command still
 supports its three explicitly configured base plugin instances; it does not automatically
 create plugins or publish continuation pages. Do not claim physical pagination until the

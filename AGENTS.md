@@ -2,11 +2,20 @@
 
 You are implementing a reliable, maintainable Python application that produces a personal scientific bird field guide for a family. **Read this file first**, then the linked project docs.
 
-## Active owner priority — November 9
+## Active owner priority — November 10
 
-Commission the assembled Seeed TRMNL 7.5-inch OG DIY Kit with an existing local BYOS server on Unraid first. Show a basic test image, then a clearly dated existing Backyard PNG. Defer custom BYOS implementation and further Bird app development until the owner resumes it. Follow M6A.1–M6A.5 in docs/ROADMAP.md; earlier cloud-first sequencing is superseded. This owner-requested milestone-only documentation merge does not require fresh renders or software test runs; preserve normal checks for subsequent software/visual changes.
+The assembled Seeed TRMNL 7.5-inch OG DIY Kit is working with Terminus on Unraid, and the
+owner has resumed M6A.5 app integration. Preserve that server and firmware. The owner confirmed
+the first live Backyard page on the physical screen; continue recording reliability evidence
+without treating that first frame as acceptance of every page or failure scenario. Follow
+M6A.1–M6A.5 in docs/ROADMAP.md; earlier cloud-first sequencing is superseded.
 
 ## Product invariants
+
+- Owner resumed M6A.5 on November 10: integrate the working OG through existing Terminus at
+  `http://192.168.1.249:2300`. Prioritize Latest Bird Heard on newer observations; in quiet
+  time rotate all Activity pages and Field Guide. Preserve the working server/firmware;
+  use app-owned reversible handoff and do not claim physical acceptance without evidence.
 
 - TRMNL OG target: **800 × 480**, black pixels on white, PNG mode `1` at final output; no text smaller than needed for practical viewing. Favor readable typography over crowded mocks. **This legacy output must remain backward-compatible and independently deployable without Seeed hardware.**
 - Owner-approved next milestone M5.5: **E1003 1872 × 1404, 16-level grayscale** implements high-resolution versions of the three OG dashboards. **E1004 1200 × 1600, six-color portrait** is a separate art-only natural-history plate with bird information at the bottom. Use full-resolution masters. M6A ships OG first; M6B adds optional adapters; M7 requires one local Docker admin UI with independently configurable dashboard/art modes. See `docs/MULTI_DISPLAY.md`.

@@ -1,14 +1,17 @@
 # Milestone roadmap
 
-## Active priority — get the OG DIY device running (owner update, November 9)
+## Active priority — integrate the working Terminus OG (owner update, November 10)
 
 The owner has assembled the **Seeed TRMNL 7.5-inch OG DIY Kit (800x480 monochrome)**
-and selected **local BYOS**. Pause new Bird app feature development while bringing this
-device online. Use an existing BYOS server for hardware commissioning; a custom server
-inside BackyardBirds is deferred until software development resumes. Cloud registration,
+and selected **local BYOS**. Initial hardware commissioning used an existing BYOS server;
+the owner has now resumed Bird app integration. A custom BYOS server remains deferred.
+Cloud registration,
 a paid BYOD license and Webhook Image configuration are not prerequisites for this path.
-The current firmware reaches the cloud's unregistered-MAC screen; its exact version is
-still to be recorded. Do not assume a firmware replacement is necessary.
+The owner now reports the OG working through Terminus at `http://192.168.1.249:2300` and has
+resumed M6A.5 integration. Record firmware/version/reliability evidence; do not replace the
+working server or firmware as a prerequisite. The foreground adapter is implemented for
+review; authenticated handoff and the first physical Backyard refresh passed. Full playlist
+and long-run hardware reliability remain open. See [M6A.5](M6A5_TERMINUS.md).
 
 | Order | Milestone | Acceptance gate |
 | --- | --- | --- |
@@ -16,7 +19,7 @@ still to be recorded. Do not assume a firmware replacement is necessary.
 | M6A.2 Connect this kit | Record firmware version and MAC locally; configure the kit's API server address through its Wi-Fi setup portal; register/provision it on our server. | Local server reports the device checking in; a basic test image displays after a wake cycle. No cloud license required. |
 | M6A.3 First bird screen | Manually load one existing, clearly dated Backyard PNG through the selected server's supported image workflow. No live integration or new art generation required. | Correct 800x480 orientation, readable text/artwork, phone QR works on LAN; repeat refresh succeeds. Record physical result. |
 | M6A.4 Hardware reliability | Test power cycle, server restart, unavailable server and recovery; then manually configure the three-screen playlist if supported. | Device recovers and rotates correctly; record refresh timing and retained-screen behavior rather than assuming them. |
-| Resume development: M6A.5 Bird app to BYOS | Implement the selected server's image handoff or a dedicated app adapter, based on the commissioned hardware. | Fresh BirdNET data reaches the device automatically; unchanged skips, source staleness and last-good recovery pass. |
+| Now: M6A.5 Bird app to Terminus | Poll fresh BirdNET data; prioritize Latest Bird Heard on a newer event, otherwise rotate every Activity page and Field Guide at a configurable interval using reversible verified handoff. | Authenticated installed API check, native pixel round-trip, observed device refresh, unchanged skips, source staleness, failure/last-good and restore pass. |
 | Later: M6B / M7 / M8 | Optional E1003/E1004 delivery, integrated Unraid admin/deployment, seasonal jobs and gift finish. | Preserve existing profile-specific gates below; none blocks this kit's first working screen. |
 
 Do not make building a custom BYOS implementation, the multi-device admin UI, MQTT integration,

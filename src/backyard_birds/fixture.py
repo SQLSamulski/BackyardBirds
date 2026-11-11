@@ -70,6 +70,7 @@ class BackyardDay:
     first_observation: bool = False
     historical_replay: bool = False
     art_observations: tuple[Detection, ...] = ()
+    species_rarity: str | None = None
 
 
 def valid_url(target: str) -> str:
