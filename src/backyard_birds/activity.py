@@ -7,10 +7,9 @@ from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw
 
 from backyard_birds.components import draw_know_more, draw_recent_birds, light_divider, new_plate
-from backyard_birds.field_guide import draw_star
 from backyard_birds.fixture import ActivitySpecies, BackyardDay
 from backyard_birds.presentation import clock_time, field_stamp
-from backyard_birds.rarity import rare_species
+from backyard_birds.rarity import marker_status
 from backyard_birds.recent import recent_species
 from backyard_birds.typography import font, text_box
 
@@ -206,14 +205,8 @@ def render_activity(day: BackyardDay, page: int = 1) -> Image.Image:
         text(message, (28, 256, 604, 302), 22, "serif")
     for row_index, row in enumerate(rows):
         y = 226 + row_index * 35
-        rare = row.bird.scientific_name in rare_species(day)
-        name = text_box(draw, row.bird.common_name,
-                        (28, y + 3, 166 if rare else 182, y + 34), 12)
-        if rare and name:
-            # Align with the letters' cap height rather than the line box/descenders.
-            bounds = font(12).getbbox("H", anchor="lt")
-            draw_star(draw, round(28 + font(12).getlength(name[-1]) + 9),
-                      y + 3 + round((bounds[1]+bounds[3]-1)/2) + (len(name)-1)*14)
+        text_box(draw, row.bird.common_name, (28, y + 3, 182, y + 34), 12,
+                 rarity=marker_status(day, row.bird.scientific_name))
         total = str(sum(row.hourly))
         total_left = max(189, round(204.5 - font(12).getlength(total) / 2))
         text(total, (total_left, y + 3, 221, y + 27), 12)

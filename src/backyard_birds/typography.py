@@ -4,6 +4,8 @@ from pathlib import Path
 
 from PIL import ImageDraw, ImageFont
 
+from backyard_birds.markers import draw_rarity_star
+
 FONTS = Path(__file__).with_name("fonts")
 
 
@@ -37,7 +39,7 @@ def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
 
 def text_box(
     draw: ImageDraw.ImageDraw, text: str, box: tuple[int, int, int, int],
-    size: int = 18, style: str = "sans", minimum: int = 14,
+    size: int = 18, style: str = "sans", minimum: int = 14, *, rarity: str | None = None,
 ) -> tuple[str, ...]:
     """Fit without spilling; ellipsize pathological content at the readable floor.
 
@@ -45,6 +47,8 @@ def text_box(
     Serif styles retain continuous size fitting and the supplied minimum.
     """
     x, y, right, bottom = box
+    if rarity:
+        right -= 18  # 12px star and a consistent 6px gap after the final line.
     sizes = ([16, 12] if size >= 16 else [12]) if style == "sans" else range(
         size, minimum - 1, -1)
     for px in sizes:
@@ -69,6 +73,15 @@ def text_box(
             while line and face.getlength(line + "…") > right - x:
                 line = line[:-1]
             wrapped[i] = line + "…"
+    if rarity and len(wrapped) == 1:
+        ink_bounds = face.getbbox(wrapped[0], anchor="lt")
+        y += max(0, 13-(ink_bounds[3]-ink_bounds[1]))
     for i, line in enumerate(wrapped):
         draw.text((x, y + i * step), line, font=face, fill=0, anchor="lt")
+    if rarity and wrapped:
+        last_y = y + (len(wrapped)-1)*step
+        bounds = draw.textbbox((x, last_y), wrapped[-1], font=face, anchor="lt")
+        ink = face.getmask(wrapped[-1]).getbbox()
+        draw_rarity_star(draw, bounds[0]+ink[2]+6, bounds[3]-1,
+                         filled=rarity == "very_rare")
     return tuple(wrapped)

@@ -1,11 +1,14 @@
 # Location-based notable species
 
 Owner update, November 10: dashboard stars use BirdNET-Go's current local-date,
-location-based species rating. Uncommon, Rare and Very rare get one star; Common and
-Very common do not. The star indicates membership, not a rank. Backyard's featured bird
-and Recently heard show the actual non-common category as text as well.
+location-based species rating. Rare gets an outlined star; Very rare gets a filled star.
+Uncommon, Common and Very common get no marker and do not contribute to the header.
+Backyard's featured bird retains its descriptive BirdNET rating; Recently heard shows
+Rare or Very rare with flagged observations. Each marker follows the name's last line
+with a fixed gap (6 pixels OG, 12 pixels E1003), and its bottommost ink aligns with the
+bottommost text ink. Space is reserved before wrapping, so stars cannot overlap names.
 
-The shared Notable / 24h header counts distinct starred species observed in the rolling
+The shared Rare / 24h header counts distinct starred species observed in the rolling
 24-hour snapshot, not events. Activity continuations and recent lists use the same set;
 Field Guide can also mark historically registered species using today's local rating.
 Historical recorded-day frequency is retained for selection/portrait behavior, but never

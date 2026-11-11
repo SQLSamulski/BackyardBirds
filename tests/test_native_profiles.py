@@ -47,9 +47,9 @@ def test_legacy_default_pixels_unchanged(day, tmp_path, screen, renderer):
 
 # Updated for the location-based Notable header, using the synthetic portrait fixture.
 @pytest.mark.parametrize("screen,expected", (
-    ("backyard", "6e9393c2b5ef4c1b99ee3be1f7e3a85528efbd02aa6c254b91f6d85883c04d5a"),
-    ("activity", "533ab3d26a04cb594d03dcb7eb29196c2a99e972c3d2c2e6eb4dbcb9dff6cc4a"),
-    ("field_guide", "2e53b1d3a04a646e40489eeaa533bc82d44e947bdc0b01d6ba095692aaeb2d39"),
+    ("backyard", "8f864f069ad8f69b44b70b13cdafcd9efb6412781966cba52c5c6b9204e8d68d"),
+    ("activity", "e4a605d2feebe8762f4d1ed0938b7c0339396afe2562a427f29163a4b2e239f8"),
+    ("field_guide", "d1ab901de4c398098bc4519bd8089665c5a1d6031e750bbc974e7993277e484b"),
 ))
 def test_og_pixel_goldens_match_approved_renderer(tmp_path, screen, expected):
     day = load_fixture(Path("fixtures/sample_portrait_day.json"))

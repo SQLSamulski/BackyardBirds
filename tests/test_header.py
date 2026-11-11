@@ -52,7 +52,7 @@ def test_header_content_fits_and_keeps_observation_semantics(monkeypatch, case):
     assert stamp in labels  # UTC next day; station still Sunday evening.
     assert labels[stamp][2] <= 378  # Date stays with update, away from statistics.
     assert str(sum(day.hourly)) in labels
-    assert "notable" in labels and labels["24h"][0] >= 728
+    assert "rare" in labels and labels["24h"][0] >= 728
     # Shared header cannot paint over any screen's content, which starts at y=114.
     assert image.convert("L").crop((0, 107, 800, 480)).getextrema() == (255, 255)
 

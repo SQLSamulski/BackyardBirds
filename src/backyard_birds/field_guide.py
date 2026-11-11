@@ -6,8 +6,8 @@ from backyard_birds.accounts import STUDY_NOTES
 from backyard_birds.components import draw_know_more, light_divider, new_plate
 from backyard_birds.fixture import BackyardDay, CatalogEntry
 from backyard_birds.presentation import field_date
-from backyard_birds.rarity import notable_species
-from backyard_birds.typography import font, text_box
+from backyard_birds.rarity import marker_status, notable_species
+from backyard_birds.typography import text_box
 
 
 def featured_entry(day: BackyardDay) -> CatalogEntry | None:
@@ -60,23 +60,19 @@ def render_field_guide(day: BackyardDay) -> Image.Image:
     text("Last heard", (512, 194, 604, 215), 14)
     draw.line((28, 217, 604, 217), fill=0)
     entries = register_entries(day)
-    uncommon = uncommon_species(day)
     if not entries:
         text("No species records available yet", (28, 256, 604, 302), 24, "serif")
     for i, entry in enumerate(entries):
         y = 220 + i * 43
-        if entry.bird.scientific_name in uncommon:
-            draw_star(draw, 35, y + 9)
-        text(entry.bird.common_name, (46, y, 386, y + 23), 20, "serif")
+        text_box(draw, entry.bird.common_name, (46, y, 386, y + 23), 20, "serif",
+                 rarity=marker_status(day, entry.bird.scientific_name))
         text(entry.bird.scientific_name, (46, y + 21, 386, y + 39), 14, "italic")
         text(field_date(entry.recorded_since), (398, y + 4, 500, y + 25), 14)
         text(field_date(entry.last_recorded), (512, y + 4, 604, y + 25), 14)
     draw.line((28, 432, 604, 432), fill=0)
     text("First recorded: earliest available record, not first visit.", (28, 437, 604, 455), 14)
-    text("All species included; rarity is assessed separately.", (28, 456, 604, 474), 14)
-    legend_bounds = font(12).getbbox("Notable", anchor="lt")
-    draw_star(draw, 458, round(456 + (legend_bounds[1] + legend_bounds[3] - 1) / 2))
-    text("Notable", (472, 456, 604, 474), 12)
+    text_box(draw, "Rare", (28, 456, 120, 474), 12, rarity="rare")
+    text_box(draw, "Very rare", (144, 456, 280, 474), 12, rarity="very_rare")
 
     entry = featured_entry(day)
     draw.rounded_rectangle((632, 114, 784, 478), radius=4, outline=0)

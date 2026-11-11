@@ -2,7 +2,12 @@
 
 from backyard_birds.fixture import BackyardDay
 
-NOTABLE = frozenset({"uncommon", "rare", "very_rare"})
+NOTABLE = frozenset({"rare", "very_rare"})
+
+
+def marker_status(day: BackyardDay, scientific_name: str) -> str | None:
+    status = day.species_ratings.get(scientific_name) if not day.stale else None
+    return status if status in NOTABLE else None
 
 
 def rating_label(day: BackyardDay, scientific_name: str) -> str | None:

@@ -25,7 +25,7 @@ def test_location_rating_survives_cache_without_changing_backyard_count(tmp_path
     assert cache.load(client.source) == snapshot
     day = to_day(cache.load(client.source))
     assert day.species_rarity == status
-    assert bool(rare_species(day)) == (status in {"uncommon", "rare", "very_rare"})
+    assert bool(rare_species(day)) == (status in {"rare", "very_rare"})
     assert species_rarity_label(day).endswith(status.replace("_", " ").capitalize())
     assert species_rarity_label(replace(day, stale=True)) == "BirdNET rarity: unavailable"
 
@@ -79,7 +79,7 @@ def test_notable_partial_coverage_is_never_a_complete_zero_or_yard_fallback():
     assert notable_count(replace(day, species_ratings={name: "rare"})) == "1+"
     ratings = {row.bird.scientific_name: "common" for row in day.clock_activity_species}
     assert notable_count(replace(day, species_ratings=ratings)) == "0"
-    ratings[name] = "uncommon"
+    ratings[name] = "rare"
     assert notable_count(replace(day, species_ratings=ratings)) == "1"
     assert notable_count(replace(day, species_ratings=ratings, stale=True)) == "—"
 

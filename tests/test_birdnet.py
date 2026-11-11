@@ -294,7 +294,7 @@ def test_live_labels_do_not_claim_history_or_rare_species(monkeypatch):
     for render in (activity.render_activity, guide.render_field_guide, renderer.render_backyard):
         render(day)
     assert any(label.startswith("Last available") for label in labels)
-    assert any("Past 24 hours" in label for label in labels) and "notable" in labels
+    assert any("Past 24 hours" in label for label in labels) and "rare" in labels
     assert not any("SAMPLE" in label or "sample" in label or "history" in label
                    or label.startswith("Since ") for label in labels)
 
