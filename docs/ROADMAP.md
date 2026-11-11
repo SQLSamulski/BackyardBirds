@@ -37,11 +37,7 @@ the earlier cloud-first M6A setup and the previous request to prioritize M6B sof
 | M4 Selection engine | Recent/rare/first-ever, confidence thresholds, daylight saving handling | Edge-case tests for false discoveries and stale data |
 | M5 Illustration studio | BirdNET-Go reference images → opt-in OpenRouter line art; licensing, manual review, catalog; larger latest-bird Backyard portrait | One owner-approved Northern Flicker illustration, fallback and latest-event identity |
 | M5.5 Dashboard profiles + portrait bird art | Preserve default OG 800x480 1-bit dashboard; add E1003 1872x1404 16-gray versions of the same three dashboard screens; E1004 becomes a separate 1200x1600 portrait, six-color natural-history art plate with bottom bird information | Three dashboard layouts on OG and E1003, plus the E1004 art plate; native format/palette, dashboard QR, scientific review, rare-priority rolling-24h unique-species queue and simulated 15/20-minute rotation; no device required |
-<<<<<<< HEAD
-| M6A TRMNL OG + learn/listen QR (Christmas minimum) | Verify OG publishing, private-plugin/playlist behavior and refresh; Backyard Learn & Listen QR opens the latest displayed detection, other QR targets stay contextual | Working OG hardware, species/audio correct, phone QR opens, last-good fallback; independent of Seeed availability |
-=======
 | M6A OG DIY device-first BYOS | Commission local server, pair assembled kit, show static Backyard image and verify hardware before resuming automatic Bird app delivery | M6A.1–M6A.5 above; readable screen, working LAN QR, refresh and recovery |
->>>>>>> origin/main
 | M6B Seeed transport adapters (optional hardware) | E1003 high-resolution dashboard delivery and E1004 portrait art delivery; verify orientation, six-color fidelity, independent refresh and failure isolation | On-device dashboard QR/readability and art/caption accuracy; E1004 15/20-minute rotation and busy-refresh checks; missing Seeed hardware does not delay OG |
 | M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health; separate dashboard playlists and rare-priority portrait art rotation | Configure one, two or all three displays, including E1004 rolling-24h species queue and 15/20-minute cadence; fault-isolated publish/last-good/backup and reboot/security/rollback tests |
 | M8 Christmas finish | Print/mount enclosure or fridge bracket only for devices available; power, kitchen and office readability | Stable, delightful family-ready gift even when only the spare OG is available |
@@ -110,18 +106,10 @@ Verify phone playback/scanning alongside TRMNL physical checks, then verify othe
 
 ### Current action
 
-<<<<<<< HEAD
-Continue M6A on the consolidated baseline: dry-run-first Webhook Image publishing, last-good
-failure behavior and learn/listen QR. The owner is assembling a separate OG; do not change the
-existing paired device. Hardware/playlist/phone gates remain open. See [M6A setup and checks](M6A_DELIVERY.md).
-Separately review the first E1004 color master before M6B art activation; its unapproved state
-does not block OG work. Do not promote that candidate automatically. The original M1 assignment remains in
-=======
 The earlier action below is superseded by the device-first M6A.1–M6A.5 sequence above. E1004 art approval does not block commissioning this OG DIY kit.
 
 ### Earlier software review gate
 
 Review the M5.5 native previews and separately approve the first E1004 portrait-art master before hardware delivery. Keep the spare OG functional without Seeed hardware. Do not
 promote an unapproved candidate or start M6 delivery. The original M1 assignment remains in
->>>>>>> origin/main
 [CODEX_FIRST_TASK.md](CODEX_FIRST_TASK.md) as historical setup guidance.
