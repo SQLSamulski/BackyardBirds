@@ -8,7 +8,7 @@ from backyard_birds.artwork import bundled_illustration
 from backyard_birds.components import draw_know_more, draw_recent_birds, new_plate
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.illustrations import HERO_ART_SIZE, INK_STYLES, IllustrationCatalog
-from backyard_birds.rarity import species_rarity_label
+from backyard_birds.rarity import marker_status, species_rarity_label
 from backyard_birds.recent import earlier_species, last_heard_label, recent_species
 from backyard_birds.typography import text_box
 
@@ -43,7 +43,9 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     first_observation = day.first_observation and not day.stale
     text("First Observation" if first_observation else "Latest bird heard",
          (left, 124, 604, 151), 20, "serif")
-    text(day.featured.common_name, (left, 157, 604, 221), 29 if artwork else 34, "serif")
+    text_box(draw, day.featured.common_name, (left, 157, 604, 221),
+             29 if artwork else 34, "serif",
+             rarity=marker_status(day, day.featured.scientific_name))
     text(day.featured.scientific_name, (left, 226, 604, 261), 18, "italic")
     text(species_rarity_label(day), (left, 264, 604, 295), 12)
     if day.recent:
@@ -53,7 +55,7 @@ def render_backyard(day: BackyardDay) -> Image.Image:
     text("Field notes", (left, 365, 604, 392), 21, "serif")
     text(day.fact, (left, 396, 604, 469), 16)
 
-    draw_recent_birds(image, earlier_species(day),
+    draw_recent_birds(image, earlier_species(day), day=day,
                       empty="No earlier species heard" if day.recent else "No recent detections")
     draw_know_more(image, day.qr_target, title="Learn & Listen")
     return image

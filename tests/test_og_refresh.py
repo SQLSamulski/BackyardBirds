@@ -44,7 +44,7 @@ def test_new_event_then_all_idle_activity_pages_and_field_guide(tmp_path):
     state = plan["next_state"]
     assert refresh_plan(status, state, NOW+timedelta(minutes=2))["screen"] is None
     for index, screen in enumerate(("activity", "activity_2", "activity_3", "field_guide",
-                                     "activity"), 1):
+                                     "backyard", "activity"), 1):
         plan = refresh_plan(status, state, NOW+timedelta(seconds=360*index))
         assert plan["screen"] == screen
         state = plan["next_state"]
@@ -60,11 +60,24 @@ def test_repeat_clip_updates_priority_but_cooldown_does_not_consume_event(tmp_pa
     assert updated["screen"] == "backyard" and updated["next_state"]["observed"]["id"] == 8
 
 
+@pytest.mark.parametrize("current", ["backyard", "activity", "activity_2", "field_guide"])
+def test_new_observation_interrupts_every_view_and_resumes_after_backyard(tmp_path, current):
+    status = manifest(tmp_path, pages=2)
+    state = refresh_plan(status, {}, NOW)["next_state"]
+    state.update(screen=current, idle_cursor=current)
+    status["latest_observation"] = {"id": 8, "timestamp": (NOW+timedelta(seconds=1)).isoformat()}
+    switched = refresh_plan(status, state, NOW+timedelta(seconds=60))
+    assert switched["screen"] == "backyard"
+    assert switched["reason"] == "new_observation"
+    resumed = refresh_plan(status, switched["next_state"], NOW+timedelta(seconds=420))
+    assert resumed["screen"] == "activity"
+
+
 def test_rewound_event_never_reannounced_and_removed_page_is_not_selected(tmp_path):
     status = manifest(tmp_path, pages=1)
     state = refresh_plan(status, {}, NOW)["next_state"] | {"idle_cursor": "activity_3"}
     status["latest_observation"] = {"id": 1, "timestamp": (NOW-timedelta(hours=2)).isoformat()}
-    assert refresh_plan(status, state, NOW+timedelta(hours=1))["screen"] == "activity"
+    assert refresh_plan(status, state, NOW+timedelta(hours=1))["screen"] == "backyard"
 
 
 def test_dst_fold_compares_instants_not_wall_clock(tmp_path):
@@ -79,7 +92,7 @@ def test_dst_fold_compares_instants_not_wall_clock(tmp_path):
 def test_empty_source_and_slow_device_have_explicit_policy(tmp_path):
     status = manifest(tmp_path, latest=False)
     plan = refresh_plan(status, {}, NOW, device_refresh_seconds=900)
-    assert plan["screen"] == "activity"
+    assert plan["screen"] == "backyard"
     assert plan["effective_rotation_seconds"] == 960
     assert refresh_plan(status, plan["next_state"], NOW+timedelta(minutes=5))["screen"] is None
 

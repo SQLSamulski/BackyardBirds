@@ -54,6 +54,6 @@ class SnapshotCache:
                         version=metadata["version"], detections=parsed,
                         species_rarity={name: status for name, status in
                             metadata.get("species_rarity", {}).items()
-                            if name in {r.scientific_name for r in parsed}
+                            if isinstance(name, str) and 0 < len(name) <= 200
                             and status in {"very_common", "common", "uncommon", "rare",
                                            "very_rare"}})

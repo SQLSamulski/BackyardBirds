@@ -42,7 +42,7 @@ def test_field_guide_is_a_register_not_a_second_backyard_portrait(monkeypatch):
     render_field_guide(day)
     assert "First recorded" in labels and "Last heard" in labels
     assert "Species study" in labels
-    assert "All species included; rarity is assessed separately." in labels
+    assert "Rare" in labels and "Very rare" in labels
     assert "First recorded: earliest available record, not first visit." in labels
     assert not any("Retained" in label or "cached" in label or "sound events" in label
                    or "Illustration pending" in label for label in labels)

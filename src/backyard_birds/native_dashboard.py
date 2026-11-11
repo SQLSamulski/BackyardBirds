@@ -8,20 +8,25 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from backyard_birds.activity import activity_pages, date_band_labels, observation_counts
 from backyard_birds.artwork import HOUSE_ILLUSTRATION
 from backyard_birds.botanicals import draw_botanical
-from backyard_birds.field_guide import featured_entry, register_entries, uncommon_species
+from backyard_birds.field_guide import featured_entry, register_entries
 from backyard_birds.fixture import BackyardDay
 from backyard_birds.native_art import dashboard_master, fit_master
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.profiles import grayscale
 from backyard_birds.qr import make_qr
-from backyard_birds.rarity import rare_species, species_rarity_label
+from backyard_birds.rarity import (
+    marker_status,
+    notable_count,
+    rating_label,
+    species_rarity_label,
+)
 from backyard_birds.recent import (
     earlier_species,
     last_heard_label,
     observation_label,
     recent_species,
 )
-from backyard_birds.typography import FONTS, lines
+from backyard_birds.typography import FONTS, lines, rarity_text
 
 
 class NativePage:
@@ -30,12 +35,14 @@ class NativePage:
         self.draw = ImageDraw.Draw(self.image)
 
     def text(self, value: str, box: tuple[int, int, int, int], size: int = 36,
-             style: str = "sans", minimum: int = 26, *, center: bool = False) -> tuple[str, ...]:
+             style: str = "sans", minimum: int = 26, *, center: bool = False,
+             rarity: str | None = None) -> tuple[str, ...]:
         files = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
                  "bold": "CrimsonText-Bold.ttf", "italic": "CrimsonText-Italic.ttf"}
         x, y, right, bottom = box
+        value = rarity_text(value, rarity)
         for px in range(size, minimum - 1, -1):
-            face = ImageFont.truetype(str(FONTS / files[style]), px,
+            face = ImageFont.truetype(str(FONTS / ("Backyard" + files[style])), px,
                                       layout_engine=ImageFont.Layout.BASIC)
             wrapped = lines(value, face, right - x)
             step = px + 8
@@ -105,11 +112,9 @@ def header(page: NativePage, day: BackyardDay) -> None:
         page.image.paste(house, (952, 20))
     except OSError:
         pass
-    assessed = day.sample_data or day.rarity_assessed
     for i, (value, label) in enumerate(((sum(day.hourly), "sounds / 24h"),
                                        (day.species, "species / 24h"),
-                                       (len(rare_species(day)) if assessed else "—",
-                                        "rare / 24h" if assessed else "rarity unknown"))):
+                                       (notable_count(day), "rare / 24h"))):
         left = 1450 + i*126
         if i:
             page.rule((left-12, 32, left-12, 230))
@@ -123,13 +128,17 @@ def recent_panel(page: NativePage, day: BackyardDay, backyard: bool) -> None:
     page.text("Recently heard", (1480, 316, 1804, 378), 46, "serif")
     birds = earlier_species(day) if backyard else recent_species(day.recent)
     y = 402
-    name_font = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 30,
+    name_font = ImageFont.truetype(str(FONTS / "BackyardLiberationSans-Regular.ttf"), 30,
                                    layout_engine=ImageFont.Layout.BASIC)
     time_font = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 26,
                                    layout_engine=ImageFont.Layout.BASIC)
     for index, bird in enumerate(birds[:5]):
-        name_height = min(2, max(1, len(lines(bird.common_name, name_font, 324))))*38
+        name = rarity_text(bird.common_name, marker_status(day, bird.scientific_name))
+        name_height = min(2, max(1, len(lines(name, name_font, 324))))*38
         label = observation_label(bird)
+        category = rating_label(day, bird.scientific_name)
+        if category:
+            label = f"{category} · {label}"
         time_height = min(2, max(1, len(lines(label, time_font, 324))))*34
         time_y = y+name_height
         bottom = time_y+time_height
@@ -137,7 +146,8 @@ def recent_panel(page: NativePage, day: BackyardDay, backyard: bool) -> None:
             break
         if index:
             page.rule((1480, y-12, 1804, y-12))
-        page.text(bird.common_name, (1480, y, 1804, time_y), 30)
+        page.text(bird.common_name, (1480, y, 1804, time_y), 30,
+                  rarity=marker_status(day, bird.scientific_name))
         page.text(label, (1480, time_y, 1804, bottom), 26)
         y = bottom+24
     if not birds:
@@ -162,7 +172,8 @@ def backyard(page: NativePage, day: BackyardDay) -> None:
                else "Latest bird heard")
     page.text(heading,
               (left, 328, 1380, 398), 46, "serif")
-    page.text(day.featured.common_name, (left, 430, 1380, 630), 74, "serif", 40)
+    page.text(day.featured.common_name, (left, 430, 1380, 630), 74, "serif", 40,
+              rarity=marker_status(day, day.featured.scientific_name))
     page.text(day.featured.scientific_name, (left, 658, 1380, 774), 42, "italic", 28)
     page.text(species_rarity_label(day), (left, 774, 1380, 832), 28)
     page.text("Recorded" if day.first_observation and not day.stale else "Last heard",
@@ -211,8 +222,6 @@ def activity(page: NativePage, day: BackyardDay, number: int = 1) -> None:
         page.text(label, (x+width//2-10 if width < 40 else x, 590, x+width, 630),
                   28, minimum=20)
     page.text("Species", (80, 574, 440, 620), 28)
-    page.star(218, 592, radius=10)
-    page.text("Rare", (242, 574, 440, 620), 28)
     page.text("Sum", (464, 574, 550, 620), 28, center=True)
     page.rule((456, 510, 456, 1190))
     page.rule((558, 510, 558, 1190))
@@ -221,9 +230,8 @@ def activity(page: NativePage, day: BackyardDay, number: int = 1) -> None:
                   else "Per-species activity not supplied", (80, 680, 1380, 780), 42, "serif")
     for i, row in enumerate(rows):
         y = 650+i*86
-        if row.bird.scientific_name in rare_species(day):
-            page.star(90, y+25, radius=10)
-        page.text(row.bird.common_name, (112, y+8, 440, y+76), 28)
+        page.text(row.bird.common_name, (80, y+8, 440, y+82), 28, minimum=28,
+                  rarity=marker_status(day, row.bird.scientific_name))
         page.text(str(sum(row.hourly)), (464, y+8, 550, y+64), 28, center=True)
         for (x, width, _), count in zip(columns, observation_counts(row), strict=True):
             shade = (255, 204, 136, 68, 0)[min(count, 4)]
@@ -259,20 +267,18 @@ def field_guide(page: NativePage, day: BackyardDay) -> None:
     page.text("First recorded", (920, 542, 1140, 600), 30)
     page.text("Last heard", (1170, 542, 1380, 600), 30)
     page.rule((80, 608, 1380, 608))
-    rare = uncommon_species(day)
     entries = register_entries(day)
     if not entries:
         page.text("No species records available yet", (92, 680, 1380, 780), 42, "serif")
     for i, entry in enumerate(entries):
         y = 644+i*120
-        if entry.bird.scientific_name in rare:
-            page.star(100, y+22)
-        page.text(entry.bird.common_name, (126, y, 884, y+60), 48, "serif")
+        page.text(entry.bird.common_name, (126, y, 884, y+60), 48, "serif",
+                  rarity=marker_status(day, entry.bird.scientific_name))
         page.text(entry.bird.scientific_name, (118, y+64, 884, y+108), 32, "italic")
         page.text(field_date(entry.recorded_since), (920, y+16, 1140, y+70), 30)
         page.text(field_date(entry.last_recorded), (1170, y+16, 1380, y+70), 30)
-    page.star(94, 1305)
-    page.text("Rare in our backyard history", (122, 1290, 900, 1340), 30)
+    page.text("Rare", (92, 1290, 300, 1340), 30, rarity="rare")
+    page.text("Very rare", (372, 1290, 750, 1340), 30, rarity="very_rare")
     page.frame((1456, 290, 1828, 1360))
     page.text("Species study", (1480, 324, 1804, 390), 46, "serif")
     entry = featured_entry(day)

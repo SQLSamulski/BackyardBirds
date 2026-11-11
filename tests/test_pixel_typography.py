@@ -11,7 +11,7 @@ from backyard_birds.typography import font, text_box
 def test_sans_uses_only_native_strikes(requested, native):
     face = font(requested)
     assert face.size == native
-    assert face.getname()[0] == f"TRMNL{native}"
+    assert face.getname()[0] == f"Backyard TRMNL{native}-Regular"
     assert font(requested, "serif").size == requested
 
 

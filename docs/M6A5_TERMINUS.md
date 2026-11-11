@@ -11,8 +11,11 @@ It is not a replacement BYOS server, cloud integration, MQTT consumer or admin i
 - A newer latest event prioritizes **Latest Bird Heard**. A repeated clip of the same species
   updates the span/count and restarts the hold. Bursts coalesce to the latest event seen at
   polling time; not every intermediate bird is promised a physical refresh.
-- Quiet time rotates **Activity, every Activity continuation, Field Guide**, then repeats.
+- Quiet time rotates **Backyard, Activity, every Activity continuation, Field Guide**, then repeats.
   Use only the current manifest's dynamic playlist, never old files found by globbing.
+- New observations interrupt any view at the next collector poll/allowed handoff. After
+  the Backyard hold, resume with Activity. The app cannot remotely wake a sleeping kit;
+  physical display follows its next firmware poll. Do not describe this as instant push.
 - Requested hold and idle rotation each default to **five minutes**. Effective intervals
   cover at least the device's reported refresh interval plus one poll. This provides a wake
   opportunity, not a physical display acknowledgement. A continuous stream can hold Backyard.

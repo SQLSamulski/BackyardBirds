@@ -34,11 +34,11 @@ def test_species_study_has_one_full_height_frame_and_spaced_register(monkeypatch
     original = guide.text_box
     ink = {}
 
-    def capture(draw, value, box, size=18, style="sans"):
+    def capture(draw, value, box, size=18, style="sans", **kwargs):
         mask = Image.new("L", (800, 480), 255)
-        original(ImageDraw.Draw(mask), value, box, size, style)
+        original(ImageDraw.Draw(mask), value, box, size, style, **kwargs)
         ink[value] = mask.point(lambda p: 255 - p).getbbox()
-        return original(draw, value, box, size, style)
+        return original(draw, value, box, size, style, **kwargs)
 
     monkeypatch.setattr(guide, "text_box", capture)
     day = load_fixture(Path(__file__).parents[1] / "fixtures/sample_collection.json")

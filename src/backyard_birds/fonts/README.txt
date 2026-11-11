@@ -17,3 +17,9 @@ Copyright © 2026 Heavyweight Digital Type Foundry s.r.o.
 Unmodified original fonts, downloaded 2026-11-08.
 License: OFL-TRMNL.txt (SIL Open Font License 1.1)
 Rendered only at their native 12px and 16px sizes; no font downloads on refresh.
+
+Backyard-prefixed fonts are local OFL derivatives with added U+2606/U+2605
+star glyphs, cap-height and baseline matched to each original. All existing
+glyphs and advances are preserved. Family names are renamed Backyard.
+Rebuild with tools/build_rarity_fonts.py (fonttools required only at build time).
+Original licenses above apply to each derivative.

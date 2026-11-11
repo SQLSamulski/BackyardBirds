@@ -1,5 +1,6 @@
 """Bundled licensed fonts and bounded text for the native pixel grid."""
 
+import re
 from pathlib import Path
 
 from PIL import ImageDraw, ImageFont
@@ -16,14 +17,16 @@ def font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont:
             "italic": "CrimsonText-Italic.ttf"}[style]
     # Pillow's default depends on optional Raqm availability. Keep this English
     # field guide on the same layout engine as the approved Windows M1 preview.
-    return ImageFont.truetype(str(FONTS / name), size, layout_engine=ImageFont.Layout.BASIC)
+    return ImageFont.truetype(str(FONTS / ("Backyard" + name)), size,
+                              layout_engine=ImageFont.Layout.BASIC)
 
 
 def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
     """Wrap only at whitespace; keep hyphenated names and individual words intact."""
     result: list[str] = []
     line = ""
-    for word in text.split():
+    for word in re.findall(r"\S+(?:\u00a0\S+)*", text):
+        word = word.replace("\u00a0", " ")
         if line and face.getlength(f"{line} {word}") <= width:
             line += " " + word
             continue
@@ -37,7 +40,7 @@ def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
 
 def text_box(
     draw: ImageDraw.ImageDraw, text: str, box: tuple[int, int, int, int],
-    size: int = 18, style: str = "sans", minimum: int = 14,
+    size: int = 18, style: str = "sans", minimum: int = 14, *, rarity: str | None = None,
 ) -> tuple[str, ...]:
     """Fit without spilling; ellipsize pathological content at the readable floor.
 
@@ -45,6 +48,7 @@ def text_box(
     Serif styles retain continuous size fitting and the supplied minimum.
     """
     x, y, right, bottom = box
+    text = rarity_text(text, rarity)
     sizes = ([16, 12] if size >= 16 else [12]) if style == "sans" else range(
         size, minimum - 1, -1)
     for px in sizes:
@@ -72,3 +76,8 @@ def text_box(
     for i, line in enumerate(wrapped):
         draw.text((x, y + i * step), line, font=face, fill=0, anchor="lt")
     return tuple(wrapped)
+
+
+def rarity_text(text: str, rarity: str | None) -> str:
+    """Attach a glyph with a nonbreaking ordinary text space."""
+    return text + ({"rare": "\u00a0☆", "very_rare": "\u00a0★"}.get(rarity, ""))

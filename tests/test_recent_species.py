@@ -72,8 +72,8 @@ def test_three_compact_recent_groups_match_the_main_heading(monkeypatch):
     calls = {}
     original = components.text_box
 
-    def capture(draw, value, box, size=18, style="sans"):
-        result = original(draw, value, box, size, style)
+    def capture(draw, value, box, size=18, style="sans", **kwargs):
+        result = original(draw, value, box, size, style, **kwargs)
         assert " ".join(result) == value
         calls[value] = (box, size, result)
         return result
@@ -119,9 +119,9 @@ def test_smaller_sidebar_fits_five_complete_groups_and_stops_before_qr(monkeypat
     calls = {}
     original = components.text_box
 
-    def capture(draw, value, box, size=18, style="sans"):
+    def capture(draw, value, box, size=18, style="sans", **kwargs):
         calls[value] = (box, size)
-        return original(draw, value, box, size, style)
+        return original(draw, value, box, size, style, **kwargs)
 
     monkeypatch.setattr(components, "text_box", capture)
     draw_recent_birds(Image.new("1", (800, 480), 1), rows)

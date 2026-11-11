@@ -43,7 +43,7 @@ def refresh_plan(status: dict, state: dict, now: datetime, *, rotation_seconds: 
     """Commit returned state only after verified Terminus acceptance, never on failure.
 
     Every newly observed event prioritizes Backyard, including another clip of the same bird.
-    A busy stream can therefore hold Backyard; quiet time rotates Activity pages/Field Guide.
+    A busy stream can therefore hold Backyard; quiet time rotates every current view.
     Intervals cover at least a device wake plus one collector poll, without claiming display ACK.
     """
     if now.tzinfo is None or min(rotation_seconds, latest_hold_seconds, poll_seconds,
@@ -67,11 +67,12 @@ def refresh_plan(status: dict, state: dict, now: datetime, *, rotation_seconds: 
     next_state = dict(state)
     if new:
         screen, reason = "backyard", "new_observation"
-        next_state.update(observed=latest, priority_until=(now+timedelta(seconds=hold)).isoformat())
+        next_state.update(observed=latest, priority_until=(now+timedelta(seconds=hold)).isoformat(),
+                          idle_cursor="backyard")
     elif state.get("priority_until") and now < utc_instant(state["priority_until"]):
         return {"screen": None, "reason": "latest_hold", "next_state": state}
     else:
-        idle = [screen for screen in status["playlist"] if screen != "backyard"]
+        idle = status["playlist"]
         if last_sent and state.get("screen") in status["playlist"] and now < (
                 last_sent+timedelta(seconds=rotation)):
             return {"screen": None, "reason": "rotation_wait", "next_state": state}

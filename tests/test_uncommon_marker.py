@@ -15,10 +15,12 @@ def test_assessed_uncommon_species_gets_star_and_common_species_does_not():
     day = replace(load_fixture(FIXTURE), sample_data=False, rarity_assessed=False, rare=())
     day = replace(day, catalog=(replace(day.catalog[0], uncommon_here=True),) + day.catalog[1:])
     entries = register_entries(day)
+    day = replace(day, species_ratings={entries[0].bird.scientific_name: 'rare'})
     assert entries[0].bird.scientific_name in uncommon_species(day)
     image = render_field_guide(day).convert("L")
-    assert image.crop((28, 220, 43, 240)).getextrema() == (0, 255)
-    assert image.crop((28, 263, 43, 283)).getextrema() == (255, 255)
+    plain = render_field_guide(replace(day, species_ratings={})).convert("L")
+    assert image.crop((44, 220, 386, 242)).tobytes() != plain.crop((44, 220, 386, 242)).tobytes()
+    assert image.crop((44, 263, 386, 285)).tobytes() == plain.crop((44, 263, 386, 285)).tobytes()
 
 
 @pytest.mark.parametrize("state", ["stale", "unassessed", "empty"])
@@ -34,8 +36,16 @@ def test_stale_unassessed_or_empty_classification_does_not_mark_a_species(state)
     assert render_field_guide(day).convert("L").crop((28, 220, 43, 240)).getextrema() == (255, 255)
 
 
-def test_rare_legend_star_and_text_are_vertically_aligned():
-    image = render_field_guide(load_fixture(FIXTURE)).convert("L")
-    star = image.crop((450, 450, 467, 474)).point(lambda p: 255 - p).getbbox()
-    label = image.crop((472, 450, 520, 474)).point(lambda p: 255 - p).getbbox()
-    assert abs((star[1] + star[3]) / 2 - (label[1] + label[3]) / 2) <= 1
+def test_legend_uses_inline_glyphs(monkeypatch):
+    from backyard_birds import field_guide
+    captured = []
+    original = field_guide.text_box
+    def capture(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if kwargs.get("rarity"):
+            captured.extend(result)
+        return result
+    monkeypatch.setattr(field_guide, "text_box", capture)
+    render_field_guide(load_fixture(FIXTURE))
+    assert "Rare ☆" in captured
+    assert "Very rare ★" in captured
