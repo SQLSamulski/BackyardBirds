@@ -5,8 +5,9 @@ location-based species rating. Rare gets an outlined star; Very rare gets a fill
 Uncommon, Common and Very common get no marker and do not contribute to the header.
 Backyard's featured bird retains its descriptive BirdNET rating; Recently heard shows
 Rare or Very rare with flagged observations. Each marker follows the name's last line
-with a fixed gap (6 pixels OG, 12 pixels E1003), and its bottommost ink aligns with the
-bottommost text ink. Space is reserved before wrapping, so stars cannot overlap names.
+as an inline ☆ or ★ glyph, using the same font, size, baseline and normal space
+as the name. Bundled OFL font derivatives add the two glyphs without changing
+existing letters or advances. The last word and its star wrap together.
 
 The shared Rare / 24h header counts distinct starred species observed in the rolling
 24-hour snapshot, not events. Activity continuations and recent lists use the same set;

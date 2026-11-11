@@ -36,8 +36,16 @@ def test_stale_unassessed_or_empty_classification_does_not_mark_a_species(state)
     assert render_field_guide(day).convert("L").crop((28, 220, 43, 240)).getextrema() == (255, 255)
 
 
-def test_rare_legend_star_and_text_are_vertically_aligned():
-    image = render_field_guide(load_fixture(FIXTURE)).convert("L")
-    label = image.crop((28, 450, 52, 474)).point(lambda p: 255 - p).getbbox()
-    star = image.crop((56, 450, 76, 474)).point(lambda p: 255 - p).getbbox()
-    assert star and label and star[3] == label[3]
+def test_legend_uses_inline_glyphs(monkeypatch):
+    from backyard_birds import field_guide
+    captured = []
+    original = field_guide.text_box
+    def capture(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if kwargs.get("rarity"):
+            captured.extend(result)
+        return result
+    monkeypatch.setattr(field_guide, "text_box", capture)
+    render_field_guide(load_fixture(FIXTURE))
+    assert "Rare ☆" in captured
+    assert "Very rare ★" in captured

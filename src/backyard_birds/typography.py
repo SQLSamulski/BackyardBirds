@@ -1,10 +1,9 @@
 """Bundled licensed fonts and bounded text for the native pixel grid."""
 
+import re
 from pathlib import Path
 
 from PIL import ImageDraw, ImageFont
-
-from backyard_birds.markers import draw_rarity_star
 
 FONTS = Path(__file__).with_name("fonts")
 
@@ -18,14 +17,16 @@ def font(size: int, style: str = "sans") -> ImageFont.FreeTypeFont:
             "italic": "CrimsonText-Italic.ttf"}[style]
     # Pillow's default depends on optional Raqm availability. Keep this English
     # field guide on the same layout engine as the approved Windows M1 preview.
-    return ImageFont.truetype(str(FONTS / name), size, layout_engine=ImageFont.Layout.BASIC)
+    return ImageFont.truetype(str(FONTS / ("Backyard" + name)), size,
+                              layout_engine=ImageFont.Layout.BASIC)
 
 
 def lines(text: str, face: ImageFont.FreeTypeFont, width: int) -> list[str]:
     """Wrap only at whitespace; keep hyphenated names and individual words intact."""
     result: list[str] = []
     line = ""
-    for word in text.split():
+    for word in re.findall(r"\S+(?:\u00a0\S+)*", text):
+        word = word.replace("\u00a0", " ")
         if line and face.getlength(f"{line} {word}") <= width:
             line += " " + word
             continue
@@ -47,8 +48,7 @@ def text_box(
     Serif styles retain continuous size fitting and the supplied minimum.
     """
     x, y, right, bottom = box
-    if rarity:
-        right -= 18  # 12px star and a consistent 6px gap after the final line.
+    text = rarity_text(text, rarity)
     sizes = ([16, 12] if size >= 16 else [12]) if style == "sans" else range(
         size, minimum - 1, -1)
     for px in sizes:
@@ -73,15 +73,11 @@ def text_box(
             while line and face.getlength(line + "…") > right - x:
                 line = line[:-1]
             wrapped[i] = line + "…"
-    if rarity and len(wrapped) == 1:
-        ink_bounds = face.getbbox(wrapped[0], anchor="lt")
-        y += max(0, 13-(ink_bounds[3]-ink_bounds[1]))
     for i, line in enumerate(wrapped):
         draw.text((x, y + i * step), line, font=face, fill=0, anchor="lt")
-    if rarity and wrapped:
-        last_y = y + (len(wrapped)-1)*step
-        bounds = draw.textbbox((x, last_y), wrapped[-1], font=face, anchor="lt")
-        ink = face.getmask(wrapped[-1]).getbbox()
-        draw_rarity_star(draw, bounds[0]+ink[2]+6, bounds[3]-1,
-                         filled=rarity == "very_rare")
     return tuple(wrapped)
+
+
+def rarity_text(text: str, rarity: str | None) -> str:
+    """Attach a glyph with a nonbreaking ordinary text space."""
+    return text + ({"rare": "\u00a0☆", "very_rare": "\u00a0★"}.get(rarity, ""))

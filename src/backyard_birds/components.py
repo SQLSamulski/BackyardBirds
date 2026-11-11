@@ -9,9 +9,9 @@ from backyard_birds.config import SCREEN_MODE, SCREEN_SIZE
 from backyard_birds.fixture import BackyardDay, Bird
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.qr import make_qr
-from backyard_birds.rarity import marker_status, notable_count, notable_species, rating_label
+from backyard_birds.rarity import marker_status, notable_count, rating_label
 from backyard_birds.recent import MAX_RECENT_SPECIES, observation_label
-from backyard_birds.typography import font, lines, text_box
+from backyard_birds.typography import font, lines, rarity_text, text_box
 
 QR_TOP = 354
 
@@ -32,9 +32,9 @@ def draw_recent_birds(image: Image.Image, birds: tuple[Bird, ...], *,
         text_box(draw, empty, (644, 166, 774, 236), 12)
     y = 151
     for i, bird in enumerate(birds[:MAX_RECENT_SPECIES]):
-        marked = day is not None and bird.scientific_name in notable_species(day)
-        name_width = 112 if marked else 130
-        name_rows = min(2, max(1, len(lines(bird.common_name, font(12), name_width))))
+        status = marker_status(day, bird.scientific_name) if day else None
+        name = rarity_text(bird.common_name, status)
+        name_rows = min(2, max(1, len(lines(name, font(12), 130))))
         label = observation_label(bird)
         category = rating_label(day, bird.scientific_name) if day else None
         if category:

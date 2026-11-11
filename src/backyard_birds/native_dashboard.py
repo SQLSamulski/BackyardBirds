@@ -10,7 +10,6 @@ from backyard_birds.artwork import HOUSE_ILLUSTRATION
 from backyard_birds.botanicals import draw_botanical
 from backyard_birds.field_guide import featured_entry, register_entries
 from backyard_birds.fixture import BackyardDay
-from backyard_birds.markers import draw_rarity_star
 from backyard_birds.native_art import dashboard_master, fit_master
 from backyard_birds.presentation import clock_time, field_date
 from backyard_birds.profiles import grayscale
@@ -18,7 +17,6 @@ from backyard_birds.qr import make_qr
 from backyard_birds.rarity import (
     marker_status,
     notable_count,
-    notable_species,
     rating_label,
     species_rarity_label,
 )
@@ -28,7 +26,7 @@ from backyard_birds.recent import (
     observation_label,
     recent_species,
 )
-from backyard_birds.typography import FONTS, lines
+from backyard_birds.typography import FONTS, lines, rarity_text
 
 
 class NativePage:
@@ -42,10 +40,9 @@ class NativePage:
         files = {"sans": "LiberationSans-Regular.ttf", "serif": "CrimsonText-Regular.ttf",
                  "bold": "CrimsonText-Bold.ttf", "italic": "CrimsonText-Italic.ttf"}
         x, y, right, bottom = box
-        if rarity:
-            right -= 36  # 24px star plus a 12px gap after the final line.
+        value = rarity_text(value, rarity)
         for px in range(size, minimum - 1, -1):
-            face = ImageFont.truetype(str(FONTS / files[style]), px,
+            face = ImageFont.truetype(str(FONTS / ("Backyard" + files[style])), px,
                                       layout_engine=ImageFont.Layout.BASIC)
             wrapped = lines(value, face, right - x)
             step = px + 8
@@ -56,9 +53,6 @@ class NativePage:
             raise ValueError("Native text box has no room")
         clipped = len(wrapped) > capacity
         wrapped = wrapped[:capacity]
-        if rarity and len(wrapped) == 1:
-            ink_bounds = face.getbbox(wrapped[0], anchor="lt")
-            y += max(0, 25-(ink_bounds[3]-ink_bounds[1]))
         for index, line in enumerate(wrapped):
             if face.getlength(line) > right-x or (clipped and index == len(wrapped)-1):
                 while line and face.getlength(line + "…") > right-x:
@@ -67,12 +61,6 @@ class NativePage:
             left = round((x+right-face.getlength(wrapped[index]))/2) if center else x
             self.draw.text((left, y + index*step), wrapped[index], font=face,
                            fill="black", anchor="lt")
-        if rarity and wrapped:
-            bounds = self.draw.textbbox((x, y+(len(wrapped)-1)*step), wrapped[-1],
-                                       font=face, anchor="lt")
-            ink = face.getmask(wrapped[-1]).getbbox()
-            draw_rarity_star(self.draw, bounds[0]+ink[2]+12, bounds[3]-1, 24,
-                             filled=rarity == "very_rare")
         return tuple(wrapped)
 
     def frame(self, box: tuple[int, int, int, int]) -> None:
@@ -140,14 +128,13 @@ def recent_panel(page: NativePage, day: BackyardDay, backyard: bool) -> None:
     page.text("Recently heard", (1480, 316, 1804, 378), 46, "serif")
     birds = earlier_species(day) if backyard else recent_species(day.recent)
     y = 402
-    name_font = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 30,
+    name_font = ImageFont.truetype(str(FONTS / "BackyardLiberationSans-Regular.ttf"), 30,
                                    layout_engine=ImageFont.Layout.BASIC)
     time_font = ImageFont.truetype(str(FONTS / "LiberationSans-Regular.ttf"), 26,
                                    layout_engine=ImageFont.Layout.BASIC)
     for index, bird in enumerate(birds[:5]):
-        marked = bird.scientific_name in notable_species(day)
-        name_width = 288 if marked else 324
-        name_height = min(2, max(1, len(lines(bird.common_name, name_font, name_width))))*38
+        name = rarity_text(bird.common_name, marker_status(day, bird.scientific_name))
+        name_height = min(2, max(1, len(lines(name, name_font, 324))))*38
         label = observation_label(bird)
         category = rating_label(day, bird.scientific_name)
         if category:
