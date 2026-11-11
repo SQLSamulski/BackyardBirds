@@ -202,13 +202,13 @@ def test_minute_anchor_and_midnight_are_exact():
 def test_all_cached_outputs_and_contextual_qrs(tmp_path, empty):
     snapshot = api([] if empty else [row()])[0].fetch()
     render_snapshot(snapshot, tmp_path)
-    expected = {"backyard": "/ui/dashboard" if empty else "/ui/detections/1",
-                "field_guide": "/ui/dashboard" if empty else "/ui/detections/1",
-                "activity": "/ui/dashboard"}
-    for name, suffix in expected.items():
+    expected = {"backyard": ORIGIN + ("/ui/dashboard" if empty else "/ui/detections/1"),
+                "field_guide": ORIGIN + ("/ui/dashboard" if empty else "/ui/detections/1"),
+                "activity": ORIGIN + "/ui/dashboard"}
+    for name, target in expected.items():
         with Image.open(tmp_path / f"{name}.png") as image:
             assert image.size == (800, 480) and image.mode == "1" and image.format == "PNG"
-            assert zxingcpp.read_barcode(image.convert("L")).text == ORIGIN + suffix
+            assert zxingcpp.read_barcode(image.convert("L")).text == target
 
 
 def test_failure_uses_same_source_stale_cache_and_no_cache_preserves_files(tmp_path):

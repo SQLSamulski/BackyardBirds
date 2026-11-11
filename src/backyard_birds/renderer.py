@@ -51,7 +51,7 @@ def render_backyard(day: BackyardDay) -> Image.Image:
 
     draw_recent_birds(image, earlier_species(day),
                       empty="No earlier species heard" if day.recent else "No recent detections")
-    draw_know_more(image, day.qr_target)
+    draw_know_more(image, day.qr_target, title="Learn & Listen")
     return image
 
 

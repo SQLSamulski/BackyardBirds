@@ -83,26 +83,26 @@ acceptance gates; the candidate has not been activated. Physical orientation, re
 
 ### Current review state
 
-M1 through M4 are merged. M5 illustration studio and the expanded latest-bird Backyard are ready
-for feature-PR review. The owner accepted the revised Northern Flicker artwork/layout and
+M1 through M5.5 software is merged. The owner accepted the revised Northern Flicker artwork/layout and
 the full-body Sunburst White-throated Sparrow. Latest bird heard now uses the larger subject
 fit and defaults to Floyd–Steinberg. Other generated candidates remain unapproved
-until separately reviewed. Physical-display acceptance remains necessary; M6 has not started.
+until separately reviewed. M5/M5.5 software is consolidated into main through PR #17.
+M6A software implementation has started; physical-display acceptance remains necessary.
 
 ### Screen-specific QR destinations (owner request)
 
 These destinations apply to the OG/E1003 dashboards, not the E1004 art plate.
 
-- **Backyard:** a mobile-friendly page about the bird currently displayed, with natural-history
-  information and playable species audio. A suitable authoritative species page may supply this;
-  a companion page can also link to that bird's backyard recording where available. Resolve by
-  scientific name and test that the audio belongs to the displayed bird. Do not upload home audio
-  to external providers. Include attribution/licensing and a useful unavailable-audio state.
+- **Backyard (owner revision, November 9):** retain the **Learn & Listen** label, but open
+  BirdNET-Go's latest detection for the bird displayed, including its backyard recording where
+  available. Use the latest event ID, including when the displayed observation spans several
+  detections. Empty data falls back to BirdNET's dashboard. Do not upload home audio externally.
 - **Activity:** BirdNET-Go's main `/ui/dashboard` page with its activity chart.
 - **Field Guide:** BirdNET-Go details for the study bird, with the dashboard as an empty-state fallback.
 
-Implement and verify this split in M6A alongside the TRMNL physical QR checks, then verify on other devices in M6B. The existing M4 routes
-remain in place during M5; artwork generation does not change QR destinations.
+M6A retains the latest Backyard detection destination and Learn & Listen label;
+Activity and Field Guide retain their contextual routes.
+Verify phone playback/scanning alongside TRMNL physical checks, then verify other devices in M6B.
 
 ### Current action
 

@@ -4,7 +4,7 @@
 
 One **BackyardBirds** service and one read-only BirdNET-Go data/cache pipeline must serve one, two, or all three e-ink devices **concurrently**. The spare **TRMNL OG 7.5-inch** is the guaranteed Christmas fallback: it must remain fully functional if no Seeed Studio device is purchased, available, or delivered in time. Adding Seeed devices must not break an existing TRMNL deployment. No hardware purchase is necessary to finish offline M5.5.
 
-M5.5 now implements offline native rendering and a one-shot art-rotation simulation; see [implementation commands and review gates](M5_5_RENDERING.md). This document also specifies **planned** physical publishing (M6) and the Docker-hosted configuration UI (M7), which are not implemented. The first E1004 portrait-color master still needs separate scientific/native review.
+M5.5 implements offline native rendering and one-shot art-rotation simulation; see [commands and review gates](M5_5_RENDERING.md). M6A adds dry-run-first OG image publishing; [physical acceptance](M6A_DELIVERY.md) remains pending assembly of a separate OG. Seeed transport (M6B) and Docker/admin UI (M7) remain planned. The first E1004 color master still needs separate scientific/native review.
 
 ## Display profiles
 

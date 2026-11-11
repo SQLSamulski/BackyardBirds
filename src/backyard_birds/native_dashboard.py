@@ -142,7 +142,7 @@ def recent_panel(page: NativePage, day: BackyardDay, backyard: bool) -> None:
                   (1480, 420, 1804, 570), 32)
     page.frame((1456, 942, 1828, 1360))
     page.qr(day.qr_target if backyard else day.activity_qr or day.qr_target,
-            "Detection Details" if backyard else "Go to Dashboard")
+            "Learn & Listen" if backyard else "Go to Dashboard")
 
 
 def backyard(page: NativePage, day: BackyardDay) -> None:

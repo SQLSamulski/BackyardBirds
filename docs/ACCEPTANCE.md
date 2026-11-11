@@ -50,7 +50,7 @@
 1. BirdNET-Go offline: show last-known-good image with a visible stale timestamp and health indication; retries bounded.
 2. Source picture unavailable: approved illustration or monochrome photo/placeholder fallback; no blank panel.
 3. No recent detections: explanatory empty state; no fabricated birds.
-4. Model/OCR/generation unavailable: illustration job fails safely; screens still publish.
+4. Model/OCR/generation unavailable: illustration job fails safely; cached rendering remains available. M6A delivery refuses a manifest reporting failed missing-art preparation and retains the last successful device image.
 5. TRMNL webhook rejects image or network is offline: record error, keep last-known-good; no update storms.
 6. Low-confidence one-off novelty: do not celebrate a false first-ever event.
 
