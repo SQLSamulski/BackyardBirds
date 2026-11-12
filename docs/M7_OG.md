@@ -20,6 +20,9 @@ verify the actual e-ink refresh at the device.
 2. Copy `config/m7-terminus.example.json` to appdata `config/terminus.json`.
    Set the correct BirdNET-Go and Terminus LAN origins, OG device ID, and
    `image_origin` to the Unraid LAN IPv4 address on port 8765.
+   Set optional `birdnet_public_url` to the phone-facing origin for QR codes
+   (for example, `http://birdnet-go.local:8180`). The worker fetches from
+   `birdnet_url`. Verify the QR origin from a phone on the same network.
 3. Place the existing Terminus credential JSON in
    `secrets/terminus-credentials.json`. Create a separate strong password of at least
    16 characters in `secrets/admin-password`. The admin username is `admin`.

@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from backyard_birds.birdnet import BirdNETClient
+from backyard_birds.birdnet import BirdNETClient, base_url
 from backyard_birds.cache import SnapshotCache
 from backyard_birds.frame_server import FrameServer
 from backyard_birds.illustrations import IllustrationCatalog, digest, write_json
@@ -28,6 +28,8 @@ def load_config(path: Path) -> dict:
         raise ValueError("Terminus config requires an explicit enabled boolean")
     for key in ("terminus_url", "image_origin", "birdnet_url"):
         config[key] = local_origin(config[key])
+    if config.get("birdnet_public_url") is not None:
+        config["birdnet_public_url"] = base_url(config["birdnet_public_url"])
     device_id = config.get("device_id")
     if device_id is not None and (type(device_id) is not int or device_id <= 0):
         raise ValueError("device_id must be a positive integer or null for unique OG discovery")
@@ -149,7 +151,7 @@ def tick(config: dict, directory: Path, state_dir: Path, *, now: datetime,
 def collect(config: dict, data_dir: Path, render_dir: Path) -> bool:
     art_paths = [config.get(key) for key in ("illustration_job", "illustration_key_file",
                                              "budget_ledger")]
-    client = BirdNETClient(config["birdnet_url"])
+    client = BirdNETClient(config["birdnet_url"], config.get("birdnet_public_url"))
     if not any(art_paths):
         return sync(client, SnapshotCache(data_dir), render_dir, policy=SelectionPolicy())
     if not all(art_paths):
