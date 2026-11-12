@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!src/
+!src/backyard_birds/
+!src/backyard_birds/**
+**/__pycache__
+**/*.pyc
+**/*.key
+**/secrets

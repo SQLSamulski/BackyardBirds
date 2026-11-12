@@ -1,6 +1,8 @@
 # Our Backyard Birds
 
-**Current work:** integrate the working OG with the existing local Terminus server. See [M6A.5 refresh setup and behavior](docs/M6A5_TERMINUS.md) and [active milestones](docs/ROADMAP.md). Physical reliability and authenticated end-to-end acceptance remain open.
+**Current work:** run the working OG from a persistent Unraid container with a local
+admin UI. See the [M7 deployment guide](docs/M7_OG.md),
+[Terminus delivery behavior](docs/M6A5_TERMINUS.md) and [roadmap](docs/ROADMAP.md).
 
 M6B Seeed native file handoff and pending hardware checks: [instructions](docs/M6B_DELIVERY.md).
 Offline art library planning/prewarming: [commands, budget and review boundaries](docs/ART_LIBRARY.md).

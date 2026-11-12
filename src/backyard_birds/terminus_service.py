@@ -1,6 +1,7 @@
 """Foreground OG collector/scheduler; Terminus remains the device's existing BYOS server."""
 
 import json
+import os
 import time
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -51,12 +52,29 @@ def load_config(path: Path) -> dict:
 def run_lock(directory: Path):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "terminus.lock"
-    with path.open("x", encoding="utf-8") as stream:
-        stream.write("OG refresh is active. Stop/verify the process before removing this lock.\n")
-    try:
-        yield
-    finally:
-        path.unlink()
+    if os.name == "posix":
+        import fcntl
+
+        descriptor = os.open(directory, os.O_RDONLY)
+        try:
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise FileExistsError("Another worker owns this state directory") from exc
+            path.write_text("OG refresh is active.\n", encoding="utf-8")
+            try:
+                yield
+            finally:
+                path.unlink(missing_ok=True)
+        finally:
+            os.close(descriptor)
+    else:
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write("OG refresh is active. Verify the process is stopped before removal.\n")
+        try:
+            yield
+        finally:
+            path.unlink()
 
 
 def load_state(directory: Path) -> dict:
@@ -129,8 +147,12 @@ def tick(config: dict, directory: Path, state_dir: Path, *, now: datetime,
 
 
 def collect(config: dict, data_dir: Path, render_dir: Path) -> bool:
-    if not all(config.get(key) for key in ("illustration_job", "illustration_key_file",
-                                          "budget_ledger")):
+    art_paths = [config.get(key) for key in ("illustration_job", "illustration_key_file",
+                                             "budget_ledger")]
+    client = BirdNETClient(config["birdnet_url"])
+    if not any(art_paths):
+        return sync(client, SnapshotCache(data_dir), render_dir, policy=SelectionPolicy())
+    if not all(art_paths):
         raise ValueError("Live collection needs the existing enabled art job/key/shared ledger")
     job = json.loads(config["illustration_job"].read_text("utf-8"))
     key = config["illustration_key_file"].read_text("utf-8").strip()
@@ -139,13 +161,13 @@ def collect(config: dict, data_dir: Path, render_dir: Path) -> bool:
     def prepare(name):
         return ensure_engraving(name, catalog, job, key=key, ledger_path=config["budget_ledger"])
 
-    client = BirdNETClient(config["birdnet_url"])
     return sync(client, SnapshotCache(data_dir), render_dir, policy=SelectionPolicy(),
                 prepare_artwork=prepare)
 
 
 def run(config: dict, data_dir: Path, render_dir: Path, state_dir: Path, *,
-        execute: bool = False, once: bool = False, reconnect: bool = False) -> None:
+        execute: bool = False, once: bool = False, reconnect: bool = False,
+        controls=None) -> None:
     if not execute or not config["enabled"]:
         print(json.dumps(tick(config, render_dir, state_dir, now=datetime.now(UTC))))
         return
@@ -164,11 +186,16 @@ def run(config: dict, data_dir: Path, render_dir: Path, state_dir: Path, *,
             with FrameServer(state_dir / "frames", config["listen_host"], config["listen_port"]):
                 while True:
                     started = time.monotonic()
+                    overrides = controls() if controls else {}
+                    active = config | {key: overrides[key] for key in INTERVALS if key in overrides}
                     try:
-                        fresh = collect(config, data_dir, render_dir)
-                        report = (tick(config, render_dir, state_dir, now=datetime.now(UTC),
-                                       client=api, execute=True) if fresh else
-                                  {"state": "source_stale", "retained_last_good": True})
+                        if overrides.get("paused"):
+                            report = {"state": "paused", "retained_last_good": True}
+                        else:
+                            fresh = collect(active, data_dir, render_dir)
+                            report = (tick(active, render_dir, state_dir, now=datetime.now(UTC),
+                                           client=api, execute=True) if fresh else
+                                      {"state": "source_stale", "retained_last_good": True})
                     except TerminusAuthError:
                         write_json(state_dir / "health.json", {
                             "state": "authentication_required", "retained_last_good": True,
@@ -186,6 +213,6 @@ def run(config: dict, data_dir: Path, render_dir: Path, state_dir: Path, *,
                         if report["state"] in {"failed", "source_stale"}:
                             raise SystemExit(1)
                         break
-                    time.sleep(max(0, config["poll_seconds"]-(time.monotonic()-started)))
+                    time.sleep(max(0, active["poll_seconds"]-(time.monotonic()-started)))
         finally:
             api.close()

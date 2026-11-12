@@ -121,7 +121,9 @@ Device identifiers and transports/variables are design examples; exact adapters,
 
 ## Unraid Docker configuration and monitoring (M7)
 
-The initial repository **does not currently implement a configuration web UI**. Add a lightweight **local-only admin interface** to the future BackyardBirds Docker service by M7, rather than requiring editing the Docker image or spinning up three containers:
+The [M7 OG deployment](M7_OG.md) supplies a local admin UI for OG health, preview,
+pause and cadence. E1003, E1004 and Portal remain deferred until commissioning.
+The broader multi-device UI plan includes:
 
 - **Displays:** list/add/edit/remove/disable devices; assign profile, transport, content mode, orientation and cadence; configure dashboard playlists or E1004 species rotation; clearly designate the OG fallback.
 - **Preview:** all three dashboards for OG/E1003, and the current/next portrait art plate and eligible queue for E1004, at native resolution with the latest output timestamp; no accidental production upload from a preview.

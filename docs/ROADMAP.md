@@ -2,6 +2,10 @@
 
 ## Active priority — integrate the working Terminus OG (owner update, November 10)
 
+The owner accepted M6A behavior and selected **M7 OG-first** as the next build.
+Run the existing OG delivery loop persistently on Unraid and add a local admin UI.
+E1003, E1004 and Portal are deferred display entries. See [M7 OG deployment](M7_OG.md).
+
 The owner has assembled the **Seeed TRMNL 7.5-inch OG DIY Kit (800x480 monochrome)**
 and selected **local BYOS**. Initial hardware commissioning used an existing BYOS server;
 the owner has now resumed Bird app integration. A custom BYOS server remains deferred.
@@ -20,7 +24,7 @@ and long-run hardware reliability remain open. See [M6A.5](M6A5_TERMINUS.md).
 | M6A.3 First bird screen | Manually load one existing, clearly dated Backyard PNG through the selected server's supported image workflow. No live integration or new art generation required. | Correct 800x480 orientation, readable text/artwork, phone QR works on LAN; repeat refresh succeeds. Record physical result. |
 | M6A.4 Hardware reliability | Test power cycle, server restart, unavailable server and recovery; then manually configure the three-screen playlist if supported. | Device recovers and rotates correctly; record refresh timing and retained-screen behavior rather than assuming them. |
 | Now: M6A.5 Bird app to Terminus | Poll fresh BirdNET data; prioritize Latest Bird Heard on a newer event, otherwise rotate every Activity page and Field Guide at a configurable interval using reversible verified handoff. | Authenticated installed API check, native pixel round-trip, observed device refresh, unchanged skips, source staleness, failure/last-good and restore pass. |
-| Later: M6B / M7 / M8 | Optional E1003/E1004 delivery, integrated Unraid admin/deployment, seasonal jobs and gift finish. | Preserve existing profile-specific gates below; none blocks this kit's first working screen. |
+| Later: M6B / M6C / M7 / M8 | Optional E1003/E1004 delivery and Portal color LCD, integrated Unraid admin/deployment, seasonal jobs and gift finish. | Preserve existing profile-specific gates below; none blocks this kit's first working screen. |
 
 Do not make building a custom BYOS implementation, the multi-device admin UI, MQTT integration,
 new artwork, or seven fresh review renders prerequisites for **hardware commissioning**.
@@ -42,10 +46,33 @@ the earlier cloud-first M6A setup and the previous request to prioritize M6B sof
 | M5.5 Dashboard profiles + portrait bird art | Preserve default OG 800x480 1-bit dashboard; add E1003 1872x1404 16-gray versions of the same three dashboard screens; E1004 becomes a separate 1200x1600 portrait, six-color natural-history art plate with bottom bird information | Three dashboard layouts on OG and E1003, plus the E1004 art plate; native format/palette, dashboard QR, scientific review, rare-priority rolling-24h unique-species queue and simulated 15/20-minute rotation; no device required |
 | M6A OG DIY device-first BYOS | Commission local server, pair assembled kit, show static Backyard image and verify hardware before resuming automatic Bird app delivery | M6A.1–M6A.5 above; readable screen, working LAN QR, refresh and recovery |
 | M6B Seeed transport adapters (optional hardware) | E1003 high-resolution dashboard delivery and E1004 portrait art delivery; verify orientation, six-color fidelity, independent refresh and failure isolation | On-device dashboard QR/readability and art/caption accuracy; E1004 15/20-minute rotation and busy-refresh checks; missing Seeed hardware does not delay OG |
-| M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health; separate dashboard playlists and rare-priority portrait art rotation | Configure one, two or all three displays, including E1004 rolling-24h species queue and 15/20-minute cadence; fault-isolated publish/last-good/backup and reboot/security/rollback tests |
+| M6C Facebook Portal full-color LCD (optional hardware) | Repurpose the owner's Portal with TRMNL Display and add a native-resolution RGB profile for Latest Bird Heard, Activity and Field Guide | Confirm model and viewport, verify a native RGB test frame through local BYOS, then test all dashboard pages, QR targets, rotation and reconnect on the Portal |
+| M7 Unraid multi-device deployment + admin UI | One Docker app, persistent device registry and secrets, LAN-only settings/preview/health; separate dashboard playlists and rare-priority portrait art rotation | Configure the OG and any commissioned optional displays independently, including E1004 rolling-24h species queue and 15/20-minute cadence; fault-isolated publish/last-good/backup and reboot/security/rollback tests |
 | M8 Christmas finish | Print/mount enclosure or fridge bracket only for devices available; power, kitchen and office readability | Stable, delightful family-ready gift even when only the spare OG is available |
 
 Rule: each milestone should be a small reviewable PR; split further if necessary. Deploying an existing BYOS server on Unraid for hardware commissioning is now the immediate priority; full Bird app deployment remains M7. See [multi-display design and Docker admin UI requirements](MULTI_DISPLAY.md). The existing TRMNL OG is a non-negotiable fallback; the E1003/E1004 must be optional, independently configurable additions.
+
+### M6C: Facebook Portal full-color dashboard
+
+TRMNL documents a [Portal setup path](https://trmnl.com/blog/meta-portal/) using its
+Android TRMNL Display app. The guide covers installing the app over USB with ADB,
+connecting to a self-hosted BYOS server, and selecting full-color presentation.
+Try the existing LAN Terminus server first and verify that the installed app and server
+deliver and display an RGB test image at the intended size.
+
+The owner confirmed the original first-generation Portal. Target its
+[10-inch, 1280×800 panel](https://about.fb.com/news/2018/10/introducing-portal/)
+with a 1280×800 landscape RGB PNG. During commissioning, verify that TRMNL Display
+uses the full panel and shows the entire image at the correct aspect ratio.
+
+- Render native RGB PNGs with full-color bird artwork, smooth tones and typography sized
+  for the LCD. Use a labeled color scale with readable contrast on Activity. Carry over
+  the three dashboard layouts, including every Activity continuation and contextual QR.
+- Give the Portal its own playlist and refresh settings. Verify that Terminus preserves
+  color and aspect ratio, that the app shows the entire frame, and that the Portal
+  resumes updating after sleep, app restart or temporary network loss.
+- Register the Portal as an optional display in M7. Keep its delivery and health state
+  separate so a Portal failure does not interrupt OG or Seeed updates.
 
 ### Device roles and E1004 art direction (owner update, November 9)
 
