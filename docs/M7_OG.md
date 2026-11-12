@@ -80,5 +80,22 @@ paths. Keep the key in `/secrets` and the existing ledger on the writable data v
 Carry the same authorization and remaining budget through the move.
 
 Back up `config/`, `secrets/` and `data/` while the service is stopped. Protect the
-backup as credentials. The first deployment and physical recovery tests require an
-Unraid host running Docker and the connected OG.
+backup as credentials.
+
+## Unraid smoke test
+
+On November 11, 2026, the image built from commit `1914d2c` on Unraid 7.3.3
+with Docker Compose v5.5.0. The isolated test project reached healthy status
+and used its own appdata directory. The admin endpoint was bound to host
+loopback and rejected anonymous requests. Authenticated requests loaded the
+admin page, rejected a missing form token, and saved settings.
+
+A read-only BirdNET-Go sync from inside the container rendered five OG views.
+After a container restart, all five previews still loaded as native 800×480
+1-bit PNGs and the saved poll interval remained in effect. A separate test
+confirmed that the Linux state lock recovers after an abrupt process exit and
+rejects a concurrent writer.
+
+The smoke instance remains running with delivery disabled. It used no Terminus
+credentials or production playlist state. The existing Windows worker remains
+responsible for OG delivery until the cutover above.
