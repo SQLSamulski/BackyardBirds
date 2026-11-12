@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "terminus_url": "http://192.168.1.249:2300",
+  "birdnet_url": "http://192.168.1.249:8180",
+  "device_id": 1,
+  "credentials_file": "/secrets/terminus-credentials.json",
+  "image_origin": "http://192.168.1.249:8765",
+  "listen_host": "0.0.0.0",
+  "listen_port": 8765,
+  "poll_seconds": 60,
+  "rotation_seconds": 300,
+  "latest_hold_seconds": 300,
+  "min_publish_seconds": 60,
+  "max_source_age_seconds": 300
+}

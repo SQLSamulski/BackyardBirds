@@ -1,0 +1,156 @@
+{
+  "sample": false,
+  "as_of": "2026-11-12T00:27:31+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "961b8929cda6240b33ff4417d0ba1859046e8516d65778f66bd6339ac4899045",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "6d913ee3f8328a521b5f3854dbd35e6f687eef2968d7464d3d4f2e201b0aac78",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "34e183d2cbd952770ded95abd89ff6246c6334a964e97ab6f6a8705266823f8c",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "06dd74bdf20699c62e80ea0627e63d28b9b5747e0acd279936f3633562d7b799",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "d555ca00c5bc4230cc47c90fe858ff4b2016c2d5370d3ae5b828d4d65f2698fb",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "b05de3438c7ac01b7aea4abd56e142f39897b3eb51ab074fe368eb94c7d2673a",
+      "artwork_status": "Cached original bird artwork"
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "2dbeb9663a828e2dc3eb450ef8ea2ee31c2258255eae4a7ba80d402b0e874866",
+      "artwork_status": "Unapproved explicit color candidate; review only"
+    }
+  ],
+  "additional_activity_images": [
+    {
+      "file": "trmnl_og-activity_2.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "a069ef23ce2686ed07e8067506d3f55796ad18cbbb0a27b7a6c4e561df663d9c",
+      "profile": "trmnl_og",
+      "page": 2,
+      "pages": 3
+    },
+    {
+      "file": "trmnl_og-activity_3.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "c7518d098fc4b333dad18fdfb0f8eb695df9e6508f31b15bc4e2eab202b06b41",
+      "profile": "trmnl_og",
+      "page": 3,
+      "pages": 3
+    },
+    {
+      "file": "seeed_e1003-activity_2.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "6d0ef5cef187b1ef8aee85890abcf7d09c26d9c168c4930989ab26788bbe9990",
+      "profile": "seeed_e1003",
+      "page": 2,
+      "pages": 3
+    },
+    {
+      "file": "seeed_e1003-activity_3.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "0c67df59eca6f05fa14603b247eb6f6d6d41e7326e3f5bee77c83aca5fe85ba3",
+      "profile": "seeed_e1003",
+      "page": 3,
+      "pages": 3
+    }
+  ],
+  "playlists": {
+    "trmnl_og": [
+      "trmnl_og-backyard.png",
+      "trmnl_og-activity.png",
+      "trmnl_og-activity_2.png",
+      "trmnl_og-activity_3.png",
+      "trmnl_og-field_guide.png"
+    ],
+    "seeed_e1003": [
+      "seeed_e1003-backyard.png",
+      "seeed_e1003-activity.png",
+      "seeed_e1003-activity_2.png",
+      "seeed_e1003-activity_3.png",
+      "seeed_e1003-field_guide.png"
+    ]
+  },
+  "expected_layouts": 7,
+  "complete": true,
+  "validation": "Seven native formats/palettes and six contextual QR targets passed",
+  "source_fetched_at": "2026-11-12T00:27:46.771254+00:00",
+  "hardware_verified": false,
+  "botanical_study": {
+    "season": "autumn",
+    "file": "autumn-focus.png",
+    "caption": "Crape myrtle",
+    "phase": "Autumn aging leaves, bare branchlets and dry seed capsules; no flowers",
+    "screens": "E1003 Activity and Field Guide only; no Backyard decoration",
+    "status": "Generated decorative study; unidentified cultivars remain representative"
+  },
+  "continuation_validation": "All 4 extra native PNGs and QR targets passed"
+}

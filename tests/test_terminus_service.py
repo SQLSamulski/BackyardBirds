@@ -61,6 +61,16 @@ def test_one_shot_runner_syncs_and_hands_off_without_duplicate_resources(tmp_pat
         assert len(server.screens) == 2
         health = json.loads((state / "health.json").read_text())
         assert health["state"] == "cooldown" and not health["physical_refresh_verified"]
+        before = (state / "terminus.json").read_bytes()
+
+        def no_collection(*args):
+            pytest.fail("Paused worker must not collect or publish")
+
+        monkeypatch.setattr(module, "collect", no_collection)
+        run(config, tmp_path / "data", directory, state, execute=True, once=True,
+            controls=lambda: {"paused": True})
+        assert json.loads((state / "health.json").read_text())["state"] == "paused"
+        assert (state / "terminus.json").read_bytes() == before
 
 
 def test_state_lock_and_disabled_runner_prevent_side_effects(tmp_path, monkeypatch, capsys):

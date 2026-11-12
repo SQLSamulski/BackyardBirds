@@ -1,0 +1,26 @@
+services:
+  backyard-birds:
+    build: .
+    user: "${BACKYARD_UID:-99}:${BACKYARD_GID:-100}"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      BACKYARD_ADMIN_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:${BACKYARD_ADMIN_PORT:-8080}:8080"
+      - "${BACKYARD_LAN_IP:?Set the Unraid LAN IPv4 address}:8765:8765"
+    volumes:
+      - "${BACKYARD_APPDATA:-/mnt/user/appdata/backyard-birds}/config:/config:ro"
+      - "${BACKYARD_APPDATA:-/mnt/user/appdata/backyard-birds}/secrets:/secrets:ro"
+      - "${BACKYARD_APPDATA:-/mnt/user/appdata/backyard-birds}/data:/data"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8080), 3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
