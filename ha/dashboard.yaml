@@ -1,0 +1,47 @@
+title: Our Backyard Birds
+views:
+  - title: Backyard Birds
+    path: backyard-birds
+    icon: mdi:bird
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.backyard_birds
+            mode: overview
+            house_image: /local/backyard-birds/house.webp
+            image_base: /local/backyard-birds/birds
+            grid_options:
+              columns: 12
+              rows: 7
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.backyard_birds
+            mode: activity
+            house_image: /local/backyard-birds/house.webp
+            grid_options:
+              columns: 12
+              rows: 6
+      - type: grid
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.backyard_birds
+            mode: recent
+            house_image: /local/backyard-birds/house.webp
+      - type: grid
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.backyard_birds
+            mode: rare
+            house_image: /local/backyard-birds/house.webp
+      - type: grid
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.backyard_birds
+            mode: stats
+            house_image: /local/backyard-birds/house.webp

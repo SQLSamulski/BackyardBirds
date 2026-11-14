@@ -13,6 +13,7 @@ from backyard_birds.activity import activity_screens
 from backyard_birds.birdnet import BirdNETClient, BirdNETError, Snapshot
 from backyard_birds.cache import SnapshotCache
 from backyard_birds.config import DEFAULT_INK_STYLE
+from backyard_birds.ha_export import export_json
 from backyard_birds.live import to_day
 from backyard_birds.renderer import save_png
 from backyard_birds.selection import SelectionPolicy, SelectionStore
@@ -67,8 +68,9 @@ def render_snapshot(snapshot: Snapshot, directory: Path, *,
                   "images": {screen: hashlib.sha256(
                       (stage / f"{screen}.png").read_bytes()).hexdigest()
                       for screen in screens}}
+        export_json(day, snapshot, stage / "ha-summary.json")
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-        for name in [*(f"{screen}.png" for screen in screens), "status.json"]:
+        for name in [*(f"{screen}.png" for screen in screens), "ha-summary.json", "status.json"]:
             (stage / name).replace(directory / name)
 
 
