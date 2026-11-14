@@ -87,7 +87,7 @@ On narrow displays the heatmap becomes horizontally scrollable with labeled rows
 
 From a local repository checkout, run the offline art conversion:
 
-    python -m tools.export_ha_art --source-dir src/backyard_birds/assets/illustrations --house src/backyard_birds/assets/property-engraving.png --output-dir /YOUR/HA/config/www/backyard-birds
+    python -m backyard_birds.ha_art_export --source-dir src/backyard_birds/assets/illustrations --house src/backyard_birds/assets/property-engraving.png --output-dir /YOUR/HA/config/www/backyard-birds
 
 Alternatively, run it into a temporary folder and copy the resulting files to
 HA /config/www/backyard-birds/. It prefers bundled *.original.png master
