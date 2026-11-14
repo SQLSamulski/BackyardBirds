@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from tools.export_ha_art import export_house, export_illustrations
+from backyard_birds.ha_art_export import export_house, export_illustrations
 
 
 def test_export_prefers_original(tmp_path: Path):
