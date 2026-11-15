@@ -86,22 +86,22 @@ def test_continued_heading_and_number_are_shown_on_both_profiles(monkeypatch):
         assert "Bird 13" in text and "Bird 1" not in text
 
 
-def test_sync_lists_all_current_pages_and_omits_expired_continuations(tmp_path, monkeypatch):
-    from test_birdnet import api
+def test_sync_lists_all_current_pages_and_omits_expired_continuations(tmp_path):
+    from test_birdnet import api, row
 
     from backyard_birds.sync import render_snapshot
 
-    day = paginated_day()
-    snapshot = api()[0].fetch()
-    monkeypatch.setattr("backyard_birds.sync.to_day", lambda *args, **kwargs: day)
-    render_snapshot(snapshot, tmp_path)
+    records = [
+        row(index, commonName=f"Bird {index}", scientificName=f"Species species{suffix}")
+        for index, suffix in enumerate("abcdefghijklm", start=1)
+    ]
+    render_snapshot(api(records)[0].fetch(), tmp_path)
     status = json.loads((tmp_path / "status.json").read_text())
     assert status["activity_pages"] == 3
     assert status["playlist"] == ["backyard", "activity", "activity_2", "activity_3", "field_guide"]
     for screen, sha in status["images"].items():
         assert hashlib.sha256((tmp_path / f"{screen}.png").read_bytes()).hexdigest() == sha
-    day = paginated_day(1)
-    render_snapshot(snapshot, tmp_path)
+    render_snapshot(api(records[:1])[0].fetch(), tmp_path)
     status = json.loads((tmp_path / "status.json").read_text())
     assert status["activity_pages"] == 1
     assert "activity_2" not in status["playlist"] and "activity_3" not in status["images"]
