@@ -1,6 +1,6 @@
 /* Brittany's Backyard Birds — native, dependency-free Home Assistant custom card.
  * This file belongs in /config/www/backyard-birds-card.js and is loaded via /local/.
- * Data arrives through the HA REST sensor; browsers never call BirdNET-Go directly.
+ * Detection history comes from the Home Assistant Activity feed.
  */
 (() => {
   "use strict";
@@ -52,7 +52,7 @@
     ".tag{display:inline-flex;padding:5px 10px;border-radius:30px;background:#e3ede0;color:#315c40;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}",
     ".fact{max-width:65ch;color:#3e4b42;font-size:clamp(.9rem,1.3vw,1.04rem)}.action{display:inline-block;padding:10px 15px;border:1px solid #8ca691;border-radius:8px;text-decoration:none;font-weight:650;font-size:.85rem;margin-top:13px}",
     ".section{border-top:1px solid var(--bb-line);padding-top:16px;margin-top:16px}.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:13px}",
-    ".small{font-size:.79rem;color:var(--bb-muted)}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}",
+    ".small{font-size:.79rem;color:var(--bb-muted)}.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}",
     ".kpi{padding:12px 15px;background:#eef2e9;border:1px solid #dfe8d9;border-radius:10px}.kpi strong{display:block;font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:500}",
     ".kpi span{display:block;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:#51685b;font-weight:650}",
     ".chart{width:100%;height:auto;max-height:250px;display:block}.axis{font:10px system-ui,sans-serif;fill:#718377}.gridline{stroke:#dce5d9;stroke-width:1}.bar{fill:#77967d}",
@@ -68,13 +68,101 @@
     "@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}"
   ].join("");
 
+
+  const HOUR_MS = 60 * 60 * 1000;
+  const REFRESH_MS = 60 * 1000;
+  const activityRequests = new WeakMap();
+  const isSpecies = (value) => typeof value === "string" &&
+    value.trim() && !["unknown", "unavailable"].includes(value.toLowerCase());
+
+  function summarizeActivity(entries, entity, scientificEntity, end) {
+    const start = end - 24 * HOUR_MS;
+    const hourly = Array(24).fill(0);
+    const species = new Map();
+    const seen = new Set();
+    const events = [];
+    const scientific = entries.filter(entry => entry.entity_id === scientificEntity &&
+      isSpecies(entry.state) && Number.isFinite(entry.when))
+      .sort((a, b) => a.when - b.when);
+    let index = 0;
+
+    for (const entry of [...entries].sort((a, b) => a.when - b.when)) {
+      const timestamp = entry.when * 1000;
+      if (entry.entity_id !== entity || !isSpecies(entry.state) ||
+          !Number.isFinite(timestamp) || timestamp < start || timestamp >= end) continue;
+      const key = JSON.stringify([entry.when, entry.state]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      while (index + 1 < scientific.length &&
+             Math.abs(scientific[index + 1].when - entry.when) <
+             Math.abs(scientific[index].when - entry.when)) index++;
+      const scientificName = scientific[index] &&
+        Math.abs(scientific[index].when - entry.when) <= 1 ? scientific[index].state : "";
+      const bin = Math.floor((timestamp - start) / HOUR_MS);
+      const data = species.get(entry.state) || {
+        common_name: entry.state, scientific_name: "", total: 0, hourly: Array(24).fill(0)
+      };
+      if (scientificName) data.scientific_name = scientificName;
+      data.hourly[bin]++;
+      data.total++;
+      hourly[bin]++;
+      species.set(entry.state, data);
+      events.push({common_name: entry.state, timestamp: new Date(timestamp).toISOString()});
+    }
+
+    const rows = [...species.values()].sort((a, b) =>
+      b.total - a.total || a.common_name.localeCompare(b.common_name));
+    const recent = [...new Map(events.map(event => [event.common_name, event])).values()]
+      .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)).slice(0, 8);
+    return {
+      as_of: new Date(end).toISOString(),
+      sound_events_24h: events.length,
+      species_24h: rows.length,
+      featured: recent[0] && {
+        ...recent[0], scientific_name: species.get(recent[0].common_name).scientific_name
+      },
+      recent,
+      activity: {
+        hourly,
+        bin_starts: hourly.map((_, bin) => new Date(start + bin * HOUR_MS).toISOString()),
+        species: rows.slice(0, 12),
+        other_species_count: Math.max(0, rows.length - 12)
+      },
+      history_status: "Historical rarity is unavailable from the 24-hour Activity feed."
+    };
+  }
+
+  function loadActivity(hass, entity, scientificEntity) {
+    let sources = activityRequests.get(hass.connection);
+    if (!sources) {
+      sources = new Map();
+      activityRequests.set(hass.connection, sources);
+    }
+    const key = JSON.stringify([entity, scientificEntity]);
+    const end = Date.now();
+    const cached = sources.get(key);
+    if (cached && end - cached.requestedAt < REFRESH_MS) return cached.request;
+    const request = hass.callWS({
+      type: "logbook/get_events",
+      start_time: new Date(end - 24 * HOUR_MS).toISOString(),
+      end_time: new Date(end).toISOString(),
+      entity_ids: [entity, scientificEntity]
+    }).then(entries => summarizeActivity(entries, entity, scientificEntity, end));
+    sources.set(key, {requestedAt: end, request});
+    return request;
+  }
+
   class BackyardBirdsCard extends HTMLElement {
     setConfig(config) {
-      if (!config.entity || typeof config.entity !== "string")
-        throw new Error("Backyard Birds needs entity: sensor.backyard_birds");
+      if (typeof config.entity !== "string" || typeof config.scientific_entity !== "string" ||
+          !config.entity || !config.scientific_entity || config.entity === config.scientific_entity)
+        throw new Error("Backyard Birds needs separate common and scientific name entities");
       if (config.mode && !MODES.has(config.mode))
         throw new Error("Invalid Backyard Birds mode");
       this.config = {...config, mode: config.mode || "overview"};
+      this._requestedAt = undefined;
+      this._activity = undefined;
       if (!this.shadowRoot) {
         this.attachShadow({mode:"open"});
         const style = document.createElement("style");
@@ -84,25 +172,43 @@
         host.innerHTML = '<div class="wrap" aria-live="polite"></div>';
         this.shadowRoot.appendChild(host);
       }
+      this.refreshActivity();
+    }
+    connectedCallback() {
+      this.refreshActivity();
+      this._timer = setInterval(() => this.refreshActivity(), REFRESH_MS);
+    }
+    disconnectedCallback() {
+      clearInterval(this._timer);
+      this._requestedAt = undefined;
     }
     set hass(hass) {
       this._hass = hass;
-      if (!this.config || !this.shadowRoot) return;
-      const entity = hass.states[this.config.entity];
+      this.refreshActivity();
+    }
+    async refreshActivity() {
+      const hass = this._hass;
+      const config = this.config;
+      if (!this.isConnected || !hass || !config ||
+          Date.now() - this._requestedAt < REFRESH_MS) return;
+      const requestedAt = Date.now();
+      this._requestedAt = requestedAt;
       const container = this.shadowRoot.querySelector(".wrap");
-      if (!entity || ["unknown", "unavailable"].includes(entity.state)) {
-        container.innerHTML = '<h2>Our Backyard Birds</h2><p class="empty">Waiting for the BirdNET-Go summary sensor.</p>';
-        return;
+      if (!this._activity) container.textContent = "Loading Backyard Birds Activity…";
+      try {
+        const activity = await loadActivity(hass, config.entity, config.scientific_entity);
+        if (!this.isConnected || this._requestedAt !== requestedAt || this.config !== config) return;
+        this._activity = activity;
+        this.drawActivity(activity, "");
+      } catch (_) {
+        if (!this.isConnected || this._requestedAt !== requestedAt || this.config !== config) return;
+        if (this._activity) this.drawActivity(this._activity, "Showing the last available Activity data.");
+        else container.textContent = "Backyard Birds Activity is unavailable.";
       }
-      const a = entity.attributes || {};
-      if (a.schema !== 1 || !a.activity || !Array.isArray(a.activity.hourly)) {
-        container.innerHTML = '<h2>Our Backyard Birds</h2><p class="empty">The summary contract is missing or incompatible.</p>';
-        return;
-      }
-      const timestamp = Date.parse(a.as_of);
-      const stale = a.stale === true || !Number.isFinite(timestamp) ||
-        Date.now() - timestamp > 25 * 60000;
-      const tag = stale ? '<div class="stale">Earlier field notes — source data is stale</div>' : "";
+    }
+    drawActivity(a, warning) {
+      const container = this.shadowRoot.querySelector(".wrap");
+      const tag = warning ? '<div class="stale">' + escapeHTML(warning) + '</div>' : "";
       const head = '<header class="top"><div><div class="eyebrow">A little window into nature</div>' +
         '<h1>Our Backyard Birds</h1><div class="subtitle">A field guide to the birds heard at home</div></div>' +
         this.house() + '</header>';
@@ -115,8 +221,8 @@
         default: body = this.overview(a); break;
       }
       container.innerHTML = head + tag + body +
-        '<footer class="foot"><span>Sound events, not individual birds</span><span>' +
-        escapeHTML(a.sample ? "Sample data" : "BirdNET-Go · Updated " + fmtTime(a.as_of)) +
+        '<footer class="foot"><span>Recorded by Home Assistant Activity</span><span>' +
+        escapeHTML("Updated " + fmtTime(a.as_of)) +
         '</span></footer>';
       for (const img of container.querySelectorAll("img[data-fallback]")) {
         img.addEventListener("error", () => img.classList.add("broken"), {once:true});
@@ -142,29 +248,22 @@
     }
     overview(a) {
       const b = a.featured || {};
-      const link = safeURL(b.url);
-      const action = link ? '<a class="action" href="' + escapeHTML(link) +
-        '" target="_blank" rel="noopener noreferrer">Learn &amp; listen ↗</a>' : "";
-      const badges = b.first_observation ? "New in our record" :
-        (b.rarity === "rare" || b.rarity === "very_rare" ? "Uncommon visitor" : "Latest heard");
       return '<div class="overview">' + this.illustration(b.scientific_name) +
-        '<div><span class="tag">' + escapeHTML(badges) + '</span>' +
-        '<p class="small">Heard ' + escapeHTML(fmtAge(b.timestamp)) + '</p>' +
+        '<div><span class="tag">Latest heard</span>' +
+        (b.timestamp ? '<p class="small">Heard ' + escapeHTML(fmtAge(b.timestamp)) + '</p>' : "") +
         '<h2 class="species">' + escapeHTML(b.common_name || "Listening for birds") + '</h2>' +
         '<div class="latin">' + escapeHTML(b.scientific_name || "") + '</div>' +
-        '<p class="fact">' + escapeHTML(b.fact || "Waiting for the next sound.") + '</p>' +
-        action + '</div></div>' +
+        '</div></div>' +
         '<div class="section">' + this.kpis(a) + '</div>' +
-        '<div class="mini"><section class="section"><div class="section-title"><h3>Activity · 24 hours</h3><span class="small">Sound events</span></div>' +
+        '<div class="mini"><section class="section"><div class="section-title"><h3>Activity · 24 hours</h3><span class="small">Recorded detections</span></div>' +
         this.chart(a.activity) + '</section><section class="section"><div class="section-title"><h3>Recently heard</h3></div>' +
         this.recentList(a, 4) + '</section></div>';
     }
     kpis(a) {
       const total = numeric(a.sound_events_24h);
       const species = numeric(a.species_24h);
-      const rare = Array.isArray(a.rare) ? a.rare.length : 0;
       return '<div class="kpis">' +
-        [['Sound events', total], ['Species heard', species], ['Rare finds', a.rarity_assessed ? rare : "—"]]
+        [['Recorded detections', total], ['Species heard', species]]
         .map(([label,value]) => '<div class="kpi"><strong>' + escapeHTML(value) +
           '</strong><span>' + escapeHTML(label) + '</span></div>').join("") + '</div>';
     }
@@ -172,15 +271,15 @@
       const values = activity && Array.isArray(activity.hourly) ? activity.hourly.slice(0, 24) : [];
       if (values.length !== 24) return '<p class="empty">Activity data unavailable</p>';
       const max = Math.max(1, ...values.map(numeric));
-      const base = 165, top = 18, width = 700, height = 195;
+      const base = 165, width = 700, height = 195;
       const bars = values.map((v, index) => {
         const h = Math.round(numeric(v) / max * 136);
         const x = 24 + index * 28;
         return '<rect class="bar" x="' + x + '" y="' + (base - h) +
           '" width="19" height="' + h + '" rx="3"><title>' +
-          escapeHTML(v) + ' sound events</title></rect>';
+          escapeHTML(v) + ' recorded detections</title></rect>';
       }).join("");
-      return '<svg class="chart" role="img" aria-label="Bar chart of hourly bird detections over the last 24 hours" ' +
+      return '<svg class="chart" role="img" aria-label="Bar chart of hourly recorded detections over the last 24 hours" ' +
         'viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
         '<path class="gridline" d="M24 165H690M24 92H690M24 20H690"/>' + bars +
         '<text x="25" y="188" class="axis">24h ago</text>' +
@@ -188,13 +287,10 @@
     }
     recentList(a, count) {
       const birds = (Array.isArray(a.recent) ? a.recent : []).slice(0, count);
-      if (!birds.length) return '<p class="empty">No birds heard in this window.</p>';
+      if (!birds.length) return '<p class="empty">No bird detections recorded in this window.</p>';
       return '<ul class="list">' + birds.map(b => {
-        const url = safeURL(b.url);
-        const label = '<span class="species-name">' + escapeHTML(b.common_name) + '</span>';
-        return '<li class="bird-row">' +
-          (url ? '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
-            label + '</a>' : label) +
+        return '<li class="bird-row"><span class="species-name">' +
+          escapeHTML(b.common_name) + '</span>' +
           '<span class="when">' + escapeHTML(fmtTime(b.timestamp)) + '</span></li>';
       }).join("") + '</ul>';
     }
@@ -203,15 +299,7 @@
         this.recentList(a, 8);
     }
     rare(a) {
-      const birds = Array.isArray(a.rare) ? a.rare : [];
-      if (!a.rarity_assessed) return '<h2>Rare finds</h2><p class="empty">' +
-        escapeHTML(a.history_status || "More history needed to assess backyard rarity.") + '</p>';
-      return '<div class="section-title"><h2>Rare finds</h2><span class="small">Uncommon in our own recordings</span></div>' +
-        (birds.length ? '<ul class="list">' + birds.map(b =>
-          '<li class="bird-row"><span class="species-name">' +
-          escapeHTML(b.common_name) + '</span><span class="small"><i>' +
-          escapeHTML(b.scientific_name) + '</i></span></li>').join("") + '</ul>' :
-          '<p class="empty">No uncommon visitors recorded in this window.</p>');
+      return '<h2>Rare finds</h2><p class="empty">' + escapeHTML(a.history_status) + '</p>';
     }
     stats(a) {
       return '<h2>Today in the backyard</h2><div class="section">' + this.kpis(a) +
@@ -222,7 +310,7 @@
       const rows = a.activity && Array.isArray(a.activity.species) ? a.activity.species : [];
       const starts = a.activity && Array.isArray(a.activity.bin_starts) ?
         a.activity.bin_starts : [];
-      let matrix = '<h2>Bird activity</h2><p class="small">Last 24 hours · acoustic detections per hour</p>' +
+      let matrix = '<h2>Bird activity</h2><p class="small">Last 24 hours · recorded detections per hour</p>' +
         this.chart(a.activity);
       if (!rows.length || starts.length !== 24) return matrix;
       matrix += '<div class="section"><div class="section-title"><h3>By species</h3><span class="small">Top ' +
@@ -240,7 +328,7 @@
           const n = numeric(values[i]);
           const level = n <= 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 12 ? 3 : 4;
           matrix += '<span class="cell level' + level + '" title="' +
-            escapeHTML(row.common_name) + ': ' + n + ' sound events"></span>';
+            escapeHTML(row.common_name) + ': ' + n + ' recorded detections"></span>';
         }
         matrix += '<span class="total">' + escapeHTML(row.total) + '</span></div>';
       });

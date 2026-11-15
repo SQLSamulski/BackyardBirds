@@ -1,130 +1,60 @@
-# Home Assistant color field guide (PR review candidate)
+# Home Assistant color field guide
 
-## Outcome
+The Birds dashboard shows Last Heard, 24-hour activity, a species heatmap,
+Recently Heard, and statistics. The custom card reads the Home Assistant
+Activity feed for the Backyard MQTT entities through the signed-in HA session.
 
-This is a responsive LCD/mobile/tablet/desktop counterpart to our e-ink field guide.
-It emphasizes Last Heard and the rolling 24-hour activity chart, with separate cards
-for Recently Heard, Rare Finds and summary statistics.
+## Install
 
-The visual direction is cream field-guide paper, fern/spruce green, muted copper,
-classic serif headings, the custom house illustration and scientific bird art.
-This is not Pokemon styling, nor a screenshot scaled from e-ink.
+1. Confirm that the Backyard MQTT device has common-name and scientific-name
+   sensors and that their records appear in Home Assistant Activity.
+2. Copy `ha/www/backyard-birds-card.js` to `/config/www/backyard-birds-card.js`.
+3. In **Settings → Dashboards → Resources**, register
+   `/local/backyard-birds-card.js?v=2` as a JavaScript module.
+4. Import the view from `ha/dashboard.yaml`. Set `entity` to the common-name
+   sensor and `scientific_entity` to its matching scientific-name sensor. The
+   defaults point at BirdNET-Go Backyard. For an existing Overview dashboard,
+   add the cards inside its Birds subview and retain its visibility conditions
+   and back path.
 
-## Architectural decisions
+The card uses Home Assistant's `logbook/get_events` WebSocket command. Its
+rolling window contains the entries Home Assistant recorded for the common-name
+sensor. Separate reports of the same species count separately when both appear
+in Activity. Unknown and unavailable transitions are excluded. Home Assistant
+may omit repeated reports that never produce a recorded transition, so counts
+describe recorded detections. Scientific names are matched to the nearby
+scientific-name entry for artwork lookup. With no matching name the card shows
+its fallback artwork.
 
-- Existing BirdNET-Go read-only snapshot and historical selection remain authoritative.
-- Sync emits a bounded semantic ha-summary.json from the SAME snapshot as the e-ink screens.
-- Existing frame server optionally serves /ha/summary.json with a separate
-  X-Backyard-Token header. Omission leaves the endpoint disabled (404).
-- Home Assistant REST sensor makes the authenticated read. The browser only sees
-  the ordinary HA entity and local /local/ artwork, not credentials or raw recordings.
-- The card is dependency-free JS, native Lovelace, and responsive with CSS grid.
-- A click on Learn & Listen opens the relevant BirdNET-Go detection. This is
-  LAN-only by default, even when HA itself is remote via Nabu Casa.
-- E-ink/Terminus/HA MQTT behavior is unchanged unless the owner opts in.
+Historical rarity and BirdNET-Go detection links require information beyond
+these Activity records. The default dashboard omits Rare Finds and uses
+recorded activity for the counts and heatmap.
 
-## 1. Enable read-only feed on Unraid
+The standalone dashboard requires no Unraid REST route, token, or HA summary
+sensor. The older optional summary export and FrameServer endpoint can still
+serve existing consumers. Other BackyardBirds displays continue using their
+existing snapshot pipeline.
 
-After PR review, create a strong random token outside Git. Put it in an appdata
-file such as /mnt/user/appdata/backyard-birds/secrets/ha-read-token.
-Use appropriate file ownership/permissions for the existing container user.
+## Optional color artwork
 
-Add this optional field to the EXISTING local terminus.json configuration
-(saved under appdata/config):
+Export reviewed local illustrations to `/config/www/backyard-birds/` using
+the offline exporter. It prefers bundled `*.original.png` masters:
 
-    "ha_token_file": "../secrets/ha-read-token"
+```sh
+python -m backyard_birds.ha_art_export --source-dir src/backyard_birds/assets/illustrations --house src/backyard_birds/assets/property-engraving.png --output-dir /YOUR/HA/config/www/backyard-birds
+```
 
-Paths are resolved relative to the config folder; adjust to your layout.
-The token is never committed or put into browser JS. Restart the companion after
-backing up its current config/container release.
+The dashboard uses `house.webp` and files such as
+`birds/colaptes_auratus.webp`. Only export approved artwork.
 
-On the LAN verify a GET to:
-    http://UNRAID_LAN_IP:8765/ha/summary.json
+## Verify and roll back
 
-with the private HTTP header X-Backyard-Token. Expected 200 JSON; 403 without
-correct token; 404 if disabled; 503 if the summary is not ready.
-
-## 2. Add the REST sensor to Home Assistant
-
-Add one secret to HA secrets.yaml:
-
-    backyard_birds_token: "YOUR_DIFFERENT_RANDOM_TOKEN"
-
-Copy ha/rest-sensor.yaml as an additional item under top-level rest: in
-configuration.yaml; replace UNRAID_LAN_IP with your actual Unraid IP.
-Do not duplicate the rest: key if it already exists.
-
-Check HA configuration, restart HA, and verify sensor.backyard_birds exists
-with featured, recent, activity and source timestamps in its attributes.
-Its state is the count of 24-hour sound events, not individual birds.
-
-HA Recorder may accumulate large changing attributes at 120-second intervals.
-Consider excluding sensor.backyard_birds from Recorder after confirming the
-display; excluding history storage does NOT stop normal live dashboard updates.
-
-## 3. Install the custom card
-
-Copy ha/www/backyard-birds-card.js to:
-    /config/www/backyard-birds-card.js
-
-Settings -> Dashboards -> Resources -> add JavaScript module:
-    /local/backyard-birds-card.js?v=1
-
-Import ha/dashboard.yaml as a YAML dashboard (or create the cards in the Raw
-configuration editor), and verify the entity_id used by the card.
-
-Supported modes:
-- overview: latest species, featured art, fact, activity and recent detections
-- activity: 24-hour event bars and top 12 species hourly color heatmap
-- recent: latest eight DISTINCT species, each linking to BirdNET-Go
-- rare: locally uncommon findings, only if adequately assessed
-- stats: 24-hour KPIs and chart
-
-Sections view plus custom-card media queries supports mobile, tablet and desktop.
-On narrow displays the heatmap becomes horizontally scrollable with labeled rows.
-
-## 4. Optional color artwork
-
-From a local repository checkout, run the offline art conversion:
-
-    python -m backyard_birds.ha_art_export --source-dir src/backyard_birds/assets/illustrations --house src/backyard_birds/assets/property-engraving.png --output-dir /YOUR/HA/config/www/backyard-birds
-
-Alternatively, run it into a temporary folder and copy the resulting files to
-HA /config/www/backyard-birds/. It prefers bundled *.original.png master
-images and falls back to existing native artwork if no original exists.
-This is NOT an approval process: only supply properly licensed/reviewed source
-images, particularly when exporting additional E1004 color candidates.
-The initial shipped artworks include limited species coverage, not full color
-images for every bird. Where absent, the card shows a deliberate decorative
-placeholder. Adding properly reviewed color artwork by scientific name later
-requires NO code changes.
-
-Example file:
-    /config/www/backyard-birds/birds/colaptes_auratus.webp
-
-The house header:
-    /config/www/backyard-birds/house.webp
-
-The dashboard never embeds OpenRouter API keys or makes paid model requests.
-
-## Testing
-
-1. Latest event changes: card responds when the HA REST sensor refreshes.
-2. Repeated calls from one species: recent list remains DISTINCT; counts retain
-   all sound events.
-3. Rolling 24-hour chart across midnight or DST: same UTC bins as e-ink.
-4. No activity: useful empty states, not fake birds.
-5. BirdNET-Go down: stale source status appears, prior data preserved.
-6. Unavailable art: fallback remains legible. Test one reviewed color bird image.
-7. Token absent/wrong: 403 or 404; not anonymously readable.
-8. Physical mobile/tablet/desktop and HA Android app tests before Christmas.
-
-## Failure and rollback
-
-The new endpoint is disabled until ha_token_file is configured. If HA sensor
-fails, no e-ink functionality should be affected. Rollback by removing the
-optional token field and HA REST sensor, resource, and dashboard. Restore the
-previous pinned Unraid image if necessary.
-
-This PR is development code only. No live HA, Unraid, BirdNET, Terminus or
-TRMNL configuration has been changed, and no physical acceptance is claimed.
+- Compare the Last Heard card and recent species against Activity for the same
+  entities. Compare hourly totals over the same 24-hour window.
+- Check that two separately recorded reports of the same species count twice,
+  while unavailable transitions and duplicate copies of the same entry do not.
+- Verify the empty state and that the card reports temporary query failures.
+- Check desktop and Companion app layout and confirm the Birds back arrow and
+  visibility conditions in the host Overview dashboard.
+- To revert, restore the prior Birds subview card configuration and remove the
+  JavaScript resource if no other cards use it.

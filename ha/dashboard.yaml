@@ -10,7 +10,8 @@ views:
         column_span: 3
         cards:
           - type: custom:backyard-birds-card
-            entity: sensor.backyard_birds
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
             mode: overview
             house_image: /local/backyard-birds/house.webp
             image_base: /local/backyard-birds/birds
@@ -21,7 +22,8 @@ views:
         column_span: 3
         cards:
           - type: custom:backyard-birds-card
-            entity: sensor.backyard_birds
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
             mode: activity
             house_image: /local/backyard-birds/house.webp
             grid_options:
@@ -30,18 +32,14 @@ views:
       - type: grid
         cards:
           - type: custom:backyard-birds-card
-            entity: sensor.backyard_birds
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
             mode: recent
             house_image: /local/backyard-birds/house.webp
       - type: grid
         cards:
           - type: custom:backyard-birds-card
-            entity: sensor.backyard_birds
-            mode: rare
-            house_image: /local/backyard-birds/house.webp
-      - type: grid
-        cards:
-          - type: custom:backyard-birds-card
-            entity: sensor.backyard_birds
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
             mode: stats
             house_image: /local/backyard-birds/house.webp
