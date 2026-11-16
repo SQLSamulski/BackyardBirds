@@ -1,0 +1,211 @@
+title: Our Backyard Birds
+views:
+  - title: Birds
+    path: birds
+    icon: mdi:bird
+    subview: true
+    back_path: /lovelace/0
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
+            mode: stats
+            birdnet_url: http://birdnet-go.example.invalid:8180
+            grid_options:
+              columns: full
+              rows: auto
+            card_mod:
+              style: |
+                :host {
+                  --bb-ink: var(--primary-text-color) !important;
+                  --bb-muted: var(--secondary-text-color) !important;
+                  --bb-paper: var(--ha-card-background, var(--card-background-color)) !important;
+                  --bb-line: var(--divider-color) !important;
+                }
+                .top, .foot, .stale { display: none !important; }
+                .wrap { padding: 16px !important; }
+                h2, .kpi strong { font-family: inherit !important; }
+          - type: heading
+            heading: Last heard
+            icon: mdi:bird
+            badges:
+              - type: entity
+                entity: sensor.backyard_birdnet_go_backyard_sound_level
+                show_icon: true
+                show_state: true
+                tap_action:
+                  action: more-info
+          - type: markdown
+            text_only: true
+            content: |
+              {% if has_value('sensor.birdnet_go_backyard_last_species') %}
+              ## {{ states('sensor.birdnet_go_backyard_last_species') }}
+              {% endif %}
+            grid_options:
+              columns: full
+              rows: auto
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            card_mod:
+              style: |
+                :host { container-type: inline-size; }
+                #root { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+                #root > * { min-width: 0; }
+                #root > :nth-child(3) { grid-column: 1 / -1; }
+                @container (max-width: 540px) {
+                  #root { grid-template-columns: minmax(0, 1fr); }
+                  #root > :nth-child(2) { order: 3; }
+                }
+            cards:
+              - type: conditional
+                conditions:
+                  - condition: template
+                    value_template: >-
+                      {{ has_value('image.backyard_bird_photo')
+                         and state_attr('image.backyard_bird_photo', 'photo_available') == true
+                         and has_value('sensor.birdnet_go_backyard_scientific_name')
+                         and state_attr('image.backyard_bird_photo', 'photo_species')
+                             == states('sensor.birdnet_go_backyard_scientific_name') }}
+                card:
+                  type: picture-entity
+                  entity: image.backyard_bird_photo
+                  show_name: false
+                  show_state: false
+              - type: markdown
+                card_mod:
+                  style:
+                    .: |
+                      ha-card { height: 100%; }
+                    ha-markdown $: |
+                      audio {
+                        display: var(--backyard-birds-audio-display, none);
+                        width: 100%;
+                      }
+                content: |
+                  {% set scientific = states('sensor.birdnet_go_backyard_scientific_name') -%}
+                  {% set detection = 'sensor.backyard_bird_detection' -%}
+                  {% set matches = scientific == state_attr(detection, 'scientific_name') -%}
+                  {% set observed = as_datetime(state_attr(detection, 'observed_at'), none) if matches else none -%}
+                  {% set confidence = state_attr(detection, 'confidence') if matches else none -%}
+                  {% set notes = {
+                    "Cyanocitta cristata": "Stores acorns for later meals. Its varied calls can include imitations of hawks.",
+                    "Anas crecca": "A small dabbling duck that feeds in shallow water, gathering seeds and tiny aquatic animals.",
+                    "Corvus brachyrhynchos": "Crows often remain in family groups year-round. Young from earlier years may stay with their parents.",
+                    "Corvus ossifragus": "Listen for a short, nasal call, often given as two notes. Voice helps distinguish Fish Crows from American Crows.",
+                    "Colaptes auratus": "Unlike most woodpeckers, flickers often forage on the ground, probing the soil for ants and other insects.",
+                    "Thryothorus ludovicianus": "A small wren with a remarkably strong voice. Its bright song often reveals its presence before the bird comes into view.",
+                    "Melanerpes carolinus": "A long, pointed tongue helps this woodpecker reach insects hidden deep in the crevices of bark.",
+                    "Pipilo erythrophthalmus": "Listen for rustling leaves beneath shrubs. Towhees hop backward, scratching with both feet to uncover food.",
+                    "Dryobates pubescens": "This small woodpecker forages nimbly on slender twigs and plant stems.",
+                    "Picoides pubescens": "This small woodpecker forages nimbly on slender twigs and plant stems.",
+                    "Zonotrichia albicollis": "Look for a white throat and yellow markings near the bill. This sparrow often visits backyards for seeds.",
+                    "Sphyrapicus varius": "This woodpecker drills orderly rows of shallow sap wells in bark. Other animals also visit these feeding places."
+                  } -%}
+                  {% if has_value('sensor.birdnet_go_backyard_scientific_name') %}
+                  ## *{{ scientific }}*
+
+                  **Observed**<br>
+                  {{ as_local(observed).strftime('%b %d, %Y · %I:%M:%S %p %Z') if observed else 'Waiting for observation details' }}
+
+                  {% set recording_id = states(detection) %}
+                  {% if observed and state_attr(detection, 'has_clip') == true and recording_id | regex_match('^[1-9][0-9]*$') %}
+                  <audio controls preload="none" aria-label="Last Heard recording" style="width:100%" src="http://birdnet-go.example.invalid:8180/api/v2/audio/{{ recording_id }}"></audio>
+                  {% endif %}
+
+                  **BirdNET-Go rarity**<br>
+                  {{ (state_attr(detection, 'rarity') or 'Not assessed') if matches else 'Not assessed' }}{% if matches and state_attr(detection, 'first_recorded') %} · First recorded{% endif %}
+
+                  {% if is_number(confidence) %}
+                  **Confidence** · {{ (confidence | float * 100) | round(1) }}%
+                  {% endif %}
+
+                  {% if scientific in notes %}
+                  {{ notes[scientific] }}
+                  {% endif %}
+                  {% endif %}
+              - type: conditional
+                conditions:
+                  - condition: template
+                    value_template: >-
+                      {{ has_value('image.backyard_bird_photo')
+                         and state_attr('image.backyard_bird_photo', 'photo_available') == true
+                         and has_value('sensor.birdnet_go_backyard_scientific_name')
+                         and state_attr('image.backyard_bird_photo', 'photo_species')
+                             == states('sensor.birdnet_go_backyard_scientific_name') }}
+                card:
+                  type: markdown
+                  text_only: true
+                  content: >-
+                    *Species photo: {{ state_attr('image.backyard_bird_photo', 'photo_credit') or 'Avicommons' }}
+                    · {{ state_attr('image.backyard_bird_photo', 'photo_license') or 'Avicommons' }}*
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Recent detections
+            icon: mdi:timeline-clock-outline
+          - type: logbook
+            entities:
+              - sensor.birdnet_go_backyard_last_species
+            hours_to_show: 24
+            grid_options:
+              columns: full
+              rows: 4
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:backyard-birds-card
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
+            mode: trend
+            birdnet_url: http://birdnet-go.example.invalid:8180
+            grid_options:
+              columns: full
+              rows: auto
+            card_mod:
+              style: |
+                :host {
+                  --bb-ink: var(--primary-text-color) !important;
+                  --bb-muted: var(--secondary-text-color) !important;
+                  --bb-paper: var(--ha-card-background, var(--card-background-color)) !important;
+                  --bb-line: var(--divider-color) !important;
+                }
+                .top, .foot, .stale { display: none !important; }
+                .wrap { padding: 16px !important; }
+                h2, .kpi strong { font-family: inherit !important; }
+          - type: custom:backyard-birds-card
+            entity: sensor.birdnet_go_backyard_last_species
+            scientific_entity: sensor.birdnet_go_backyard_scientific_name
+            mode: heatmap
+            birdnet_url: http://birdnet-go.example.invalid:8180
+            grid_options:
+              columns: full
+              rows: auto
+            card_mod:
+              style: |
+                :host {
+                  --bb-ink: var(--primary-text-color) !important;
+                  --bb-muted: var(--secondary-text-color) !important;
+                  --bb-paper: var(--ha-card-background, var(--card-background-color)) !important;
+                  --bb-line: var(--divider-color) !important;
+                }
+                .top, .foot, .stale { display: none !important; }
+                .wrap { padding: 16px !important; }
+                h2, .kpi strong { font-family: inherit !important; }
+                .bird-plot { margin-top: 28px; }
+                .modebar { position: absolute !important; inset: -26px 0 auto auto !important; display: flex !important; gap: 4px; background: transparent !important; }
+                .modebar-group { display: inline-flex !important; background: transparent !important; }
+                .modebar-btn { display: inline-grid !important; place-items: center; padding: 3px 4px !important; border-radius: 3px; }
+                .modebar-btn[data-title*="link" i] { display: none !important; }
+          - type: custom:backyard-birds-first-observations
+            birdnet_url: http://birdnet-go.example.invalid:8180
+            grid_options:
+              columns: full
+              rows: auto

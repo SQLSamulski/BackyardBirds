@@ -46,10 +46,17 @@ def test_one_shot_runner_syncs_and_hands_off_without_duplicate_resources(tmp_pat
     credentials.write_text(json.dumps({"access_token": "FAKE-JWT-SECRET"}))
     config = service_config() | {"credentials_file": credentials,
                                 "listen_host": "127.0.0.1", "listen_port": 8765}
+
+    def fake_frame_server(frames, host, port, *, ha_json, ha_token):
+        assert (frames, host, port) == (state / "frames", "127.0.0.1", 8765)
+        assert ha_json == directory / "ha-summary.json"
+        assert ha_token is None
+        return nullcontext()
+
     with httpx.Client(transport=httpx.MockTransport(server.handler)) as transport:
         client = TerminusClient(ORIGIN, credentials, client=transport)
         monkeypatch.setattr(module, "TerminusClient", lambda *a: client)
-        monkeypatch.setattr(module, "FrameServer", lambda *a: nullcontext())
+        monkeypatch.setattr(module, "FrameServer", fake_frame_server)
         monkeypatch.setattr(module, "collect", lambda *a: True)
         monkeypatch.setattr(module, "datetime", SimpleNamespace(now=lambda tz: NOW))
         run(config, tmp_path / "data", directory, state, execute=True, once=True)

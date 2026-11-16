@@ -43,7 +43,8 @@ def load_config(path: Path) -> dict:
     config.setdefault("listen_port", 8765)
     if type(config["listen_port"]) is not int or not 1024 <= config["listen_port"] <= 65535:
         raise ValueError("Use a nonprivileged image-server port")
-    for key in ("credentials_file", "illustration_job", "illustration_key_file", "budget_ledger"):
+    for key in ("credentials_file", "illustration_job", "illustration_key_file", "budget_ledger",
+                "ha_token_file"):
         config[key] = (path.parent / config[key]).resolve() if config.get(key) else None
     if not config["credentials_file"]:
         raise ValueError("Configure a local Terminus credentials_file")
@@ -185,7 +186,14 @@ def run(config: dict, data_dir: Path, render_dir: Path, state_dir: Path, *,
             # Authenticate/validate before starting a collector, listener or account mutation.
             known = load_state(state_dir).get("resources", {}).get("device_id")
             api.device(config.get("device_id") or known)
-            with FrameServer(state_dir / "frames", config["listen_host"], config["listen_port"]):
+            ha_token_file = config.get("ha_token_file")
+            ha_token = ha_token_file.read_text("utf-8").strip() if ha_token_file else None
+            if ha_token is not None and (len(ha_token) < 24 or len(ha_token) > 256
+                                         or any(ch.isspace() for ch in ha_token)):
+                raise ValueError("Invalid HA read-token file")
+            with FrameServer(state_dir / "frames", config["listen_host"], config["listen_port"],
+                             ha_json=render_dir / "ha-summary.json",
+                             ha_token=ha_token):
                 while True:
                     started = time.monotonic()
                     overrides = controls() if controls else {}

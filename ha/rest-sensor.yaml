@@ -1,0 +1,29 @@
+# Append this item to the top-level rest: list in configuration.yaml.
+# Add backyard_birds_token to secrets.yaml. Replace UNRAID_LAN_IP.
+- resource: "http://UNRAID_LAN_IP:8765/ha/summary.json"
+  scan_interval: 120
+  timeout: 10
+  headers:
+    X-Backyard-Token: !secret backyard_birds_token
+  sensor:
+    - name: "Backyard Birds"
+      unique_id: backyard_birds_color_field_guide
+      value_template: "{{ value_json.sound_events_24h }}"
+      unit_of_measurement: "events"
+      icon: mdi:bird
+      json_attributes:
+        - schema
+        - as_of
+        - fetched_at
+        - timezone
+        - stale
+        - sample
+        - sound_events_24h
+        - species_24h
+        - featured
+        - recent
+        - activity
+        - rare
+        - rarity_assessed
+        - history_status
+        - dashboard_url
