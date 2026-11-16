@@ -80,8 +80,14 @@ views:
                   show_state: false
               - type: markdown
                 card_mod:
-                  style: |
-                    ha-card { height: 100%; }
+                  style:
+                    .: |
+                      ha-card { height: 100%; }
+                    ha-markdown $: |
+                      audio {
+                        display: var(--backyard-birds-audio-display, none);
+                        width: 100%;
+                      }
                 content: |
                   {% set scientific = states('sensor.birdnet_go_backyard_scientific_name') -%}
                   {% set detection = 'sensor.backyard_bird_detection' -%}

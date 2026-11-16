@@ -4,7 +4,9 @@ import {test} from "node:test";
 
 globalThis.HTMLElement = class {};
 globalThis.window = {};
-globalThis.customElements = {get: () => undefined, define() {}};
+globalThis.location = undefined;
+let BirdCard;
+globalThis.customElements = {get: () => undefined, define(_name, card) { BirdCard = card; }};
 
 const code = await readFile(new URL("../www/backyard-birds-card.js", import.meta.url), "utf8");
 const subject = await import("data:text/javascript;base64," + Buffer.from(
@@ -78,4 +80,26 @@ test("does not use a stale or non-local rarity rating", async t => {
     rarity: {date: "2026-11-15", location_based: false, status: "rare"},
   }));
   assert.equal(await subject.birdnetRating("Corvus ossifragus", "2026-11-15", origin + ":8084"), null);
+});
+
+
+test("an HTTPS dashboard skips HTTP BirdNET-Go and keeps the MQTT counts", async t => {
+  t.mock.property(globalThis, "location", {protocol: "https:"});
+  const fetch = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("unexpected fetch");
+  });
+  await assert.rejects(subject.birdnetGet("health", {}, origin), /local Home Assistant connection/);
+  assert.equal(fetch.mock.callCount(), 0);
+
+  const html = BirdCard.prototype.stats({
+    fallback: true, sound_events_24h: 41, species_24h: 12, rare_species_24h: 2,
+  });
+  assert.match(html, /Activity entries/);
+  assert.match(html, /Species heard/);
+  assert.doesNotMatch(html, /Rare species/);
+
+  const local = BirdCard.prototype.stats({
+    sound_events_24h: 190, species_24h: 11, rare_species_24h: 0,
+  });
+  assert.match(local, /Rare species/);
 });

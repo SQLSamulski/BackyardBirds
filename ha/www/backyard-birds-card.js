@@ -21,6 +21,9 @@ export async function birdnetGet(path, params = {}, origin) {
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Invalid BirdNET-Go address");
   }
+  if (globalThis.location?.protocol === "https:" && url.protocol === "http:") {
+    throw new Error("BirdNET-Go requires the local Home Assistant connection");
+  }
   url.search = new URLSearchParams(params);
   const response = await fetch(url, {
     credentials: "omit", signal: AbortSignal.timeout(10_000)
@@ -404,11 +407,13 @@ function loadBirdnetActivity(hours, zone, origin) {
           try {
             activity = await loadBirdnetActivity(this._hours, hass.config?.time_zone, config.birdnet_url);
           } catch (_) {
-            if (this._activity?.source === "birdnet" &&
-                this._activity.activity.end - this._activity.activity.start === this._hours * HOUR) {
-              activity = {...this._activity, stale: true, rare_species_24h: null};
-            }
+            // Use the current MQTT Activity when the browser cannot reach BirdNET-Go.
           }
+        }
+        if (!this.isConnected || this._requestedAt !== requestedAt || this.config !== config) return;
+        if (config.mode === "stats") {
+          document.documentElement.style.setProperty("--backyard-birds-audio-display",
+            activity ? "block" : "none");
         }
         if (!activity) {
           activity = await loadActivity(hass, config.entity, config.scientific_entity, this._hours);
@@ -419,7 +424,10 @@ function loadBirdnetActivity(hours, zone, origin) {
         this.drawActivity(activity, activity.stale ? "Showing the last loaded BirdNET-Go data." : "");
       } catch (_) {
         if (!this.isConnected || this._requestedAt !== requestedAt || this.config !== config) return;
-        if (this._activity) this.drawActivity(this._activity, "Showing the last available Activity data.");
+        if (this._activity) {
+          const previous = {...this._activity, stale: true, rare_species_24h: null};
+          this.drawActivity(previous, "Showing the last available activity data.");
+        }
         else container.textContent = "Backyard Birds Activity is unavailable.";
       }
     }
@@ -657,13 +665,16 @@ function loadBirdnetActivity(hours, zone, origin) {
     stats(a) {
       const metrics = [
         [a.fallback ? "Activity entries" : "Recorded detections", a.sound_events_24h],
-        ["Species heard", a.species_24h],
-        ["Rare species", a.rare_species_24h ?? "—"]
+        ["Species heard", a.species_24h]
       ];
+      if (!a.fallback && !a.stale && a.rare_species_24h != null) {
+        metrics.push(["Rare species", a.rare_species_24h]);
+      }
       return '<div class="birds-summary"><div class="birds-title"><h2>Our Backyard Birds</h2>' +
         '<p>' + (a.fallback ? 'Home Assistant Activity entries · last 24 hours' :
           a.stale ? 'Last loaded BirdNET-Go data · 24 hours' : 'Recorded activity · last 24 hours') +
-        '</p></div><div class="summary-counts">' +
+        '</p></div><div class="summary-counts" style="grid-template-columns:repeat(' +
+        metrics.length + ',minmax(0,1fr))">' +
         metrics.map(([label, value]) => '<div class="kpi"><strong>' + escapeHTML(value) +
           '</strong><span>' + escapeHTML(label) + '</span></div>').join("") + '</div></div>';
     }

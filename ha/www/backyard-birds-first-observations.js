@@ -1,6 +1,6 @@
 import {
   birdnetDetections, birdnetGet, birdnetRating, notableLabel, stationDate
-} from "./backyard-birds-card.js?v=3";
+} from "./backyard-birds-card.js?v=4";
 
 class BackyardBirdsFirstObservations extends HTMLElement {
   setConfig(config) {
@@ -14,6 +14,7 @@ class BackyardBirdsFirstObservations extends HTMLElement {
       this.shadowRoot.innerHTML = `
         <style>
           :host { display: block; }
+          ha-card[hidden] { display: none !important; }
           ha-card { padding: 16px; }
           h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 6px; }
           p { color: var(--secondary-text-color); margin: 0; }
@@ -26,7 +27,7 @@ class BackyardBirdsFirstObservations extends HTMLElement {
           .badge { margin-inline-start: 8px; font-size: .78em; color: var(--warning-color, #b87807); }
           .badge.very_rare { color: var(--error-color, #b94037); }
         </style>
-        <ha-card>
+        <ha-card hidden>
           <h2>First observations</h2>
           <p role="status">Loading first recorded dates…</p>
           <ul></ul>
@@ -41,7 +42,7 @@ class BackyardBirdsFirstObservations extends HTMLElement {
 
   connectedCallback() {
     this.refresh();
-    this.timer = setInterval(() => this.refresh(), 300_000);
+    this.timer = setInterval(() => this.refresh(), 60_000);
   }
 
   disconnectedCallback() {
@@ -53,6 +54,7 @@ class BackyardBirdsFirstObservations extends HTMLElement {
     if (!this.origin) return;
     const request = {};
     this.request = request;
+    const panel = this.shadowRoot.querySelector("ha-card");
     const status = this.shadowRoot.querySelector("p");
     const list = this.shadowRoot.querySelector("ul");
     try {
@@ -106,12 +108,13 @@ class BackyardBirdsFirstObservations extends HTMLElement {
         item.append(label, date);
         return item;
       }));
+      panel.hidden = false;
       status.textContent = latest.length ?
         "Most recent additions to the BirdNET-Go record" : "No first observations recorded.";
     } catch {
       if (this.isConnected && this.request === request) {
-        status.textContent = list.childElementCount ? "Showing the last loaded first observations." :
-          "First observations are available when connected to BirdNET-Go at home.";
+          panel.hidden = true;
+        list.replaceChildren();
       }
     }
   }

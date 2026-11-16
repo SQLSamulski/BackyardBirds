@@ -8,8 +8,8 @@ time bins as space allows. Recent detections uses Home Assistant Activity.
 ## Install
 
 1. Copy the JavaScript files in `ha/www/` to `/config/www/`. In **Settings →
-   Dashboards → Resources**, register `/local/backyard-birds-card.js?v=3` and
-   `/local/backyard-birds-first-observations.js?v=3` as JavaScript modules. Update
+   Dashboards → Resources**, register `/local/backyard-birds-card.js?v=4` and
+   `/local/backyard-birds-first-observations.js?v=4` as JavaScript modules. Update
    the old Birds resource if present. The first-observations module imports the
    activity module at that exact URL. The activity card loads the bundled Plotly
    4.3.0 Cartesian build on demand. The upstream MIT license is included.
@@ -50,11 +50,7 @@ Last Heard plays its matching clip inline from the local BirdNET-Go server.
 
 The browser needs to reach BirdNET-Go on the LAN and its API must allow the
 Home Assistant origin. An HTTPS Home Assistant origin also needs an HTTPS
-BirdNET-Go origin for browser requests and embedded audio. When BirdNET-Go
-cannot be reached, the counts and charts label their available Activity
-fallback or the last loaded BirdNET-Go data. Activity can omit repeated
-reports while the species name stays the same. First observations needs
-BirdNET-Go history. The optional summary export and FrameServer endpoint
+BirdNET-Go origin for browser requests and embedded audio. When BirdNET-Go cannot be reached, the counts and charts use the recorded MQTT Activity. The rare count, inline audio and First observations are hidden. Activity can omit repeated reports while the species name stays the same. The optional summary export and FrameServer endpoint
 continue to support their existing consumers.
 
 ## Verify and roll back
