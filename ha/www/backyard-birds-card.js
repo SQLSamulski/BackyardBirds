@@ -1,10 +1,148 @@
-/* Brittany's Backyard Birds — native, dependency-free Home Assistant custom card.
+
+const HOUR = 3_600_000;
+const PAGE_SIZE = 100;
+const MAX_PAGES = 100;
+const minuteCache = new Map();
+
+function cached(key, maxAge, load) {
+  const existing = minuteCache.get(key);
+  if (existing && Date.now() - existing.time < maxAge) return existing.promise;
+  const entry = {time: Date.now()};
+  entry.promise = Promise.resolve().then(load).catch(error => {
+    if (minuteCache.get(key) === entry) minuteCache.delete(key);
+    throw error;
+  });
+  minuteCache.set(key, entry);
+  return entry.promise;
+}
+
+export async function birdnetGet(path, params = {}, origin) {
+  const url = new URL("/api/v2/" + path, origin);
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    throw new Error("Invalid BirdNET-Go address");
+  }
+  url.search = new URLSearchParams(params);
+  const response = await fetch(url, {
+    credentials: "omit", signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) throw new Error("BirdNET-Go returned " + response.status);
+  return response.json();
+}
+
+export function stationDate(time, zone) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(time);
+  const value = key => parts.find(part => part.type === key).value;
+  return value("year") + "-" + value("month") + "-" + value("day");
+}
+
+export function birdnetRating(name, day, origin) {
+  return cached(JSON.stringify(["rating", origin, name, day]), 300_000, async () => {
+    const response = await birdnetGet("species", {scientific_name: name}, origin);
+    const rarity = response.rarity;
+    if (response.scientific_name !== name || rarity?.location_based !== true ||
+        rarity.date !== day || !["very_common", "common", "uncommon", "rare", "very_rare"].includes(rarity.status)) return null;
+    return rarity.status;
+  }).catch(() => null);
+}
+
+export function notableLabel(rating) {
+  return rating === "very_rare" ? "Very rare" : rating === "rare" ? "Rare" : "";
+}
+
+export async function birdnetDetections(params, origin) {
+  const rows = [];
+  const seen = new Set();
+  let total;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const offset = page * PAGE_SIZE;
+    const data = await birdnetGet("detections", {
+      ...params, sortBy: "date_asc", numResults: PAGE_SIZE, offset
+    }, origin);
+    if (!Number.isSafeInteger(data.total) || data.total < 0 ||
+        (total !== undefined && total !== data.total) || data.offset !== offset ||
+        data.limit !== PAGE_SIZE || !Array.isArray(data.data) ||
+        data.data.length !== Math.min(PAGE_SIZE, Math.max(0, data.total - offset))) {
+      throw new Error("BirdNET-Go detection list changed during paging");
+    }
+    total = data.total;
+    for (const row of data.data) {
+      const time = Date.parse(row.timestamp);
+      if (!Number.isSafeInteger(row.id) || row.id < 1 || seen.has(row.id) ||
+          !Number.isFinite(time) || typeof row.commonName !== "string" || !row.commonName.trim() ||
+          typeof row.scientificName !== "string" || !row.scientificName.trim()) {
+        throw new Error("Invalid BirdNET-Go detection record");
+      }
+      seen.add(row.id);
+      if (row.verified !== "false_positive") rows.push({...row, time});
+    }
+    if (offset + data.data.length >= total) return rows;
+  }
+  throw new Error("BirdNET-Go detection result exceeded the page limit");
+}
+
+function loadBirdnetActivity(hours, zone, origin) {
+  return cached(JSON.stringify(["activity", origin, hours, zone]), 60_000, async () => {
+    const health = await cached(JSON.stringify(["health", origin]), 55_000, () => birdnetGet("health", {}, origin));
+    const end = Date.parse(health.timestamp);
+    if (health.database_status !== "connected" || !Number.isFinite(end)) {
+      throw new Error("BirdNET-Go database unavailable");
+    }
+    const start = end - hours * HOUR;
+    const day = stationDate(end, zone);
+    const records = (await birdnetDetections({
+      start_date: stationDate(start, zone), end_date: day
+    }, origin)).filter(row => row.time >= start && row.time < end);
+    const firstHour = Math.floor(start / HOUR) * HOUR;
+    const hourly = Array(Math.ceil((end - firstHour) / HOUR)).fill(0);
+    const species = new Map();
+    for (const record of records) {
+      const name = record.scientificName.trim();
+      let row = species.get(name);
+      if (!row) {
+        row = {scientific_name: name, total: 0, hourly: Array(hourly.length).fill(0)};
+        species.set(name, row);
+      }
+      row.common_name = record.commonName.trim();
+      const bin = Math.floor((record.time - firstHour) / HOUR);
+      row.total++;
+      row.hourly[bin]++;
+      hourly[bin]++;
+    }
+    const rows = [...species.values()].sort((a, b) =>
+      b.total - a.total || a.scientific_name.localeCompare(b.scientific_name));
+    const rated = hours === 24 ? rows : rows.slice(0, 12);
+    for (let i = 0; i < rated.length; i += 6) {
+      await Promise.all(rated.slice(i, i + 6).map(async row => {
+        row.rarity = await birdnetRating(row.scientific_name, day, origin);
+      }));
+    }
+    const rare = rated.filter(row => notableLabel(row.rarity)).length;
+    const complete = rated.every(row => row.rarity);
+    return {
+      as_of: new Date(end).toISOString(),
+      sound_events_24h: records.length,
+      species_24h: rows.length,
+      rare_species_24h: complete ? rare : rare ? rare + "+" : null,
+      source: "birdnet",
+      activity: {
+        hourly, start, end, zone,
+        bin_starts: hourly.map((_, i) => firstHour + i * HOUR),
+        species: rows.slice(0, 12),
+        other_species_count: Math.max(0, rows.length - 12)
+      }
+    };
+  });
+}
+
+/* Brittany's Backyard Birds — Home Assistant cards with locally hosted Plotly.
  * This file belongs in /config/www/backyard-birds-card.js and is loaded via /local/.
- * Detection history comes from the Home Assistant Activity feed.
+ * BirdNET-Go is the primary source for totals and charts; Home Assistant Activity is the fallback.
  */
 (() => {
   "use strict";
-  const MODES = new Set(["overview", "activity", "recent", "rare", "stats"]);
+  const MODES = new Set(["overview", "activity", "recent", "rare", "stats", "trend", "heatmap"]);
   const escapeHTML = (value) => String(value == null ? "" : value)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -66,18 +204,69 @@
     ".mini{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(200px,1fr);gap:18px;margin-top:14px}",
     "@media(max-width:690px){.overview,.mini{grid-template-columns:1fr}.image{aspect-ratio:1.45;min-height:185px}.house{width:90px;height:52px}.kpis{gap:6px}.kpi{padding:11px 9px}.kpi strong{font-size:1.35rem}.wrap{padding:15px}.top{align-items:flex-start}.matrix-inner{min-width:580px}}",
     "@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}"
+    ,".birds-summary{container-type:inline-size;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.birds-title{flex:2 1 200px}.birds-title p{font-size:.8rem;color:var(--bb-muted)}.summary-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 0 268px}.summary-counts small{display:block;font-size:.62rem;color:var(--bb-muted);margin-top:3px}.summary-counts .kpi{min-width:0}.clock-axis{font-size:16px;fill:var(--bb-muted)}.matrix .matrix-inner{min-width:810px}.matrix-head,.matrix-row{grid-template-columns:145px 38px repeat(var(--hours),minmax(18px,1fr));}.matrix-head .matrix-hour{overflow:visible;white-space:nowrap;justify-self:center;color:var(--bb-muted)}.matrix-sum{text-align:center;font-weight:750;background:var(--secondary-background-color);border-radius:3px;padding:2px 0}"
+    ,":host{container-type:inline-size}.trend-days{display:flex;margin:12px 3.7% 0 4%;gap:2px;font-size:.75rem}.trend-days span,.date-band{padding:4px;text-align:center;background:var(--secondary-background-color);color:var(--primary-text-color);border-radius:4px;font-weight:650}.trend-days span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.midnight{stroke:var(--secondary-text-color);stroke-dasharray:5 4;stroke-width:1.2}.matrix-head .day-start,.cell.day-start{box-shadow:inset 2px 0 var(--primary-color)}.matrix-head.matrix-days span{white-space:nowrap;text-overflow:ellipsis;line-height:1.4}.matrix.matrix-compact{display:none}.compact-note{margin:8px 0 2px}.matrix-hourly .matrix-days .date-band{font-size:.73rem}@container(max-width:730px){.matrix.matrix-hourly{display:none}.matrix.matrix-compact{display:block}.matrix.matrix-compact .matrix-inner{min-width:0!important}.matrix.matrix-compact .matrix-head,.matrix.matrix-compact .matrix-row{grid-template-columns:minmax(74px,1.6fr) 24px repeat(var(--hours),minmax(0,1fr))!important;gap:2px}.matrix.matrix-compact .matrix-hour{font-size:.59rem!important}.matrix.matrix-compact .matrix-label{font-size:.68rem}.matrix.matrix-compact .matrix-days .date-band{font-size:.65rem;padding-inline:1px}.clock-axis{font-size:20px}.clock-axis.dense-tick{display:none}}"
   ].join("");
 
 
   const HOUR_MS = 60 * 60 * 1000;
+  let plotlyPromise;
+  function plotlyReady() {
+    if (globalThis.Plotly) return Promise.resolve(globalThis.Plotly);
+    if (!plotlyPromise) {
+      plotlyPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = new URL("./plotly-cartesian-4.3.0.min.js", import.meta.url).href;
+        script.onload = () => globalThis.Plotly ? resolve(globalThis.Plotly) : reject(new Error("Plotly unavailable"));
+        script.onerror = reject;
+        document.head.appendChild(script);
+      }).catch(error => {
+        plotlyPromise = undefined;
+        throw error;
+      });
+    }
+    return plotlyPromise;
+  }
   const REFRESH_MS = 60 * 1000;
   const activityRequests = new WeakMap();
   const isSpecies = (value) => typeof value === "string" &&
     value.trim() && !["unknown", "unavailable"].includes(value.toLowerCase());
 
-  function summarizeActivity(entries, entity, scientificEntity, end) {
-    const start = end - 24 * HOUR_MS;
-    const hourly = Array(24).fill(0);
+  const DETAIL_ENTITY = "sensor.backyard_bird_detection";
+  const clockLabel = (value, zone) => new Intl.DateTimeFormat("en-US", {
+    hour: "numeric", hour12: true, timeZone: zone
+  }).format(new Date(value));
+  const timeLabel = (value, zone) => new Intl.DateTimeFormat("en-US", {
+    weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+    timeZone: zone
+  }).format(new Date(value));
+  function dayBands(starts, zone) {
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      weekday: "short", month: "short", day: "numeric", timeZone: zone
+    });
+    const bands = [];
+    starts.forEach((start, index) => {
+      const label = formatter.format(new Date(start));
+      const last = bands.at(-1);
+      if (last?.label === label) last.count++;
+      else bands.push({label, index, count: 1});
+    });
+    return bands;
+  }
+  function rareSpecies(states, start, end) {
+    const assessed = states.filter(({a}) => {
+      const observed = Date.parse(a?.observed_at);
+      return observed >= start && observed < end && isSpecies(a.scientific_name) && a.rarity;
+    });
+    if (!assessed.length) return null;
+    return new Set(assessed.filter(({a}) => ["Rare", "Very rare"].includes(a.rarity))
+      .map(({a}) => a.scientific_name)).size;
+  }
+
+  function summarizeActivity(entries, entity, scientificEntity, end, zone, details, hours) {
+    const start = end - hours * HOUR_MS;
+    const firstHour = Math.floor(start / HOUR_MS) * HOUR_MS;
+    const hourly = Array(Math.ceil((end - firstHour) / HOUR_MS)).fill(0);
     const species = new Map();
     const seen = new Set();
     const events = [];
@@ -99,9 +288,9 @@
              Math.abs(scientific[index].when - entry.when)) index++;
       const scientificName = scientific[index] &&
         Math.abs(scientific[index].when - entry.when) <= 1 ? scientific[index].state : "";
-      const bin = Math.floor((timestamp - start) / HOUR_MS);
+      const bin = Math.floor((timestamp - firstHour) / HOUR_MS);
       const data = species.get(entry.state) || {
-        common_name: entry.state, scientific_name: "", total: 0, hourly: Array(24).fill(0)
+        common_name: entry.state, scientific_name: "", total: 0, hourly: Array(hourly.length).fill(0)
       };
       if (scientificName) data.scientific_name = scientificName;
       data.hourly[bin]++;
@@ -119,13 +308,15 @@
       as_of: new Date(end).toISOString(),
       sound_events_24h: events.length,
       species_24h: rows.length,
+      rare_species_24h: rareSpecies(details, start, end),
       featured: recent[0] && {
         ...recent[0], scientific_name: species.get(recent[0].common_name).scientific_name
       },
       recent,
       activity: {
         hourly,
-        bin_starts: hourly.map((_, bin) => new Date(start + bin * HOUR_MS).toISOString()),
+        start, end, zone,
+        bin_starts: hourly.map((_, bin) => firstHour + bin * HOUR_MS),
         species: rows.slice(0, 12),
         other_species_count: Math.max(0, rows.length - 12)
       },
@@ -133,22 +324,29 @@
     };
   }
 
-  function loadActivity(hass, entity, scientificEntity) {
+  function loadActivity(hass, entity, scientificEntity, hours) {
     let sources = activityRequests.get(hass.connection);
     if (!sources) {
       sources = new Map();
       activityRequests.set(hass.connection, sources);
     }
-    const key = JSON.stringify([entity, scientificEntity]);
+    const key = JSON.stringify([entity, scientificEntity, hours]);
     const end = Date.now();
     const cached = sources.get(key);
     if (cached && end - cached.requestedAt < REFRESH_MS) return cached.request;
-    const request = hass.callWS({
-      type: "logbook/get_events",
-      start_time: new Date(end - 24 * HOUR_MS).toISOString(),
-      end_time: new Date(end).toISOString(),
-      entity_ids: [entity, scientificEntity]
-    }).then(entries => summarizeActivity(entries, entity, scientificEntity, end));
+    const span = {
+      start_time: new Date(end - hours * HOUR_MS).toISOString(),
+      end_time: new Date(end).toISOString()
+    };
+    const logbook = hass.callWS({
+      type: "logbook/get_events", ...span, entity_ids: [entity, scientificEntity]
+    });
+    const history = hours === 24 && hass.states?.[DETAIL_ENTITY] ? hass.callWS({
+      type: "history/history_during_period", ...span, entity_ids: [DETAIL_ENTITY],
+      minimal_response: false, no_attributes: false
+    }).then(result => result[DETAIL_ENTITY] || []).catch(() => []) : Promise.resolve([]);
+    const request = Promise.all([logbook, history]).then(([entries, details]) =>
+      summarizeActivity(entries, entity, scientificEntity, end, hass.config?.time_zone, details, hours));
     sources.set(key, {requestedAt: end, request});
     return request;
   }
@@ -160,13 +358,14 @@
         throw new Error("Backyard Birds needs separate common and scientific name entities");
       if (config.mode && !MODES.has(config.mode))
         throw new Error("Invalid Backyard Birds mode");
+      this._hours = 24;
       this.config = {...config, mode: config.mode || "overview"};
       this._requestedAt = undefined;
       this._activity = undefined;
       if (!this.shadowRoot) {
         this.attachShadow({mode:"open"});
         const style = document.createElement("style");
-        style.textContent = styles;
+        style.textContent = styles + '.bird-plot{width:100%;min-width:0}.plot-range{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.plot-range button{padding:5px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);cursor:pointer}.plot-range button[aria-pressed=true]{border-color:var(--primary-color);color:var(--primary-color)}';
         this.shadowRoot.appendChild(style);
         const host = document.createElement("ha-card");
         host.innerHTML = '<div class="wrap" aria-live="polite"></div>';
@@ -176,10 +375,13 @@
     }
     connectedCallback() {
       this.refreshActivity();
+      const wrap = this.shadowRoot?.querySelector(".wrap");
+      if (wrap) this._resize?.observe(wrap);
       this._timer = setInterval(() => this.refreshActivity(), REFRESH_MS);
     }
     disconnectedCallback() {
       clearInterval(this._timer);
+      this._resize?.disconnect();
       this._requestedAt = undefined;
     }
     set hass(hass) {
@@ -196,17 +398,152 @@
       const container = this.shadowRoot.querySelector(".wrap");
       if (!this._activity) container.textContent = "Loading Backyard Birds Activity…";
       try {
-        const activity = await loadActivity(hass, config.entity, config.scientific_entity);
+        const useBirdnet = ["stats", "trend", "heatmap"].includes(config.mode);
+        let activity;
+        if (useBirdnet && config.birdnet_url) {
+          try {
+            activity = await loadBirdnetActivity(this._hours, hass.config?.time_zone, config.birdnet_url);
+          } catch (_) {
+            if (this._activity?.source === "birdnet" &&
+                this._activity.activity.end - this._activity.activity.start === this._hours * HOUR) {
+              activity = {...this._activity, stale: true, rare_species_24h: null};
+            }
+          }
+        }
+        if (!activity) {
+          activity = await loadActivity(hass, config.entity, config.scientific_entity, this._hours);
+          if (useBirdnet) activity = {...activity, rare_species_24h: null, fallback: true};
+        }
         if (!this.isConnected || this._requestedAt !== requestedAt || this.config !== config) return;
         this._activity = activity;
-        this.drawActivity(activity, "");
+        this.drawActivity(activity, activity.stale ? "Showing the last loaded BirdNET-Go data." : "");
       } catch (_) {
         if (!this.isConnected || this._requestedAt !== requestedAt || this.config !== config) return;
         if (this._activity) this.drawActivity(this._activity, "Showing the last available Activity data.");
         else container.textContent = "Backyard Birds Activity is unavailable.";
       }
     }
+    drawPlot(a, warning) {
+      const container = this.shadowRoot.querySelector(".wrap");
+      const heatmap = this.config.mode === "heatmap";
+      if (!container.querySelector(".bird-plot")) {
+        container.innerHTML = '<h2>' + (heatmap ? "By species" : "Bird activity") + '</h2>' +
+          (heatmap ? '<div role="group" aria-label="Activity range" class="plot-range">' +
+            '<button data-hours="24">24 hours</button><button data-hours="72">3 days</button>' +
+            '<button data-hours="168">7 days</button></div>' : '') +
+          '<p class="small plot-note"></p><div class="bird-plot"></div>';
+        container.querySelectorAll("[data-hours]").forEach(button => {
+          button.onclick = () => {
+            this._hours = Number(button.dataset.hours);
+            this._requestedAt = undefined;
+            this.refreshActivity();
+          };
+        });
+        this._resize?.disconnect();
+        this._resize = new ResizeObserver(() => {
+          const width = container.clientWidth;
+          if (width !== this._plotWidth && this._activity && this.isConnected) {
+            this._plotWidth = width;
+            this.drawPlot(this._activity, this._plotWarning);
+          }
+        });
+        this._resize.observe(container);
+      }
+      this._plotWarning = warning;
+      const {start, end, zone, bin_starts: starts, hourly, species} = a.activity;
+      const hours = this._hours || 24;
+      const target = container.querySelector(".bird-plot");
+      const compact = container.clientWidth < 550;
+      const step = heatmap ? (hours === 168 ? (compact ? 24 : 12) :
+        hours === 72 ? (compact ? 12 : 6) : (compact ? 3 : 1)) : 1;
+      container.querySelectorAll("[data-hours]").forEach(button =>
+        button.setAttribute("aria-pressed", String(Number(button.dataset.hours) === hours)));
+      container.querySelector(".plot-note").textContent = warning ||
+        timeLabel(start, zone) + " → " + timeLabel(end, zone) +
+        (heatmap ? " · Up to " + step + (step === 1 ? " hour per cell" : " hours per cell") : "") +
+        (a.fallback ? " · Home Assistant Activity fallback" : "") +
+        (heatmap && species.some(row => notableLabel(row.rarity)) ? " · ★ Rare · ★★ Very rare" : "");
+      if (heatmap && !species.length) {
+        globalThis.Plotly?.purge(target);
+        target.textContent = "No recorded species in this period.";
+        return;
+      }
+      const bands = dayBands(starts, zone);
+      const groups = bands.flatMap(band => Array.from({length: Math.ceil(band.count / step)},
+        (_, offset) => ({
+          index: band.index + offset * step,
+          size: Math.min(step, band.count - offset * step),
+          day: band.label,
+          first: offset === 0
+        })));
+      const x = groups.map((_, i) => i);
+      const ticks = x.filter(i => groups[i].first ||
+        (hours === 24 && !groups.some((group, j) => group.first && Math.abs(i - j) < (compact ? 3 : 2)) && i % (compact && !heatmap ? 6 : step === 1 ? 4 : 2) === 0));
+      const labels = groups.map(group => group.day + " · " + clockLabel(starts[group.index], zone));
+      const shortDate = new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric", timeZone:zone});
+      const foreground = getComputedStyle(this).getPropertyValue("--primary-text-color").trim() || "#ddd";
+      const background = getComputedStyle(this).getPropertyValue("--card-background-color").trim() || "#222";
+      const trace = heatmap ? {
+        type: "heatmap", x, y: species.map(row => row.scientific_name || row.common_name),
+        z: species.map(row => groups.map(group => row.hourly.slice(group.index, group.index + group.size)
+          .reduce((sum, value) => sum + value, 0))),
+        customdata: species.map(row => labels.map(label => [label, row.total, escapeHTML(row.common_name), notableLabel(row.rarity)])),
+        zmin: 0, zmax: 13, xgap: 2, ygap: 3, showscale: false,
+        colorscale: [[0,"#454545"],[0.038,"#454545"],[0.039,"#4399df"],[0.19,"#4399df"],
+          [0.191,"#39b8a5"],[0.42,"#39b8a5"],[0.423,"#e9bc54"],[0.96,"#e9bc54"],
+          [0.961,"#eb824d"],[1,"#eb824d"]],
+        hovertemplate: "%{customdata[2]} %{customdata[3]}<br>%{customdata[0]}<br>%{z} detections · %{customdata[1]} in selected period<extra></extra>"
+      } : {
+        type: "bar", x, y: hourly, customdata: labels, marker: {color:"#28a6c6"},
+        hovertemplate: "%{customdata}<br>%{y} detections<extra></extra>"
+      };
+      const layout = {
+        autosize: true, height: heatmap ? Math.max(240, 104 + species.length * 24) : 245,
+        margin: {l: heatmap ? (compact ? 108 : 157) : 35, r: 13, t: 12, b: 57},
+        font: {color:foreground, size:compact ? 10 : 12},
+        paper_bgcolor: "transparent", plot_bgcolor: background,
+        uirevision: this.config.mode + hours + step,
+        dragmode: "zoom",
+        xaxis: {
+          autorange:true, tickangle:0, tickmode:"array", tickvals:ticks,
+          ticktext: ticks.map(i => {
+            const group = groups[i];
+            const date = shortDate.format(starts[group.index]);
+            if (hours > 24) return date;
+            const clock = clockLabel(starts[group.index], zone);
+            return group.first ? date + "<br>" + clock : clock;
+          }),
+          showgrid:false, zeroline:false
+        },
+        yaxis: heatmap ? {
+          type:"category", autorange:"reversed", fixedrange:true, tickmode:"array", tickvals:trace.y,
+          ticktext:species.map(row => {
+            const badge = row.rarity === "very_rare" ? "★★ " : row.rarity === "rare" ? "★ " : "";
+            const name = badge + row.common_name;
+            return escapeHTML(compact && name.length > 18 ? name.slice(0,16) + "…" : name);
+          })
+        } : {rangemode:"tozero", nticks:5, fixedrange:true, gridcolor:"rgba(140,140,140,.2)"},
+        shapes: groups.flatMap((group, i) => group.first && i > 0 ? [{
+          type:"line", x0:i-0.5, x1:i-0.5, y0:0, y1:1, yref:"paper",
+          line:{color:foreground, width:1, dash:"dot"}
+        }] : [])
+      };
+      plotlyReady().then(Plotly => {
+        if (!target.isConnected || this._activity !== a) return;
+        if (target.textContent === "No recorded species in this period.") target.textContent = "";
+        return Plotly.react(target, [trace], layout, {
+          responsive:true, displaylogo:false, displayModeBar:heatmap,
+          modeBarButtonsToRemove:["toImage","lasso2d","select2d","autoScale2d"]
+        });
+      }).catch(() => {
+        if (target.isConnected && this._activity === a) target.textContent = "Could not load the activity chart.";
+      });
+    }
     drawActivity(a, warning) {
+      if (this.config.mode === "trend" || this.config.mode === "heatmap") {
+        this.drawPlot(a, warning);
+        return;
+      }
       const container = this.shadowRoot.querySelector(".wrap");
       const tag = warning ? '<div class="stale">' + escapeHTML(warning) + '</div>' : "";
       const head = '<header class="top"><div><div class="eyebrow">A little window into nature</div>' +
@@ -268,22 +605,38 @@
           '</strong><span>' + escapeHTML(label) + '</span></div>').join("") + '</div>';
     }
     chart(activity) {
-      const values = activity && Array.isArray(activity.hourly) ? activity.hourly.slice(0, 24) : [];
-      if (values.length !== 24) return '<p class="empty">Activity data unavailable</p>';
+      const values = activity.hourly;
       const max = Math.max(1, ...values.map(numeric));
-      const base = 165, width = 700, height = 195;
-      const bars = values.map((v, index) => {
+      const base = 165, width = 700, height = 190, left = 28, step = 646 / values.length;
+      const marks = values.map((v, index) => {
         const h = Math.round(numeric(v) / max * 136);
-        const x = 24 + index * 28;
+        const x = left + index * step;
+        const hour = clockLabel(activity.bin_starts[index], activity.zone);
         return '<rect class="bar" x="' + x + '" y="' + (base - h) +
-          '" width="19" height="' + h + '" rx="3"><title>' +
-          escapeHTML(v) + ' recorded detections</title></rect>';
+          '" width="' + (step * 0.66) + '" height="' + h + '" rx="3"><title>' +
+          escapeHTML(hour + ': ' + v + ' recorded detections') + '</title></rect>';
       }).join("");
-      return '<svg class="chart" role="img" aria-label="Bar chart of hourly recorded detections over the last 24 hours" ' +
+      const ticks = activity.bin_starts.map((value, index) => {
+        if (index % 4 !== 0 && index !== activity.bin_starts.length - 1) return "";
+        if (index % 4 === 0 && index !== activity.bin_starts.length - 1 &&
+            index > activity.bin_starts.length - 4) return "";
+        const x = left + (index + 0.33) * step;
+        const dense = index % 8 !== 0 && index !== activity.bin_starts.length - 1;
+        return '<text class="axis clock-axis' + (dense ? " dense-tick" : "") +
+          '" text-anchor="middle" x="' + x + '" y="184">' +
+          escapeHTML(clockLabel(value, activity.zone)) + '</text>';
+      }).join("");
+      const bands = dayBands(activity.bin_starts, activity.zone);
+      const dayLabels = '<div class="trend-days">' + bands.map(band =>
+        '<span style="flex:' + band.count + '">' + escapeHTML(band.label) + '</span>').join("") + '</div>';
+      const dividers = bands.slice(1).map(band => {
+        const x = left + band.index * step - step * 0.17;
+        return '<line class="midnight" x1="' + x + '" x2="' + x + '" y1="20" y2="165"/>';
+      }).join("");
+      return dayLabels + '<svg class="chart" role="img" aria-label="Recorded detections by local clock hour" ' +
         'viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
-        '<path class="gridline" d="M24 165H690M24 92H690M24 20H690"/>' + bars +
-        '<text x="25" y="188" class="axis">24h ago</text>' +
-        '<text x="600" y="188" class="axis">Now</text></svg>';
+        '<path class="gridline" d="M24 165H680M24 92H680M24 20H680"/>' +
+        dividers + marks + ticks + '</svg>';
     }
     recentList(a, count) {
       const birds = (Array.isArray(a.recent) ? a.recent : []).slice(0, count);
@@ -302,40 +655,74 @@
       return '<h2>Rare finds</h2><p class="empty">' + escapeHTML(a.history_status) + '</p>';
     }
     stats(a) {
-      return '<h2>Today in the backyard</h2><div class="section">' + this.kpis(a) +
-        '</div><section class="section"><h3>24-hour listening activity</h3>' +
-        this.chart(a.activity) + '</section>';
+      const metrics = [
+        [a.fallback ? "Activity entries" : "Recorded detections", a.sound_events_24h],
+        ["Species heard", a.species_24h],
+        ["Rare species", a.rare_species_24h ?? "—"]
+      ];
+      return '<div class="birds-summary"><div class="birds-title"><h2>Our Backyard Birds</h2>' +
+        '<p>' + (a.fallback ? 'Home Assistant Activity entries · last 24 hours' :
+          a.stale ? 'Last loaded BirdNET-Go data · 24 hours' : 'Recorded activity · last 24 hours') +
+        '</p></div><div class="summary-counts">' +
+        metrics.map(([label, value]) => '<div class="kpi"><strong>' + escapeHTML(value) +
+          '</strong><span>' + escapeHTML(label) + '</span></div>').join("") + '</div></div>';
     }
     activity(a) {
       const rows = a.activity && Array.isArray(a.activity.species) ? a.activity.species : [];
       const starts = a.activity && Array.isArray(a.activity.bin_starts) ?
         a.activity.bin_starts : [];
-      let matrix = '<h2>Bird activity</h2><p class="small">Last 24 hours · recorded detections per hour</p>' +
-        this.chart(a.activity);
-      if (!rows.length || starts.length !== 24) return matrix;
+      const {start, end, zone} = a.activity;
+      const range = timeLabel(start, zone) + ' → ' + timeLabel(end, zone);
+      let matrix = '<h2>Bird activity</h2><p class="small">' + escapeHTML(range) +
+        ' · Local clock hours</p>' + this.chart(a.activity);
+      if (!rows.length) return matrix;
       matrix += '<div class="section"><div class="section-title"><h3>By species</h3><span class="small">Top ' +
         rows.length + ' species' + (a.activity.other_species_count ?
-        ' · ' + escapeHTML(a.activity.other_species_count) + ' more' : '') + '</span></div>' +
-        '<div class="matrix" role="region" aria-label="Bird activity by species, scroll horizontally on small screens" tabindex="0">' +
-        '<div class="matrix-inner"><div class="matrix-head"><span></span>' +
-        starts.map((s, i) => '<span>' + (i % 3 === 0 ? escapeHTML(fmtTime(s).replace(/\s?(AM|PM)/i, "")) : "") +
-          '</span>').join("") + '<span>Total</span></div>';
-      rows.forEach(row => {
-        matrix += '<div class="matrix-row"><span class="matrix-label" title="' +
-          escapeHTML(row.common_name) + '">' + escapeHTML(row.common_name) + '</span>';
-        const values = Array.isArray(row.hourly) ? row.hourly.slice(0, 24) : [];
-        for (let i = 0; i < 24; i++) {
-          const n = numeric(values[i]);
-          const level = n <= 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 12 ? 3 : 4;
-          matrix += '<span class="cell level' + level + '" title="' +
-            escapeHTML(row.common_name) + ': ' + n + ' recorded detections"></span>';
-        }
-        matrix += '<span class="total">' + escapeHTML(row.total) + '</span></div>';
-      });
-      return matrix + '</div></div></div>';
+        ' · ' + escapeHTML(a.activity.other_species_count) + ' more' : '') + '</span></div>';
+      const bands = dayBands(starts, zone);
+      return matrix + this.heatmap(rows, starts, bands, zone, 1) +
+        this.heatmap(rows, starts, bands, zone, 3) + '</div>';
+    }
+    heatmap(rows, starts, bands, zone, step) {
+      const groups = bands.flatMap(band => Array.from({length: Math.ceil(band.count / step)},
+        (_, offset) => ({index: band.index + offset * step,
+          size: Math.min(step, band.count - offset * step), dayStart: offset === 0})));
+      const days = bands.map(band => '<span class="date-band" style="grid-column:span ' +
+        Math.ceil(band.count / step) + '">' + escapeHTML(band.label) + '</span>').join("");
+      const headers = groups.map((group, index) => {
+        const label = escapeHTML(clockLabel(starts[group.index], zone));
+        const show = step > 1 ? index % 2 === 0 :
+          index % 3 === 0 || index === groups.length - 1;
+        return '<span class="matrix-hour' + (group.dayStart ? ' day-start' : '') +
+          '" title="' + label + '">' + (show ? label : "") + '</span>';
+      }).join("");
+      const table = rows.map(row => {
+        const name = escapeHTML(row.common_name);
+        const cells = groups.map(group => {
+          const count = row.hourly.slice(group.index, group.index + group.size)
+            .reduce((sum, value) => sum + value, 0);
+          const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 12 ? 3 : 4;
+          const label = row.common_name + ' · ' + timeLabel(starts[group.index], zone) + ': ' +
+            count + ' detections across ' + group.size + (group.size === 1 ? ' hour' : ' hours');
+          return '<span class="cell level' + level + (group.dayStart ? ' day-start' : '') +
+            '" title="' + escapeHTML(label) + '"></span>';
+        }).join("");
+        return '<div class="matrix-row"><span class="matrix-label" title="' + name + '">' +
+          name + '</span><span class="total matrix-sum">' + escapeHTML(row.total) + '</span>' +
+          cells + '</div>';
+      }).join("");
+      return '<div class="matrix ' + (step === 1 ? 'matrix-hourly' : 'matrix-compact') +
+        '" role="region" aria-label="Bird activity by species" tabindex="0">' +
+        '<div class="matrix-inner" style="--hours:' + groups.length + '">' +
+        '<div class="matrix-head matrix-days"><span></span><span></span>' + days + '</div>' +
+        '<div class="matrix-head"><span>Species</span><span class="matrix-sum">Sum</span>' +
+        headers + '</div>' + table + '</div>' +
+        (step > 1 ? '<p class="small compact-note">Up to 3 hours per cell · local time</p>' : '') +
+        '</div>';
     }
     getCardSize() { return this.config && this.config.mode === "overview" ? 7 : 4; }
     getGridOptions() {
+      if (["trend", "heatmap"].includes(this.config.mode)) return {columns:12, rows:5};
       return {columns: 12, rows: this.config && this.config.mode === "overview" ? 7 : 5};
     }
   }

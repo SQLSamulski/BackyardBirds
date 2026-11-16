@@ -1,0 +1,21 @@
+# Add this item to the existing Mushroom camera chip row.
+type: conditional
+conditions:
+  - condition: or
+    conditions:
+      - condition: user
+        users:
+          - REPLACE_OWNER_HA_USER_ID
+      - condition: and
+        conditions:
+          - condition: user
+            users:
+              - REPLACE_RECIPIENT_HA_USER_ID
+          - condition: template
+            value_template: "{{ now() >= today_at('07:00').replace(year=2026, month=12, day=25) }}"
+chip:
+  type: action
+  icon: mdi:bird
+  tap_action:
+    action: navigate
+    navigation_path: /lovelace/birds

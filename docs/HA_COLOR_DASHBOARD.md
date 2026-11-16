@@ -1,60 +1,69 @@
-# Home Assistant color field guide
+# Home Assistant Birds dashboard
 
-The Birds dashboard shows Last Heard, 24-hour activity, a species heatmap,
-Recently Heard, and statistics. The custom card reads the Home Assistant
-Activity feed for the Backyard MQTT entities through the signed-in HA session.
+The Birds subview pairs the MQTT-backed Last Heard card with a 24-hour trend,
+a species heatmap, and the latest first observations from the saved BirdNET-Go
+record. The heatmap can show 24 hours, 3 days, or 7 days and groups narrower
+time bins as space allows. Recent detections uses Home Assistant Activity.
 
 ## Install
 
-1. Confirm that the Backyard MQTT device has common-name and scientific-name
-   sensors and that their records appear in Home Assistant Activity.
-2. Copy `ha/www/backyard-birds-card.js` to `/config/www/backyard-birds-card.js`.
-3. In **Settings → Dashboards → Resources**, register
-   `/local/backyard-birds-card.js?v=2` as a JavaScript module.
-4. Import the view from `ha/dashboard.yaml`. Set `entity` to the common-name
-   sensor and `scientific_entity` to its matching scientific-name sensor. The
-   defaults point at BirdNET-Go Backyard. For an existing Overview dashboard,
-   add the cards inside its Birds subview and retain its visibility conditions
-   and back path.
+1. Copy the JavaScript files in `ha/www/` to `/config/www/`. In **Settings →
+   Dashboards → Resources**, register `/local/backyard-birds-card.js?v=3` and
+   `/local/backyard-birds-first-observations.js?v=3` as JavaScript modules. Update
+   the old Birds resource if present. The first-observations module imports the
+   activity module at that exact URL. The activity card loads the bundled Plotly
+   4.3.0 Cartesian build on demand. The upstream MIT license is included.
+2. Replace every occurrence of `http://birdnet-go.example.invalid:8180`
+   in `ha/dashboard.yaml` with the BirdNET-Go origin reachable from your
+   home browser. Check the MQTT entity IDs. The photo and clip details use
+   `image.backyard_bird_photo` and `sensor.backyard_bird_detection` when present.
+   The detection sensor state is the numeric BirdNET-Go ID. Its attributes
+   include `scientific_name`, `observed_at`, `confidence`, `rarity` and `has_clip`.
+3. Append the Birds view to the existing Overview dashboard and configure its
+   Back path to match the home view. Keep the existing visibility rules.
+   The live layout uses card-mod to align the details and photo on wider
+   screens and stacks them on small screens.
+4. To reproduce the Christmas reveal, use
+   `ha/overview-bird-chip.example.yaml` as an item in your Mushroom camera chip
+   row. Replace the two user IDs and confirm the reveal time in Home Assistant's
+   timezone. The owner can see it immediately. A dashboard visibility rule is
+   a UI convenience.
+5. To reproduce the phone alerts, adapt `ha/christmas-alerts.example.yaml` in
+   the automation editor. Replace both Companion App actions and check the
+   start time. Use a photo URL that both phones can open over HTTPS away from
+   home. The relative Birds link opens through each phone's Home Assistant
+   Companion App connection.
 
-The card uses Home Assistant's `logbook/get_events` WebSocket command. Its
-rolling window contains the entries Home Assistant recorded for the common-name
-sensor. Separate reports of the same species count separately when both appear
-in Activity. Unknown and unavailable transitions are excluded. Home Assistant
-may omit repeated reports that never produce a recorded transition, so counts
-describe recorded detections. Scientific names are matched to the nearby
-scientific-name entry for artwork lookup. With no matching name the card shows
-its fallback artwork.
+## Counts, rarity, and audio
 
-Historical rarity and BirdNET-Go detection links require information beyond
-these Activity records. The default dashboard omits Rare Finds and uses
-recorded activity for the counts and heatmap.
+The header and the charts read the same rolling windows and apply the same
+rules as the e-ink pipeline. BirdNET-Go supplies the window clock, individual
+detections and current location-based species ratings. Detections reviewed
+as false positives are excluded. Rare counts distinct Rare and Very rare
+species in the last 24 hours. Heatmap markers and First observations use the
+same rating labels. Missing ratings are shown as unknown or a lower bound.
 
-The standalone dashboard requires no Unraid REST route, token, or HA summary
-sensor. The older optional summary export and FrameServer endpoint can still
-serve existing consumers. Other BackyardBirds displays continue using their
-existing snapshot pipeline.
+First observations orders species by their earliest saved detection. A link is
+shown when a detection with the matching species and timestamp can be resolved.
+The BirdNET-Go page can play the clip if the recording is still retained.
+Last Heard plays its matching clip inline from the local BirdNET-Go server.
 
-## Optional color artwork
-
-Export reviewed local illustrations to `/config/www/backyard-birds/` using
-the offline exporter. It prefers bundled `*.original.png` masters:
-
-```sh
-python -m backyard_birds.ha_art_export --source-dir src/backyard_birds/assets/illustrations --house src/backyard_birds/assets/property-engraving.png --output-dir /YOUR/HA/config/www/backyard-birds
-```
-
-The dashboard uses `house.webp` and files such as
-`birds/colaptes_auratus.webp`. Only export approved artwork.
+The browser needs to reach BirdNET-Go on the LAN and its API must allow the
+Home Assistant origin. An HTTPS Home Assistant origin also needs an HTTPS
+BirdNET-Go origin for browser requests and embedded audio. When BirdNET-Go
+cannot be reached, the counts and charts label their available Activity
+fallback or the last loaded BirdNET-Go data. Activity can omit repeated
+reports while the species name stays the same. First observations needs
+BirdNET-Go history. The optional summary export and FrameServer endpoint
+continue to support their existing consumers.
 
 ## Verify and roll back
 
-- Compare the Last Heard card and recent species against Activity for the same
-  entities. Compare hourly totals over the same 24-hour window.
-- Check that two separately recorded reports of the same species count twice,
-  while unavailable transitions and duplicate copies of the same entry do not.
-- Verify the empty state and that the card reports temporary query failures.
-- Check desktop and Companion app layout and confirm the Birds back arrow and
-  visibility conditions in the host Overview dashboard.
-- To revert, restore the prior Birds subview card configuration and remove the
-  JavaScript resource if no other cards use it.
+- Compare the header and heatmap against the e-ink dashboard at a common
+  24-hour cutoff. Check both rarity markers, the range buttons, and zoom.
+- Check the photo, timestamp, and inline audio on Last Heard. Open a first
+  observation and check its date and playback.
+- Check desktop and Companion App layout, the back arrow, the account reveal,
+  and the notify actions with a safe test after configuring the destinations.
+- To roll back, restore the saved Overview view and resource URLs. Remove
+  the added resources only after confirming that no other view uses them.
