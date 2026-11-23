@@ -1,10 +1,10 @@
-"""Read-only adapter for the BirdNET-Go 20261031 v2 detection contract."""
+"""Read-only adapter for BirdNET-Go's date-versioned v2 detection contract."""
 
 import json
 import math
 import time
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -13,6 +13,17 @@ import httpx
 
 class BirdNETError(ValueError):
     """An incomplete, unavailable, or incompatible source must not replace good data."""
+
+
+def compatible_version(value: object) -> bool:
+    """Accept date releases from our v2 baseline; validate response schemas separately."""
+    if not isinstance(value, str) or len(value) != 8 or not value.isascii() or not value.isdigit():
+        return False
+    try:
+        release = date(int(value[:4]), int(value[4:6]), int(value[6:]))
+    except ValueError:
+        return False
+    return release >= date(2026, 10, 31)
 
 
 def base_url(value: str) -> str:
@@ -176,9 +187,10 @@ class BirdNETClient:
     def _fetch(self, client: httpx.Client, *, full_history: bool = False) -> Snapshot:
         deadline = time.monotonic() + 60
         health = self._get(client, "/api/v2/health", deadline)
-        if (not isinstance(health, dict) or health.get("version") != "20261031"
+        if (not isinstance(health, dict) or not compatible_version(health.get("version"))
                 or health.get("database_status") != "connected"):
-            raise BirdNETError("Requires BirdNET-Go 20261031 with a connected database")
+            raise BirdNETError("Requires BirdNET-Go date release 20261031 or newer "
+                               "with a connected database and compatible v2 API")
         as_of = utc_instant(health.get("timestamp"))
         start = as_of - timedelta(hours=24)
         params = {"start_date": start.astimezone(self.zone).date().isoformat(),
@@ -228,5 +240,5 @@ class BirdNETClient:
                 break
             rating.update(self.fetch_species_rarity(name, as_of, client=client,
                                                    deadline=rarity_deadline))
-        return Snapshot(self.source, self.public_url, as_of, datetime.now(UTC), "20261031",
+        return Snapshot(self.source, self.public_url, as_of, datetime.now(UTC), health["version"],
                         ordered, rating)

@@ -87,6 +87,10 @@ def test_bad_records_fail_closed(change):
 
 @pytest.mark.parametrize("mutation", [
     lambda p: p.update(version="future"),
+    lambda p: p.update(version="20261030"),
+    lambda p: p.update(version="20261131"),
+    lambda p: p.update(version=20261122),
+    lambda p: p.update(version=None),
     lambda p: p.update(database_status="disconnected"),
     lambda p: p.update(timestamp="2026-11-07T15:00:00"),
 ])
@@ -97,6 +101,34 @@ def test_health_contract(mutation):
         return payload
     client, _ = api(transform=transform)
     with pytest.raises(BirdNETError):
+        client.fetch()
+
+
+@pytest.mark.parametrize("version", ["20261031", "20261122", "20270101"])
+@pytest.mark.parametrize("empty", [False, True])
+def test_date_releases_validate_and_round_trip_cache(tmp_path, version, empty):
+    def transform(request, payload):
+        if request.url.path.endswith("health"):
+            payload["version"] = version
+        return payload
+    client, _ = api([] if empty else [row()], transform=transform)
+    snapshot = client.fetch()
+    assert snapshot.version == version
+    assert len(snapshot.detections) == (0 if empty else 1)
+    cache = SnapshotCache(tmp_path)
+    cache.save(snapshot)
+    assert cache.load(ORIGIN) == snapshot
+
+
+def test_new_release_does_not_bypass_detection_contract():
+    def transform(request, payload):
+        if request.url.path.endswith("health"):
+            payload["version"] = "20261122"
+        elif request.url.path.endswith("detections"):
+            payload["data"][0]["timestamp"] = "2026-11-07T14:30:00"
+        return payload
+    client, _ = api(transform=transform)
+    with pytest.raises(BirdNETError, match="Invalid BirdNET detection contract"):
         client.fetch()
 
 
@@ -154,7 +186,7 @@ def test_redirects_auth_and_invalid_payloads_fail(response):
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize("origin", ["file:///private", "http://user:secret@host", 
+@pytest.mark.parametrize("origin", ["file:///private", "http://user:secret@host",
                                      "http://host/?token=secret", "http://host/api",
                                      "http://host:99999", "http://host:bad"])
 def test_unsafe_configuration_rejected(origin):

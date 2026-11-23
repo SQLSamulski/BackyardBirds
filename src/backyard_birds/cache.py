@@ -5,7 +5,7 @@ import sqlite3
 from dataclasses import asdict
 from pathlib import Path
 
-from backyard_birds.birdnet import Snapshot, base_url, normalize, utc_instant
+from backyard_birds.birdnet import Snapshot, base_url, compatible_version, normalize, utc_instant
 
 
 class SnapshotCache:
@@ -43,7 +43,7 @@ class SnapshotCache:
             raise ValueError("Unsupported BirdNET cache schema")
         metadata, records = json.loads(row[1]), json.loads(row[2])
         parsed = tuple(normalize(item) for item in records)
-        if (metadata["source"] != base_url(source) or metadata["version"] != "20261031"
+        if (metadata["source"] != base_url(source) or not compatible_version(metadata["version"])
                 or any(item is None for item in parsed)
                 or len({item.id for item in parsed}) != len(parsed)):
             raise ValueError("Invalid cached snapshot")
