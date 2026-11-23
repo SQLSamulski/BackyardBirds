@@ -186,7 +186,7 @@ def test_redirects_auth_and_invalid_payloads_fail(response):
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize("origin", ["file:///private", "http://user:secret@host",
+@pytest.mark.parametrize("origin", ["file:///private", "http://user:secret@host", 
                                      "http://host/?token=secret", "http://host/api",
                                      "http://host:99999", "http://host:bad"])
 def test_unsafe_configuration_rejected(origin):
