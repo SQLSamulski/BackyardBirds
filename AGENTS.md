@@ -33,7 +33,7 @@ M6A.1–M6A.5 in docs/ROADMAP.md; earlier cloud-first sequencing is superseded.
 
 ## Current infrastructure (do not modify)
 
-- BirdNET-Go: `http://192.168.1.249:8180`, version **20261031**, built 2026-10-31T07:34:52Z.
+- BirdNET-Go: `http://192.168.1.249:8180`, version **20261122**, built 2026-11-22T14:32:02Z; owner patch verified read-only November 23. Accept compatible date releases from the 20261031 v2 baseline while validating response contracts.
 - Existing MQTT broker: `192.168.1.197:1883`, base topic `birdnet`, Home Assistant discovery already enabled.
 - Keep all integrations optional/configurable. Never require connection to home LAN for offline tests.
 
