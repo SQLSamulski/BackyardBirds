@@ -12,6 +12,16 @@
   "latest_hold_seconds": 300,
   "min_publish_seconds": 60,
   "max_source_age_seconds": 300,
+  "refresh_schedule": {
+    "enabled": false,
+    "timezone": "America/New_York",
+    "start_offset_minutes": -45,
+    "end_offset_minutes": 120,
+    "chorus_seconds": 90,
+    "day_seconds": 300,
+    "night_seconds": 3600,
+    "fallback_seconds": 300
+  },
   "illustration_job": "illustration-job.json",
   "illustration_key_file": "openrouter.key",
   "budget_ledger": "illustrations/spend.sqlite3"

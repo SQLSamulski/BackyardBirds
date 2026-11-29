@@ -95,6 +95,10 @@ class Admin:
                 return {}
 
         health = safe_read(self.state / "health.json")
+        wake = health.get("device_refresh", {})
+        wake_label = (f"{str(wake.get('phase', wake.get('state', ''))).replace('_', ' ').title()}"
+                      f" · {wake.get('seconds', '?')} seconds between device checks" if wake
+                      else "Fixed interval in Terminus")
         status = safe_read(self.renders / "status.json")
         schedule = load_state(self.state).get("schedule", {})
         controls = self.controls()
@@ -152,6 +156,7 @@ img{{max-width:100%;height:auto}} a{{color:#294b35}} dd{{margin:0 0 8px}}
 <h2>OG delivery</h2><section><dl>
 <dt>Worker checked at</dt><dd>{escape(str(checked or "Awaiting first poll"))}</dd>
 <dt>Worker detail</dt><dd>{escape(str(health.get("detail", "—")))}</dd>
+<dt>Companion wake schedule</dt><dd>{escape(wake_label)}</dd>
 <dt>BirdNET source</dt><dd>{escape(str(source))}</dd>
 <dt>Source captured at</dt><dd>{escape(str(status.get("as_of", "Unavailable")))}</dd>
 <dt>Last Terminus handoff</dt><dd>{escape(str(schedule.get("sent_at", "Unavailable")))}</dd>

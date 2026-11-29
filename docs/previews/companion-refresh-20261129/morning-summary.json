@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-11-29T14:56:50+00:00",
+  "timezone": "America/New_York",
+  "retained_events": 18822,
+  "qualifying_days": 105,
+  "onset_p10_offset_minutes": -27,
+  "months": [
+    {
+      "month": "2026-08",
+      "days": 21,
+      "onset_p10_minute": 337,
+      "onset_median_minute": 398,
+      "offset_p10_minutes": -37
+    },
+    {
+      "month": "2026-09",
+      "days": 27,
+      "onset_p10_minute": 379,
+      "onset_median_minute": 426,
+      "offset_p10_minutes": -22
+    },
+    {
+      "month": "2026-10",
+      "days": 30,
+      "onset_p10_minute": 410,
+      "onset_median_minute": 425,
+      "offset_p10_minutes": -24
+    },
+    {
+      "month": "2026-11",
+      "days": 27,
+      "onset_p10_minute": 368,
+      "onset_median_minute": 380,
+      "offset_p10_minutes": -28
+    }
+  ],
+  "recommended_start_offset_minutes": -45,
+  "covered_mornings": 104,
+  "first_date": "2026-08-02",
+  "last_date": "2026-11-29"
+}
