@@ -1,0 +1,150 @@
+{
+  "sample": false,
+  "as_of": "2026-11-29T15:00:34+00:00",
+  "images": [
+    {
+      "file": "trmnl_og-backyard.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "7e3ebfcfd75f94621d93b653e243cb2132671f9f3e49d791a12c4f6173e4eb5a",
+      "qr_decoded": true
+    },
+    {
+      "file": "trmnl_og-activity.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "26dbb13ae581e2b9a87f6b63b3e39ba07a64e729114975b91536ed822b8ace65",
+      "qr_decoded": true
+    },
+    {
+      "file": "trmnl_og-field_guide.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "50bd23becf0c01686f600f8eb387677679c9f2c502fef0fd27d5dd9565aeca21",
+      "qr_decoded": true
+    },
+    {
+      "file": "seeed_e1003-backyard.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "6c888464ade0209272b87aed8455701c54f62be1856266c8e423933b8c7a6b92",
+      "qr_decoded": true
+    },
+    {
+      "file": "seeed_e1003-activity.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "5682cb6fee730582696803aa6c100be11c88fbb7d0d41d64a04b4682e7d893fb",
+      "qr_decoded": true
+    },
+    {
+      "file": "seeed_e1003-field_guide.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "d91391bd0048368240eded59cf2980354edf0b5d074f2282342649d9f1052129",
+      "qr_decoded": true
+    },
+    {
+      "file": "seeed_e1004-art_plate.preview.png",
+      "size": [
+        1200,
+        1600
+      ],
+      "mode": "P",
+      "sha256": "3870e9fd9c712189cef2aab3948ceec06f2b0e20e6eb1831e2f0b5b2e31249db"
+    }
+  ],
+  "additional_activity_images": [
+    {
+      "file": "trmnl_og-activity_2.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "204ecd627bb0ac78430aad4a29a80f8770c83f924bb66e6257d716f8abf15a40",
+      "profile": "trmnl_og",
+      "page": 2,
+      "pages": 3,
+      "qr_decoded": true
+    },
+    {
+      "file": "trmnl_og-activity_3.png",
+      "size": [
+        800,
+        480
+      ],
+      "mode": "1",
+      "sha256": "69c90b4928caccd4901b2a59f39df9188483893399c00ceff6fc9d3b2235225f",
+      "profile": "trmnl_og",
+      "page": 3,
+      "pages": 3,
+      "qr_decoded": true
+    },
+    {
+      "file": "seeed_e1003-activity_2.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "23ee792445101225ffdda3fdd26f2f382367c75dbdaf587980d22843bee53d37",
+      "profile": "seeed_e1003",
+      "page": 2,
+      "pages": 3,
+      "qr_decoded": true
+    },
+    {
+      "file": "seeed_e1003-activity_3.png",
+      "size": [
+        1872,
+        1404
+      ],
+      "mode": "L",
+      "sha256": "dc013928b72ce64412efe27fcb7f68952eaaad9580797424fb52427f2fad520e",
+      "profile": "seeed_e1003",
+      "page": 3,
+      "pages": 3,
+      "qr_decoded": true
+    }
+  ],
+  "playlists": {
+    "trmnl_og": [
+      "trmnl_og-backyard.png",
+      "trmnl_og-activity.png",
+      "trmnl_og-activity_2.png",
+      "trmnl_og-activity_3.png",
+      "trmnl_og-field_guide.png"
+    ],
+    "seeed_e1003": [
+      "seeed_e1003-backyard.png",
+      "seeed_e1003-activity.png",
+      "seeed_e1003-activity_2.png",
+      "seeed_e1003-activity_3.png",
+      "seeed_e1003-field_guide.png"
+    ]
+  },
+  "expected_layouts": 7,
+  "complete": true,
+  "source_kind": "fresh_cached_snapshot",
+  "generated_at": "2026-11-29T15:00:41.462275+00:00",
+  "art_status_note": "Explicit unapproved candidate for design review"
+}

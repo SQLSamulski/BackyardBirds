@@ -1,5 +1,8 @@
 # M7 OG deployment on Unraid
 
+For the optional sunrise-based Companion device-wake schedule and its historical
+analysis, see [Companion scheduled refresh](COMPANION_REFRESH.md).
+
 One container runs the existing BirdNET-Go collector and Terminus worker alongside
 an authenticated admin UI. The OG keeps its existing Terminus registration and
 playlist. E1003, E1004 and Portal appear as deferred entries.

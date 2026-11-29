@@ -227,12 +227,25 @@ class TerminusClient:
         if resources["server"] != self.origin:
             raise TerminusError("State belongs to another server")
         if device["playlist_id"] == resources["previous_playlist_id"]:
+            if ("previous_refresh_rate" in resources
+                    and device["refresh_rate"] == resources.get("managed_refresh_rate")
+                    and device["refresh_rate"] != resources["previous_refresh_rate"]):
+                self.request("PATCH", f"/api/devices/{device['id']}",
+                             {"device": {"refresh_rate": resources["previous_refresh_rate"]}})
+                if self.device(device["id"])["refresh_rate"] != resources["previous_refresh_rate"]:
+                    raise TerminusError("Terminus did not confirm interval restoration")
             resources.update(restored=True, bound=False)
             return
         if device["playlist_id"] != resources["playlist_id"]:
             raise TerminusError("Device ownership changed; refusing automatic restore")
-        self.request("PATCH", f"/api/devices/{device['id']}",
-                     {"device": {"playlist_id": resources["previous_playlist_id"]}})
-        if self.device(device["id"])["playlist_id"] != resources["previous_playlist_id"]:
+        changes = {"playlist_id": resources["previous_playlist_id"]}
+        if ("previous_refresh_rate" in resources
+                and device["refresh_rate"] == resources.get("managed_refresh_rate")):
+            changes["refresh_rate"] = resources["previous_refresh_rate"]
+        self.request("PATCH", f"/api/devices/{device['id']}", {"device": changes})
+        restored = self.device(device["id"])
+        if restored["playlist_id"] != resources["previous_playlist_id"]:
             raise TerminusError("Terminus did not confirm restoration")
+        if "refresh_rate" in changes and restored["refresh_rate"] != changes["refresh_rate"]:
+            raise TerminusError("Terminus did not confirm interval restoration")
         resources.update(restored=True, bound=False)

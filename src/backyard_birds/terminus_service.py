@@ -13,6 +13,7 @@ from backyard_birds.frame_server import FrameServer
 from backyard_birds.illustrations import IllustrationCatalog, digest, write_json
 from backyard_birds.missing_art import ensure_engraving
 from backyard_birds.og_refresh import current_frames, refresh_plan
+from backyard_birds.refresh_schedule import apply_schedule, validate_schedule
 from backyard_birds.selection import SelectionPolicy
 from backyard_birds.sync import sync
 from backyard_birds.terminus import TerminusAuthError, TerminusClient, TerminusError, local_origin
@@ -26,6 +27,8 @@ def load_config(path: Path) -> dict:
     config = json.loads(path.read_text("utf-8"))
     if type(config.get("enabled")) is not bool:
         raise ValueError("Terminus config requires an explicit enabled boolean")
+    config["refresh_schedule"] = validate_schedule(
+        config.get("refresh_schedule", {"enabled": False}))
     for key in ("terminus_url", "image_origin", "birdnet_url"):
         config[key] = local_origin(config[key])
     if config.get("birdnet_public_url") is not None:
@@ -202,10 +205,14 @@ def run(config: dict, data_dir: Path, render_dir: Path, state_dir: Path, *,
                         if overrides.get("paused"):
                             report = {"state": "paused", "retained_last_good": True}
                         else:
+                            wake = apply_schedule(active, load_state(state_dir), state_dir,
+                                                  api, datetime.now(UTC))
                             fresh = collect(active, data_dir, render_dir)
                             report = (tick(active, render_dir, state_dir, now=datetime.now(UTC),
                                            client=api, execute=True) if fresh else
                                       {"state": "source_stale", "retained_last_good": True})
+                            if wake:
+                                report["device_refresh"] = wake
                     except TerminusAuthError:
                         write_json(state_dir / "health.json", {
                             "state": "authentication_required", "retained_last_good": True,
