@@ -46,9 +46,11 @@ def test_legacy_default_pixels_unchanged(day, tmp_path, screen, renderer):
 
 
 # Updated for the location-based Notable header, using the synthetic portrait fixture.
+# Activity was recaptured after visual review against unchanged main (dd147ae)
+# and the November renderer (5db2c16); both produce the same pixel fingerprint.
 @pytest.mark.parametrize("screen,expected", (
     ("backyard", "8f864f069ad8f69b44b70b13cdafcd9efb6412781966cba52c5c6b9204e8d68d"),
-    ("activity", "e4a605d2feebe8762f4d1ed0938b7c0339396afe2562a427f29163a4b2e239f8"),
+    ("activity", "d9281c41516bafa48d82158c3e0f1f8179ed3d6a1156fa0cf8047c7dd26f7731"),
     ("field_guide", "0977649740c2d7ebe896082ec82f28c91091028f68795a14fcb23a989dd3d786"),
 ))
 def test_og_pixel_goldens_match_approved_renderer(tmp_path, screen, expected):
