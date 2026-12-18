@@ -1,0 +1,31 @@
+# Separate project/service. Never run the existing gift compose file to deploy this.
+services:
+  bird-display:
+    image: ${BIRD_DISPLAY_IMAGE:-backyard-bird-display:local}
+    build:
+      context: .
+      dockerfile: docker/browser-display.Dockerfile
+    user: "${BACKYARD_UID:-99}:${BACKYARD_GID:-100}"
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.75
+    environment:
+      BIRDNET_ORIGIN: ${BIRDNET_ORIGIN:?Set the LAN BirdNET origin}
+      BIRD_ART_CATALOG: /catalog
+      BIRD_DISPLAY_STATE: /state
+      HA_BIRD_AUDIO_WEBHOOK_FILE: /secrets/audio-webhook-url.txt
+    ports:
+      - "${BIRD_DISPLAY_LAN_IP:?Set the server LAN IPv4 address}:${BIRD_DISPLAY_PORT:-8097}:8097"
+    volumes:
+      - "${BIRD_DISPLAY_APPDATA:?Set a separate appdata directory}/catalog:/catalog:ro"
+      - "${BIRD_DISPLAY_APPDATA:?Set a separate appdata directory}/state:/state"
+      - "${BIRD_DISPLAY_APPDATA:?Set a separate appdata directory}/secrets:/secrets:ro"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8097/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

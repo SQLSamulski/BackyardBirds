@@ -17,7 +17,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+deployment = ["ruamel.yaml>=0.18,<0.19"]
 dev = [
+    "ruamel.yaml>=0.18,<0.19",
     "pytest>=8,<10",
     "ruff>=0.9,<1",
     "zxing-cpp>=2.3,<4",

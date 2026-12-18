@@ -1,0 +1,165 @@
+# Native Home Assistant + Fully Video Kiosk camera alerts.
+# Loaded on HA as /config/packages/music_room_display_camera_alerts.yaml.
+rest_command:
+  music_room_display_player_start:
+    url: !secret music_room_display_player_start_url
+    method: GET
+    timeout: 15
+  music_room_display_player_stop:
+    url: !secret music_room_display_player_stop_url
+    method: GET
+    timeout: 15
+
+timer:
+  music_room_display_doorbell_priority:
+    name: Music Room Display Doorbell Priority
+    duration: "00:00:30"
+    restore: false
+
+script:
+  music_room_display_camera_snapshot:
+    alias: Music Room Display - Camera Snapshot
+    description: Show a whole camera still in Fully's native image player for 30 seconds, then return to the saved slideshow.
+    mode: restart
+    fields:
+      camera_entity:
+        name: Camera
+        required: true
+        selector:
+          entity:
+            domain: camera
+      doorbell_priority:
+        name: Doorbell ring priority
+        default: false
+        selector:
+          boolean:
+    sequence:
+      - variables:
+          priority: "{{ doorbell_priority | default(false) | bool }}"
+      - condition: template
+        value_template: >-
+          {{ camera_entity in ['camera.doorbell_clear', 'camera.driveway_fluent',
+             'camera.driveway_light_snapshots_clear', 'camera.backyard_fluent']
+             and states(camera_entity) not in ['unknown', 'unavailable']
+             and state_attr(camera_entity, 'entity_picture') is not none }}
+      - condition: template
+        value_template: "{{ priority or is_state('timer.music_room_display_doorbell_priority', 'idle') }}"
+      - if:
+          - condition: template
+            value_template: "{{ priority }}"
+        then:
+          - action: timer.start
+            target:
+              entity_id: timer.music_room_display_doorbell_priority
+            data:
+              duration: "00:00:30"
+      - action: switch.turn_on
+        target:
+          entity_id: switch.frame_screen
+      - delay: "00:00:01"
+      - action: button.press
+        target:
+          entity_id: button.frame_bring_to_foreground
+      - action: fully_kiosk.set_config
+        data:
+          device_id: !secret bird_display_music_fully_device_id
+          key: loopPlaylist
+          value: "false"
+      - action: fully_kiosk.set_config
+        data:
+          device_id: !secret bird_display_music_fully_device_id
+          key: showItemUrl
+          value: "false"
+      - action: fully_kiosk.set_config
+        data:
+          device_id: !secret bird_display_music_fully_device_id
+          key: mainPlaylist
+          value: >-
+            {{ [{'type': -1,
+                 'url': 'http://homeassistant.example:8123' ~ state_attr(camera_entity, 'entity_picture') ~ '&_=' ~ (as_timestamp(now()) | int | string),
+                 'loopItem': false, 'loopFile': false, 'fileOrder': 0,
+                 'nextItemOnTouch': true, 'nextFileOnTouch': false,
+                 'nextItemTimer': 30, 'nextImageFileTimer': 0,
+                 'nextVideoFileTimer': 0}] | to_json }}
+      - action: rest_command.music_room_display_player_start
+      - action: script.turn_on
+        continue_on_error: true
+        target:
+          entity_id: script.music_room_display_quiet_camera_ding
+      # Fully returns to its saved wallpaper page natively after 30 seconds.
+      # Clear the temporary playlist afterward so a later reboot cannot replay it.
+      - delay: "00:00:35"
+      - action: rest_command.music_room_display_player_stop
+        continue_on_error: true
+      - action: fully_kiosk.set_config
+        data:
+          device_id: !secret bird_display_music_fully_device_id
+          key: mainPlaylist
+          value: ""
+      - action: script.music_room_display_restore_content
+        data:
+          after_camera: true
+
+automation:
+  - id: music_room_display_camera_events
+    alias: Music Room Display - Camera Events and Doorbell
+    description: Independent display destination for existing camera person/vehicle sensors and doorbell rings; phone, watch, AI and Office Portal handlers are unchanged.
+    mode: restart
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.doorbell_person_2
+          - binary_sensor.doorbell_vehicle_2
+        from: "off"
+        to: "on"
+        id: front_doorbell
+      - trigger: state
+        entity_id:
+          - binary_sensor.driveway_person
+          - binary_sensor.driveway_vehicle
+        from: "off"
+        to: "on"
+        id: front_yard
+      - trigger: state
+        entity_id:
+          - binary_sensor.nvr_elite_floodlight_wifi_person
+          - binary_sensor.nvr_elite_floodlight_wifi_vehicle
+        from: "off"
+        to: "on"
+        id: driveway
+      - trigger: state
+        entity_id:
+          - binary_sensor.backyard_person
+          - binary_sensor.backyard_vehicle
+        from: "off"
+        to: "on"
+        id: backyard
+      - trigger: state
+        entity_id: binary_sensor.doorbell_visitor_2
+        from: "off"
+        to: "on"
+        id: ring
+      - trigger: event
+        event_type: music_room_display_camera_alert_test
+        id: test
+    variables:
+      camera_key: >-
+        {{ trigger.event.data.get('camera', '') if trigger.id == 'test' else trigger.id }}
+      priority: >-
+        {{ trigger.id == 'ring' or (trigger.id == 'test' and trigger.event.data.get('doorbell', false) | bool) }}
+      camera_entity: >-
+        {{ {'front_doorbell': 'camera.doorbell_clear',
+            'ring': 'camera.doorbell_clear',
+            'front_yard': 'camera.driveway_fluent',
+            'driveway': 'camera.driveway_light_snapshots_clear',
+            'backyard': 'camera.backyard_fluent'}.get(camera_key, '') }}
+    conditions:
+      - condition: template
+        value_template: "{{ camera_entity != '' and (priority or is_state('timer.music_room_display_doorbell_priority', 'idle')) }}"
+    actions:
+      - action: script.music_room_display_camera_snapshot
+        data:
+          camera_entity: "{{ camera_entity }}"
+          doorbell_priority: "{{ priority }}"

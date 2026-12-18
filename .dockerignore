@@ -1,5 +1,8 @@
 **
 !Dockerfile
+!docker/
+!docker/browser-display.Dockerfile
+!docker/browser-constraints.txt
 !pyproject.toml
 !README.md
 !src/
