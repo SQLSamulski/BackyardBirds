@@ -6,11 +6,12 @@ JavaScript animation, or renderer process is required.
 
 ## Installation and recovery
 
-1. Prepare the selected images as 1280 × 800 JPEGs, retaining the complete artwork
-   with aspect-preserving letterboxing. The initial eight files total about 1.8 MB.
+1. Prepare the selected images as 1280 × 800 JPEGs, using original landscape compositions that fill the complete screen.
+   The selected three modern illustrations total about 1.7 MB.
    Source and artist information is in `config/christmas-artwork.sources.json`;
-   image reproductions and private screenshots are not published in this repository.
-2. Copy only those JPEGs over USB ADB into `/sdcard/ChristmasSlideshow/`.
+   the selected original JPEGs and generation prompts are in `assets/christmas/`.
+   Private screenshots and the discarded historical reproductions are excluded.
+2. Copy only those JPEGs over USB ADB into `/sdcard/ChristmasModern/`.
    `config/fully-christmas-playlist.example.json` documents the native playlist.
 3. Back up the actual HA music package, package-local secrets, and Fully settings.
    Preserve Fully's original `startURL` privately under the package-local secret
@@ -24,6 +25,8 @@ JavaScript animation, or renderer process is required.
 The switch restores its state across HA restarts. When enabled and idle, HA stops
 any temporary playlist, uses `about:blank` as the idle wallpaper/start URL, then
 starts Fully's local image playlist with looping and 60 seconds per image.
+The Video Kiosk Show URL/Filename setting (`showNameForMedia`) is disabled;
+this is separate from the browser's `showItemUrl` option.
 This removes the external demo's WebView work from the idle display. Camera and
 music actions retain their priority; their existing restore action chooses the
 appropriate current content. The shared restore guard continues to respect bird

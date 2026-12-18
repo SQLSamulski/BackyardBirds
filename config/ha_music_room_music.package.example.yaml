@@ -107,37 +107,23 @@ script:
             - action: fully_kiosk.set_config
               data:
                 device_id: !secret bird_display_music_fully_device_id
+                key: showNameForMedia
+                value: 'false'
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
                 key: loopPlaylist
                 value: 'true'
             - action: fully_kiosk.set_config
               data:
                 device_id: !secret bird_display_music_fully_device_id
                 key: mainPlaylist
-                value: "[{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/01-silent-night.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/02-christmas-eve.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/03-christmas-tree.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/04-christmas-eve-smith.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/05-rockwell-santa-elves.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/06-rockwell-christmas-trio.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/07-rockwell-mistletoe.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/08-leyendecker-santa-hug.jpg\"\
-                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
-                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
-                  :0,\"nextVideoFileTimer\":0}]"
+                value: |-
+                  [
+                  {"type":-1,"url":"file:///sdcard/ChristmasModern/01-village.jpg","loopItem":false,"loopFile":false,"fileOrder":0,"nextItemOnTouch":true,"nextFileOnTouch":false,"nextItemTimer":60,"nextImageFileTimer":0,"nextVideoFileTimer":0},
+                  {"type":-1,"url":"file:///sdcard/ChristmasModern/02-cottage.jpg","loopItem":false,"loopFile":false,"fileOrder":0,"nextItemOnTouch":true,"nextFileOnTouch":false,"nextItemTimer":60,"nextImageFileTimer":0,"nextVideoFileTimer":0},
+                  {"type":-1,"url":"file:///sdcard/ChristmasModern/03-market.jpg","loopItem":false,"loopFile":false,"fileOrder":0,"nextItemOnTouch":true,"nextFileOnTouch":false,"nextItemTimer":60,"nextImageFileTimer":0,"nextVideoFileTimer":0}
+                  ]
             - action: rest_command.music_room_display_player_start
           default:
           - action: rest_command.music_room_display_player_stop

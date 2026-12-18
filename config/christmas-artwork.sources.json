@@ -1,150 +1,38 @@
 [
   {
-    "file": "01-silent-night.jpg",
-    "title": "Silent Night (Glade jul)",
-    "artist": "Viggo Johansen",
-    "date": "1891",
-    "source": "https://commons.wikimedia.org/wiki/File:Viggo_Johansen_-_Glade_jul_-_1891.jpg",
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Viggo_Johansen_-_Glade_jul_-_1891.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "copyrighted": "False",
-    "source_size": [
-      1280,
-      1031
-    ],
+    "file": "01-village.jpg",
+    "title": "Snowy village square",
+    "source": "Original illustration generated with the built-in image-generation tool, December 18, 2026",
     "display_size": [
       1280,
       800
     ],
-    "bytes": 176256
+    "sha256": "04b447212cede826f99c8c3a0d6148979c585e21fb127cf64183b7aa654f0a9b",
+    "bytes": 566531,
+    "repository_asset": "assets/christmas/01-village.jpg"
   },
   {
-    "file": "02-christmas-eve.jpg",
-    "title": "Christmas Eve dinner",
-    "artist": "Carl Larsson",
-    "date": "1904–1905",
-    "source": "https://commons.wikimedia.org/wiki/File:Julaftonen_av_Carl_Larsson_1904.jpg",
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Julaftonen_av_Carl_Larsson_1904.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "copyrighted": "False",
-    "source_size": [
-      1280,
-      879
-    ],
+    "file": "02-cottage.jpg",
+    "title": "Woodland Christmas cottage",
+    "source": "Original illustration generated with the built-in image-generation tool, December 18, 2026",
     "display_size": [
       1280,
       800
     ],
-    "bytes": 497189
+    "sha256": "22bc25b23d1e19466a88d95de9293117075e658f5746f0dbd72c0a0c37ff3235",
+    "bytes": 543262,
+    "repository_asset": "assets/christmas/02-cottage.jpg"
   },
   {
-    "file": "03-christmas-tree.jpg",
-    "title": "The Christmas Tree",
-    "artist": "Albert Chevallier Tayler",
-    "date": "1911",
-    "source": "https://commons.wikimedia.org/wiki/File:Albert_Chevallier_Tayler_-_The_Christmas_Tree_1911.jpg",
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Albert_Chevallier_Tayler_-_The_Christmas_Tree_1911.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "copyrighted": "False",
-    "source_size": [
-      600,
-      475
-    ],
+    "file": "03-market.jpg",
+    "title": "Christmas market",
+    "source": "Original illustration generated with the built-in image-generation tool, December 18, 2026",
     "display_size": [
       1280,
       800
     ],
-    "bytes": 230017
-  },
-  {
-    "file": "04-christmas-eve-smith.jpg",
-    "title": "Christmas Eve",
-    "artist": "Carlton Alfred Smith",
-    "date": "undated",
-    "source": "https://commons.wikimedia.org/wiki/File:Carlton_Alfred_Smith_-_Christmas_Eve.jpg",
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Carlton_Alfred_Smith_-_Christmas_Eve.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "license": "Public domain",
-    "copyrighted": "False",
-    "source_size": [
-      1280,
-      769
-    ],
-    "display_size": [
-      1280,
-      800
-    ],
-    "bytes": 361262
-  },
-  {
-    "file": "05-rockwell-santa-elves.jpg",
-    "title": "Santa with Elves",
-    "artist": "Norman Rockwell",
-    "date": "1922",
-    "source": "https://www.saturdayeveningpost.com/collections/the-best-santas-ever/",
-    "original_url": "https://www.saturdayeveningpost.com/wp-content/uploads/satevepost/1922_12_02.jpg",
-    "use": "Personal local Christmas slideshow; reproduction retained outside public Git",
-    "source_size": [
-      590,
-      800
-    ],
-    "display_size": [
-      1280,
-      800
-    ],
-    "bytes": 129834
-  },
-  {
-    "file": "06-rockwell-christmas-trio.jpg",
-    "title": "Christmas Trio",
-    "artist": "Norman Rockwell",
-    "date": "1923",
-    "source": "https://www.saturdayeveningpost.com/2015/12/rockwells-dickensian-series/",
-    "original_url": "https://www.saturdayeveningpost.com/wp-content/uploads/satevepost/20151209-9231208.jpg",
-    "use": "Personal local Christmas slideshow; reproduction retained outside public Git",
-    "source_size": [
-      400,
-      540
-    ],
-    "display_size": [
-      1280,
-      800
-    ],
-    "bytes": 135030
-  },
-  {
-    "file": "07-rockwell-mistletoe.jpg",
-    "title": "Couple Dancing Under Mistletoe",
-    "artist": "Norman Rockwell",
-    "date": "1928",
-    "source": "https://www.saturdayeveningpost.com/2015/12/rockwells-dickensian-series/",
-    "original_url": "https://www.saturdayeveningpost.com/wp-content/uploads/satevepost/20151209-9281208.jpg",
-    "use": "Personal local Christmas slideshow; reproduction retained outside public Git",
-    "source_size": [
-      400,
-      549
-    ],
-    "display_size": [
-      1280,
-      800
-    ],
-    "bytes": 117869
-  },
-  {
-    "file": "08-leyendecker-santa-hug.jpg",
-    "title": "Hug From Santa",
-    "artist": "J. C. Leyendecker",
-    "date": "1925",
-    "source": "https://www.saturdayeveningpost.com/collections/the-best-santas-ever/",
-    "original_url": "https://www.saturdayeveningpost.com/wp-content/uploads/satevepost/1925_12_26-1.jpg",
-    "use": "Personal local Christmas slideshow; reproduction retained outside public Git",
-    "source_size": [
-      599,
-      800
-    ],
-    "display_size": [
-      1280,
-      800
-    ],
-    "bytes": 139627
+    "sha256": "8a76253840417514d9b21142944a2985389a06fd2ca21923bc1378a54195fc10",
+    "bytes": 599438,
+    "repository_asset": "assets/christmas/03-market.jpg"
   }
 ]
