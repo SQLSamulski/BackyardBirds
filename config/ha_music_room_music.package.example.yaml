@@ -1,5 +1,8 @@
 # Lightweight local now-playing page; the frame does not load an HA dashboard.
 input_boolean:
+  music_room_display_christmas_slideshow:
+    name: Music Room Display Christmas Slideshow
+    icon: mdi:pine-tree
   music_room_display_watchdog_paused:
     name: Music Room Display Watchdog Paused
     icon: mdi:tools
@@ -86,8 +89,64 @@ script:
                        ~ '&volume=' ~ (state_attr('media_player.music_room_dot_voice', 'volume_level') | float(0) | string)
                        ~ '&muted=' ~ ('1' if state_attr('media_player.music_room_dot_voice', 'is_volume_muted') else '0') }}
         default:
+        - choose:
+          - conditions: "{{ is_state('input_boolean.music_room_display_christmas_slideshow',
+              'on') }}"
+            sequence:
+            - action: rest_command.music_room_display_player_stop
+              continue_on_error: true
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: startURL
+                value: about:blank
+            - action: fully_kiosk.load_url
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                url: about:blank
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: loopPlaylist
+                value: 'true'
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: mainPlaylist
+                value: "[{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/01-silent-night.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/02-christmas-eve.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/03-christmas-tree.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/04-christmas-eve-smith.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/05-rockwell-santa-elves.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/06-rockwell-christmas-trio.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/07-rockwell-mistletoe.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0},{\"type\":-1,\"url\":\"file:///sdcard/ChristmasSlideshow/08-leyendecker-santa-hug.jpg\"\
+                  ,\"loopItem\":false,\"loopFile\":false,\"fileOrder\":0,\"nextItemOnTouch\"\
+                  :true,\"nextFileOnTouch\":false,\"nextItemTimer\":60,\"nextImageFileTimer\"\
+                  :0,\"nextVideoFileTimer\":0}]"
+            - action: rest_command.music_room_display_player_start
+          default:
           - action: rest_command.music_room_display_player_stop
             continue_on_error: true
+          - action: fully_kiosk.set_config
+            data:
+              device_id: !secret bird_display_music_fully_device_id
+              key: startURL
+              value: !secret music_room_display_standard_slideshow_url
           - action: fully_kiosk.set_config
             data:
               device_id: !secret bird_display_music_fully_device_id
@@ -302,6 +361,9 @@ automation:
         from: unavailable
         to: 'on'
         id: reconnect
+      - trigger: state
+        entity_id: input_boolean.music_room_display_christmas_slideshow
+        id: slideshow_mode
     actions:
       - condition: template
         value_template: >-
