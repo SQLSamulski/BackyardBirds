@@ -10,6 +10,8 @@ input_boolean:
   music_room_display_bird_alert_active:
     name: Music Room Display Bird Alert Active
     initial: false
+  music_room_display_bird_christmas_released:
+    name: Music Room Bird Christmas Release Completed
 
 input_datetime:
   music_room_display_bird_reveal:
@@ -236,6 +238,31 @@ script:
                 delay_seconds: 30
 
 automation:
+  - id: music_room_bird_christmas_release
+    alias: Music Room Display - Christmas Bird Release
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.music_room_display_bird_reveal
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.music_room_display_bird_christmas_released
+        state: 'off'
+      - condition: template
+        value_template: >-
+          {{ as_timestamp(states('input_datetime.music_room_display_bird_reveal'), 0) > 0 and
+             as_timestamp(now()) >=
+             as_timestamp(states('input_datetime.music_room_display_bird_reveal'), 0) }}
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.music_room_display_bird_notifications_enabled
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.music_room_display_bird_christmas_released
+
   - id: field_guide_music_room_listen
     alias: Music Room Display - Listen on Music Room Dot
     mode: single

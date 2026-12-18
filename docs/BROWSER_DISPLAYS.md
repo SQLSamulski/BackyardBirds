@@ -88,14 +88,17 @@ It preserves other script blocks byte-for-byte, keeps existing secrets, and remo
 backed-up prototype package to avoid duplicate definitions. Installation does not enable alerts.
 
 Validate HA configuration, reload helpers/REST commands/scripts/automations, then enable Office.
-Music Room can be armed after successful testing: its native policy still requires both the
-current time AND the original observation time at/after the reveal helper. This exactly matches
+Music Room's notification switch stays OFF before Christmas. A native dated release automation
+enables it at the reveal helper's time, or on the next HA start if that time was missed.
+A persistent completion flag prevents later restarts overriding a manual disable after reveal.
+Its native policy additionally requires both the current time AND the original observation
+time at/after the reveal helper. This exactly matches
 the existing Christmas recipient rule, preventing old held notifications appearing at reveal.
 Both epoch-valued and timezone-aware string observation timestamps are supported.
 
 The example reveal is December 25, 2026, 07:00 in HA's local timezone. Set the helper explicitly
 for another date before enabling Music Room. Its enable switch remains a separate kill switch.
-Native input booleans restore their armed state across restarts; the transient alert-active
+Native input booleans restore their state across restarts; the transient alert-active
 flag resets off. New alerts are never replayed merely because HA or the service restarted.
 
 Manual testing uses `script.field_guide_browser_preview` with observation ID, display and
