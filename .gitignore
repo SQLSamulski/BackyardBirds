@@ -1,6 +1,7 @@
 # Local configuration and secrets
 .env
 .env.*
+*.private.yaml
 !.env.example
 local-setup.env
 *.secret

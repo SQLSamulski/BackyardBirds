@@ -1,0 +1,376 @@
+# Lightweight local now-playing page; the frame does not load an HA dashboard.
+input_boolean:
+  music_room_display_christmas_slideshow:
+    name: Music Room Display Christmas Slideshow
+    icon: mdi:pine-tree
+  music_room_display_watchdog_paused:
+    name: Music Room Display Watchdog Paused
+    icon: mdi:tools
+
+rest_command:
+  music_room_display_camera_ding:
+    url: !secret music_room_display_camera_ding_url
+    method: GET
+    timeout: 10
+
+script:
+  music_room_display_quiet_camera_ding:
+    alias: Music Room Display - Quiet Camera Ding
+    description: Local Android notification tone on camera arrivals only, with a 30-second repeat guard.
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - action: rest_command.music_room_display_camera_ding
+        continue_on_error: true
+      - delay: '00:00:30'
+
+  music_room_display_restore_content:
+    alias: Music Room Display - Restore Music or Slideshow
+    mode: restart
+    fields:
+      after_camera:
+        default: false
+        selector:
+          boolean:
+    sequence:
+      - condition: template
+        value_template: >-
+          {{ is_state('switch.frame_screen', 'on') and
+             ((after_camera | default(false) | bool) or
+              not is_state('script.music_room_display_camera_snapshot', 'on')) }}
+      - variables:
+          artwork: "{{ state_attr('media_player.music_room_dot_voice', 'entity_picture') or '' }}"
+      - choose:
+          - conditions: >-
+              {{ states('media_player.music_room_dot_voice') in ['playing', 'buffering'] and artwork != '' }}
+            sequence:
+              - action: downloader.download_file
+                data:
+                  url: >-
+                    {{ ('http://homeassistant.example:8123' ~ artwork) if artwork.startswith('/') else artwork }}
+                  filename: album-art.jpg
+                  overwrite: true
+              - condition: template
+                value_template: >-
+                  {{ (after_camera | default(false) | bool) or
+                     not is_state('script.music_room_display_camera_snapshot', 'on') }}
+              - action: rest_command.music_room_display_player_stop
+                continue_on_error: true
+              - action: fully_kiosk.set_config
+                data:
+                  device_id: !secret bird_display_music_fully_device_id
+                  key: loopPlaylist
+                  value: 'false'
+              - action: fully_kiosk.set_config
+                data:
+                  device_id: !secret bird_display_music_fully_device_id
+                  key: mainPlaylist
+                  value: ''
+              - action: button.press
+                target:
+                  entity_id: button.frame_clear_browser_cache
+              - condition: template
+                value_template: >-
+                  {{ (after_camera | default(false) | bool) or
+                     not is_state('script.music_room_display_camera_snapshot', 'on') }}
+              - action: fully_kiosk.load_url
+                data:
+                  device_id: !secret bird_display_music_fully_device_id
+                  url: &music_room_now_playing_url >-
+                    {{ 'http://homeassistant.example:8123/local/music-room-display/album-art.html?_=' ~ (as_timestamp(now()) | int | string)
+                       ~ '&title=' ~ ((state_attr('media_player.music_room_dot_voice', 'media_title') or 'Now playing') | urlencode)
+                       ~ '&artist=' ~ ((state_attr('media_player.music_room_dot_voice', 'media_artist') or '') | urlencode)
+                       ~ '&album=' ~ ((state_attr('media_player.music_room_dot_voice', 'media_album_name') or '') | urlencode)
+                       ~ '&duration=' ~ (state_attr('media_player.music_room_dot_voice', 'media_duration') | float(0) | string)
+                       ~ '&elapsed=' ~ ((state_attr('media_player.music_room_dot_voice', 'media_position') | float(0)
+                          + ([0, as_timestamp(now()) - as_timestamp(state_attr('media_player.music_room_dot_voice', 'media_position_updated_at'), as_timestamp(now()))] | max
+                             if is_state('media_player.music_room_dot_voice', 'playing') else 0)) | string)
+                       ~ '&playing=' ~ ('1' if is_state('media_player.music_room_dot_voice', 'playing') else '0')
+                       ~ '&volume=' ~ (state_attr('media_player.music_room_dot_voice', 'volume_level') | float(0) | string)
+                       ~ '&muted=' ~ ('1' if state_attr('media_player.music_room_dot_voice', 'is_volume_muted') else '0') }}
+        default:
+        - choose:
+          - conditions: "{{ is_state('input_boolean.music_room_display_christmas_slideshow',
+              'on') }}"
+            sequence:
+            - action: rest_command.music_room_display_player_stop
+              continue_on_error: true
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: startURL
+                value: about:blank
+            - action: fully_kiosk.load_url
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                url: about:blank
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: showNameForMedia
+                value: 'false'
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: loopPlaylist
+                value: 'true'
+            - action: fully_kiosk.set_config
+              data:
+                device_id: !secret bird_display_music_fully_device_id
+                key: mainPlaylist
+                value: |-
+                  [
+                  {"type":-1,"url":"file:///sdcard/ChristmasModern/01-village.jpg","loopItem":false,"loopFile":false,"fileOrder":0,"nextItemOnTouch":true,"nextFileOnTouch":false,"nextItemTimer":60,"nextImageFileTimer":0,"nextVideoFileTimer":0},
+                  {"type":-1,"url":"file:///sdcard/ChristmasModern/02-cottage.jpg","loopItem":false,"loopFile":false,"fileOrder":0,"nextItemOnTouch":true,"nextFileOnTouch":false,"nextItemTimer":60,"nextImageFileTimer":0,"nextVideoFileTimer":0},
+                  {"type":-1,"url":"file:///sdcard/ChristmasModern/03-market.jpg","loopItem":false,"loopFile":false,"fileOrder":0,"nextItemOnTouch":true,"nextFileOnTouch":false,"nextItemTimer":60,"nextImageFileTimer":0,"nextVideoFileTimer":0}
+                  ]
+            - action: rest_command.music_room_display_player_start
+          default:
+          - action: rest_command.music_room_display_player_stop
+            continue_on_error: true
+          - action: fully_kiosk.set_config
+            data:
+              device_id: !secret bird_display_music_fully_device_id
+              key: startURL
+              value: !secret music_room_display_standard_slideshow_url
+          - action: fully_kiosk.set_config
+            data:
+              device_id: !secret bird_display_music_fully_device_id
+              key: loopPlaylist
+              value: 'false'
+          - action: fully_kiosk.set_config
+            data:
+              device_id: !secret bird_display_music_fully_device_id
+              key: mainPlaylist
+              value: ''
+          - action: button.press
+            target:
+              entity_id: button.frame_load_start_url
+      - action: button.press
+        target:
+          entity_id: button.frame_bring_to_foreground
+
+automation:
+  - id: music_room_display_touch_controls
+    alias: Music Room Display - Touch Playback Controls
+    description: Local POST-only playback and volume control of the Music Room Dot.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret music_room_display_controls_webhook
+        allowed_methods:
+          - POST
+        local_only: true
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.json is defined and trigger.json is mapping and trigger.json.get('command') in ['play', 'pause', 'next', 'volume_up', 'volume_down', 'mute', 'unmute'] }}"
+    actions:
+      - choose:
+          - conditions: "{{ trigger.json.command == 'play' }}"
+            sequence:
+              - action: media_player.media_play
+                target:
+                  entity_id: media_player.music_room_dot_voice
+          - conditions: "{{ trigger.json.command == 'pause' }}"
+            sequence:
+              - action: media_player.media_pause
+                target:
+                  entity_id: media_player.music_room_dot_voice
+          - conditions: "{{ trigger.json.command == 'next' }}"
+            sequence:
+              - action: media_player.media_next_track
+                target:
+                  entity_id: media_player.music_room_dot_voice
+          - conditions: "{{ trigger.json.command in ['volume_up', 'volume_down'] }}"
+            sequence:
+              - action: media_player.volume_set
+                target:
+                  entity_id: media_player.music_room_dot_voice
+                data:
+                  volume_level: >-
+                    {{ [0, [1, (state_attr('media_player.music_room_dot_voice', 'volume_level') | float(0))
+                       + (0.05 if trigger.json.command == 'volume_up' else -0.05)] | min] | max }}
+          - conditions: "{{ trigger.json.command in ['mute', 'unmute'] }}"
+            sequence:
+              - action: media_player.volume_mute
+                target:
+                  entity_id: media_player.music_room_dot_voice
+                data:
+                  is_volume_muted: "{{ trigger.json.command == 'mute' }}"
+      - delay:
+          milliseconds: 500
+
+  - id: music_room_display_volume_indicator
+    alias: Music Room Display - Sync Volume Indicator
+    description: Refresh the small local page after reported volume changes; reuse cached artwork and respect camera priority.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: volume_level
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: is_volume_muted
+    actions:
+      - delay: '00:00:01'
+      - condition: template
+        value_template: >-
+          {{ is_state('switch.frame_screen', 'on') and
+             not is_state('script.music_room_display_camera_snapshot', 'on') and
+             '/local/music-room-display/album-art.html' in states('sensor.frame_current_page') }}
+      - action: fully_kiosk.load_url
+        data:
+          device_id: !secret bird_display_music_fully_device_id
+          url: *music_room_now_playing_url
+
+  - id: music_room_display_foreground_watchdog
+    alias: Music Room Display - Restore Fully from Frameo
+    description: Recover Fully over LAN when Frameo remains in front; respect physical sleep and the maintenance override.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.frame_foreground_app
+        to: net.frameo.frame
+        for: '00:00:20'
+      - trigger: time_pattern
+        minutes: '/1'
+    conditions:
+      - condition: state
+        entity_id: input_boolean.music_room_display_watchdog_paused
+        state: 'off'
+      - condition: state
+        entity_id: switch.frame_screen
+        state: 'on'
+      - condition: state
+        entity_id: sensor.frame_foreground_app
+        state: net.frameo.frame
+    actions:
+      - action: button.press
+        target:
+          entity_id: button.frame_bring_to_foreground
+      - delay: '00:00:02'
+      - action: script.music_room_display_restore_content
+
+  - id: music_room_display_unreachable
+    alias: Music Room Display - Connection Health
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: sensor.frame_foreground_app
+        to: unavailable
+        for: '00:02:00'
+        id: unavailable
+      - trigger: state
+        entity_id: sensor.frame_foreground_app
+        from: unavailable
+        id: recovered
+    actions:
+      - choose:
+          - conditions: "{{ trigger.id == 'unavailable' }}"
+            sequence:
+              - action: notify.mobile_app_owner_phone
+                continue_on_error: true
+                data:
+                  title: Music Room Display offline
+                  message: Fully has been unreachable for two minutes. Check the frame's Wi-Fi, power, and whether Fully is running.
+                  data:
+                    tag: music_room_display_offline
+              - action: persistent_notification.create
+                data:
+                  notification_id: music_room_display_connection
+                  title: Music Room Display is unreachable
+                  message: Fully's local API has been unavailable for two minutes. Check the frame's Wi-Fi, power, and whether Fully is running. Home Assistant cannot bring a stopped app forward through its unavailable API.
+        default:
+          - action: notify.mobile_app_owner_phone
+            continue_on_error: true
+            data:
+              message: clear_notification
+              data:
+                tag: music_room_display_offline
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: music_room_display_connection
+
+  - id: music_room_display_now_playing
+    alias: Music Room Display - Music and Slideshow
+    description: Lightweight artwork, song title and artist while playing; cameras take priority; return to Immich after 15 seconds of inactivity.
+    mode: restart
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        to: playing
+        id: music
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        to: buffering
+        id: music
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: entity_picture
+        id: track
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: media_content_id
+        id: track
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: media_title
+        id: track
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: media_artist
+        id: track
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: media_album_name
+        id: track
+      - trigger: state
+        entity_id: media_player.music_room_dot_voice
+        attribute: media_duration
+        id: track
+      - trigger: template
+        value_template: "{{ states('media_player.music_room_dot_voice') not in ['playing', 'buffering'] }}"
+        for: '00:00:15'
+        id: idle
+      - trigger: homeassistant
+        event: start
+        id: startup
+      - trigger: state
+        entity_id: switch.frame_screen
+        to: 'on'
+        id: wake
+      - trigger: state
+        entity_id: binary_sensor.frame_device_admin
+        from: unavailable
+        to: 'on'
+        id: reconnect
+      - trigger: state
+        entity_id: input_boolean.music_room_display_christmas_slideshow
+        id: slideshow_mode
+    actions:
+      - condition: template
+        value_template: >-
+          {{ trigger.id != 'track' or states('media_player.music_room_dot_voice') in ['playing', 'buffering'] }}
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id == 'startup' }}"
+        then:
+          - delay: '00:00:30'
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id in ['track', 'music'] }}"
+        then:
+          - delay: '00:00:01'
+      - condition: template
+        value_template: "{{ not is_state('script.music_room_display_camera_snapshot', 'on') }}"
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id in ['music', 'track'] }}"
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.frame_screen
+      - action: script.music_room_display_restore_content

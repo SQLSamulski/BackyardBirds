@@ -1,0 +1,38 @@
+[
+  {
+    "file": "01-village.jpg",
+    "title": "Snowy village square",
+    "source": "Original illustration generated with the built-in image-generation tool, December 18, 2026",
+    "display_size": [
+      1280,
+      800
+    ],
+    "sha256": "04b447212cede826f99c8c3a0d6148979c585e21fb127cf64183b7aa654f0a9b",
+    "bytes": 566531,
+    "repository_asset": "assets/christmas/01-village.jpg"
+  },
+  {
+    "file": "02-cottage.jpg",
+    "title": "Woodland Christmas cottage",
+    "source": "Original illustration generated with the built-in image-generation tool, December 18, 2026",
+    "display_size": [
+      1280,
+      800
+    ],
+    "sha256": "22bc25b23d1e19466a88d95de9293117075e658f5746f0dbd72c0a0c37ff3235",
+    "bytes": 543262,
+    "repository_asset": "assets/christmas/02-cottage.jpg"
+  },
+  {
+    "file": "03-market.jpg",
+    "title": "Christmas market",
+    "source": "Original illustration generated with the built-in image-generation tool, December 18, 2026",
+    "display_size": [
+      1280,
+      800
+    ],
+    "sha256": "8a76253840417514d9b21142944a2985389a06fd2ca21923bc1378a54195fc10",
+    "bytes": 599438,
+    "repository_asset": "assets/christmas/03-market.jpg"
+  }
+]

@@ -152,3 +152,7 @@ sources](docs/SPECIES_ACCOUNTS.md) for the current presentation and its scientif
 - [Operational safety](docs/OPERATIONS.md)
 
 Created as a Christmas gift for Brittany. Keep it delightful, factual, and dependable.
+
+## Optional browser displays
+
+The independent [browser bird display service](docs/BROWSER_DISPLAYS.md) provides lightweight landscape/portrait observation pages for Kiosk Satellite and Fully, native HA alert orchestration and per-display reveal gates. Deploy with the separate compose file; the e-ink gift service and Terminus are unaffected.

@@ -1,0 +1,38 @@
+[
+  {
+    "type": -1,
+    "url": "file:///sdcard/ChristmasModern/01-village.jpg",
+    "loopItem": false,
+    "loopFile": false,
+    "fileOrder": 0,
+    "nextItemOnTouch": true,
+    "nextFileOnTouch": false,
+    "nextItemTimer": 60,
+    "nextImageFileTimer": 0,
+    "nextVideoFileTimer": 0
+  },
+  {
+    "type": -1,
+    "url": "file:///sdcard/ChristmasModern/02-cottage.jpg",
+    "loopItem": false,
+    "loopFile": false,
+    "fileOrder": 0,
+    "nextItemOnTouch": true,
+    "nextFileOnTouch": false,
+    "nextItemTimer": 60,
+    "nextImageFileTimer": 0,
+    "nextVideoFileTimer": 0
+  },
+  {
+    "type": -1,
+    "url": "file:///sdcard/ChristmasModern/03-market.jpg",
+    "loopItem": false,
+    "loopFile": false,
+    "fileOrder": 0,
+    "nextItemOnTouch": true,
+    "nextFileOnTouch": false,
+    "nextItemTimer": 60,
+    "nextImageFileTimer": 0,
+    "nextVideoFileTimer": 0
+  }
+]

@@ -1,0 +1,336 @@
+# Native HA only. Supply package-local secrets from browser-display.secrets.example.yaml.
+# Deploy separately from the gift app. The companion-install command preserves phone/watch flow.
+input_boolean:
+  music_room_display_bird_notifications_enabled:
+    name: Music Room Display Bird Notifications Enabled
+    icon: mdi:bird
+  office_portal_bird_notifications_enabled:
+    name: Office Portal Bird Notifications Enabled
+    icon: mdi:bird
+  music_room_display_bird_alert_active:
+    name: Music Room Display Bird Alert Active
+    initial: false
+  music_room_display_bird_christmas_released:
+    name: Music Room Bird Christmas Release Completed
+
+input_datetime:
+  music_room_display_bird_reveal:
+    name: Music Room Display Bird Christmas Reveal
+    has_date: true
+    has_time: true
+    initial: '2026-12-25 07:00:00'
+
+input_select:
+  music_room_display_bird_orientation:
+    name: Music Room Bird Orientation
+    options: [landscape, portrait]
+    initial: landscape
+  office_portal_bird_orientation:
+    name: Office Portal Bird Orientation
+    options: [landscape, portrait]
+    initial: landscape
+
+input_text:
+  music_room_display_bird_observation_id:
+    name: Music Room Bird Observation ID
+    max: 10
+    initial: ''
+
+timer:
+  music_room_display_bird_alert:
+    name: Music Room Bird Display Timeout
+    duration: '00:00:30'
+
+rest_command:
+  field_guide_prepare_observation:
+    url: !secret bird_display_prepare_url
+    method: GET
+    timeout: 12
+
+rest:
+  - resource: !secret bird_display_health_url
+    scan_interval: 60
+    timeout: 5
+    binary_sensor:
+      - name: Bird Display Renderer Online
+        unique_id: bird_display_renderer_online
+        value_template: "{{ value_json.ready | default(false) }}"
+
+script:
+  music_room_display_bird_reveal_policy:
+    alias: Music Room Display - Check Bird Reveal Gate
+    mode: parallel
+    fields:
+      observed:
+        required: true
+        selector:
+          text:
+    sequence:
+      - variables:
+          launch: "{{ as_timestamp(states('input_datetime.music_room_display_bird_reveal'), 0) }}"
+          observation_time: >-
+            {{ observed | float(0) if observed is number else
+               as_timestamp(observed | default(''), 0) }}
+      - variables:
+          policy:
+            allowed: >-
+              {{ is_state('input_boolean.music_room_display_bird_notifications_enabled','on') and
+                 launch | float(0) > 0 and observation_time | float(0) >= launch | float(0) and
+                 as_timestamp(now()) >= launch | float(0) }}
+      - stop: Reveal policy evaluated.
+        response_variable: policy
+
+  field_guide_office_observation_page:
+    alias: Field Guide - Office Observation Page
+    mode: restart
+    sequence:
+      - condition: state
+        entity_id: input_boolean.office_portal_bird_notifications_enabled
+        state: 'on'
+      - condition: template
+        value_template: "{{ detection_id | default(0) | int(0) > 0 }}"
+      - variables:
+          renderer_origin: !secret bird_display_origin
+      - action: rest_command.field_guide_prepare_observation
+        continue_on_error: true
+        data:
+          detection_id: "{{ detection_id | int }}"
+          orientation: "{{ states('input_select.office_portal_bird_orientation') }}"
+        response_variable: prepared
+      - choose:
+          - conditions: >-
+              {{ prepared is defined and prepared.get('status') == 200 and
+                 prepared.get('content', {}) is mapping and
+                 prepared.get('content', {}).get('ready') == true }}
+            sequence:
+              - condition: template
+                value_template: >-
+                  {{ is_state('input_boolean.office_portal_camera_alert_active','off') and
+                     is_state('input_boolean.office_portal_doorbell_busy','off') and
+                     is_state('sensor.office_portal_voice_satellite','idle') and
+                     is_state('light.office_portal_screen','on') }}
+              - action: esphome.ks_office_portal_open_url
+                data:
+                  url: "{{ renderer_origin ~ prepared.content.path }}"
+                  hold_mode: false
+        default:
+          - action: esphome.ks_office_portal_open_url
+            data:
+              url: !secret bird_display_office_fallback_url
+              hold_mode: false
+
+  music_room_display_bird_observation:
+    alias: Music Room Display - Bird Observation
+    mode: restart
+    sequence:
+      - condition: template
+        value_template: "{{ detection_id | default(0) | int(0) > 0 and observed is defined }}"
+      - action: script.music_room_display_bird_reveal_policy
+        data:
+          observed: "{{ observed }}"
+        response_variable: reveal
+      - condition: template
+        value_template: "{{ reveal.allowed | default(false) }}"
+      - condition: template
+        value_template: >-
+          {{ is_state('script.music_room_display_camera_snapshot','off') and
+             is_state('switch.frame_screen','on') }}
+      - variables:
+          renderer_origin: !secret bird_display_origin
+      - action: rest_command.field_guide_prepare_observation
+        continue_on_error: true
+        data:
+          detection_id: "{{ detection_id | int }}"
+          orientation: "{{ states('input_select.music_room_display_bird_orientation') }}"
+        response_variable: prepared
+      - condition: template
+        value_template: >-
+          {{ prepared is defined and prepared.get('status') == 200 and
+             prepared.get('content', {}) is mapping and prepared.content.get('ready') == true and
+             is_state('script.music_room_display_camera_snapshot','off') }}
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.music_room_display_bird_alert_active
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.music_room_display_bird_observation_id
+        data:
+          value: "{{ detection_id | int | string }}"
+      - action: timer.start
+        target:
+          entity_id: timer.music_room_display_bird_alert
+      - action: fully_kiosk.load_url
+        continue_on_error: true
+        data:
+          device_id: !secret bird_display_music_fully_device_id
+          url: "{{ renderer_origin ~ prepared.content.path ~ '&speaker=music_room' }}"
+
+  field_guide_browser_preview:
+    alias: Field Guide - Manual Browser Preview
+    description: Explicit manual test bypasses reveal gate; never sends phone/watch alerts.
+    mode: parallel
+    max: 2
+    fields:
+      display:
+        default: music_room
+        selector:
+          select:
+            options: [music_room, office_portal]
+      orientation:
+        default: landscape
+        selector:
+          select:
+            options: [landscape, portrait]
+      observation_id:
+        required: true
+        selector:
+          number:
+            min: 1
+            max: 9999999999
+            mode: box
+    sequence:
+      - variables:
+          selected_display: "{{ display | default('music_room') }}"
+          selected_orientation: "{{ orientation | default('landscape') }}"
+          renderer_origin: !secret bird_display_origin
+      - condition: template
+        value_template: >-
+          {{ selected_display in ['music_room','office_portal'] and
+             selected_orientation in ['landscape','portrait'] and observation_id | int(0) > 0 }}
+      - action: rest_command.field_guide_prepare_observation
+        data:
+          detection_id: "{{ observation_id | int }}"
+          orientation: "{{ selected_orientation }}"
+        response_variable: prepared
+      - condition: template
+        value_template: "{{ prepared.status == 200 and prepared.content.ready }}"
+      - choose:
+          - conditions: "{{ selected_display == 'music_room' }}"
+            sequence:
+              - condition: state
+                entity_id: script.music_room_display_camera_snapshot
+                state: 'off'
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.music_room_display_bird_alert_active
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.music_room_display_bird_observation_id
+                data:
+                  value: "{{ observation_id | int | string }}"
+              - action: timer.start
+                target:
+                  entity_id: timer.music_room_display_bird_alert
+              - action: fully_kiosk.load_url
+                data:
+                  device_id: !secret bird_display_music_fully_device_id
+                  url: "{{ renderer_origin ~ prepared.content.path ~ '&speaker=music_room' }}"
+        default:
+          - action: esphome.ks_office_portal_open_url
+            data:
+              url: "{{ renderer_origin ~ prepared.content.path }}"
+              hold_mode: false
+          - action: script.turn_on
+            target:
+              entity_id: script.office_portal_bird_return_to_slideshow
+            data:
+              variables:
+                delay_seconds: 30
+
+automation:
+  - id: music_room_bird_christmas_release
+    alias: Music Room Display - Christmas Bird Release
+    mode: single
+    triggers:
+      - trigger: time
+        at: input_datetime.music_room_display_bird_reveal
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.music_room_display_bird_christmas_released
+        state: 'off'
+      - condition: template
+        value_template: >-
+          {{ as_timestamp(states('input_datetime.music_room_display_bird_reveal'), 0) > 0 and
+             as_timestamp(now()) >=
+             as_timestamp(states('input_datetime.music_room_display_bird_reveal'), 0) }}
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.music_room_display_bird_notifications_enabled
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.music_room_display_bird_christmas_released
+
+  - id: field_guide_music_room_listen
+    alias: Music Room Display - Listen on Music Room Dot
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret bird_display_audio_webhook
+        allowed_methods: [POST]
+        local_only: true
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.json is defined and trigger.json is mapping and
+             trigger.json.get('detection_id',0) | int(0) > 0 and
+             is_state('input_boolean.music_room_display_bird_alert_active','on') and
+             is_state('script.music_room_display_camera_snapshot','off') and
+             states('input_text.music_room_display_bird_observation_id') ==
+             (trigger.json.detection_id | int | string) }}
+    actions:
+      - variables:
+          renderer_origin: !secret bird_display_origin
+      - action: timer.start
+        target:
+          entity_id: timer.music_room_display_bird_alert
+      - action: music_assistant.play_announcement
+        target:
+          entity_id: media_player.music_room_dot_voice
+        data:
+          url: "{{ renderer_origin ~ '/' ~ (trigger.json.detection_id | int | string) ~ '.wav' }}"
+          use_pre_announce: false
+          announce_volume: 25
+
+  - id: music_room_bird_timeout
+    alias: Music Room Display - Finish Bird Alert
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.music_room_display_bird_alert
+    conditions:
+      - condition: state
+        entity_id: input_boolean.music_room_display_bird_alert_active
+        state: 'on'
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.music_room_display_bird_alert_active
+      - condition: state
+        entity_id: script.music_room_display_camera_snapshot
+        state: 'off'
+      - action: script.music_room_display_restore_content
+
+  - id: music_room_birds_yield_to_camera
+    alias: Music Room Display - Birds Yield to Cameras
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: script.music_room_display_camera_snapshot
+        to: 'on'
+    conditions:
+      - condition: state
+        entity_id: input_boolean.music_room_display_bird_alert_active
+        state: 'on'
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.music_room_display_bird_alert_active
+      - action: timer.cancel
+        target:
+          entity_id: timer.music_room_display_bird_alert
